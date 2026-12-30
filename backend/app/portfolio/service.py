@@ -75,7 +75,10 @@ def current_consents(db: Session, user_id: str) -> dict[str, ConsentRecord | Non
         select(ConsentRecord).where(ConsentRecord.user_id == user_id).order_by(ConsentRecord.id)
     ).all()
     for row in rows:
-        latest[row.purpose] = row
+        # Other modules (e.g. the document vault) log their own consent purposes
+        # in the same table; the portfolio view only reports its own purposes.
+        if row.purpose in latest:
+            latest[row.purpose] = row
     return latest
 
 

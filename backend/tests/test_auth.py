@@ -295,6 +295,7 @@ def test_production_forces_reset_code_hidden_and_requires_secret(monkeypatch):
         with pytest.raises(RuntimeError):
             get_settings()  # too-short secret is refused in production
         monkeypatch.setenv("JWT_SECRET", "p" * 40)
+        monkeypatch.setenv("DOCUMENT_ENCRYPTION_KEY", "test-document-key-for-production-guard")
         get_settings.cache_clear()
         assert get_settings().expose_reset_code is False
     finally:

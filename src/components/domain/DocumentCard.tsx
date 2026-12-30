@@ -17,13 +17,16 @@ const iconFor: Record<VaultDocument['icon'], keyof typeof Ionicons.glyphMap> = {
   caste: 'ribbon-outline',
   address: 'location-outline',
   photo: 'person-outline',
+  institution: 'school-outline',
+  calendar: 'calendar-outline',
+  other: 'folder-outline',
 };
 
 const toneFor = {
-  Verified: 'success',
-  'Expiring Soon': 'warning',
-  'Action Needed': 'danger',
-  'Pending Review': 'primary',
+  verified: 'success',
+  needs_attention: 'warning',
+  expired: 'danger',
+  unable_to_verify: 'primary',
 } as const;
 
 export interface DocumentCardProps {
@@ -51,7 +54,7 @@ export function DocumentCard({ document, onPress, onAction, style }: DocumentCar
             {document.documentType}
           </AppText>
         </View>
-        <Badge label={document.status} tone={toneFor[document.status]} />
+        <Badge label={document.statusLabel} tone={toneFor[document.status]} />
       </View>
 
       <View style={styles.metaRow}>
@@ -74,7 +77,7 @@ export function DocumentCard({ document, onPress, onAction, style }: DocumentCar
       </View>
 
       {document.note ? (
-        <AppText variant="caption" style={styles.note}>
+        <AppText variant="caption" style={styles.note} numberOfLines={3}>
           {document.note}
         </AppText>
       ) : null}

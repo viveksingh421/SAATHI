@@ -10,7 +10,7 @@ from .config import get_settings
 from .db import init_db
 from .errors import ApiException, api_exception_handler
 from .ai import router as assistant_router
-from .routers import auth, portfolio, schemes
+from .routers import auth, documents, portfolio, schemes
 
 logging.basicConfig(level=logging.INFO)
 settings = get_settings()
@@ -23,7 +23,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title="Scheme Saathi API",
-    version="0.5.0",
+    version="0.6.0",
     docs_url=None if settings.is_production else "/docs",
     lifespan=lifespan,
 )
@@ -52,6 +52,12 @@ FIELD_LABELS = {
     "refresh_token": "Session token",
     "accept_terms": "Terms of Use",
     "accept_privacy": "Privacy Policy",
+    "category": "Document category",
+    "title": "Document title",
+    "scheme_id": "Scheme",
+    "file": "File",
+    "consent_storage": "Storage consent",
+    "user_declared_expiry": "Expiry date",
 }
 
 
@@ -86,6 +92,7 @@ def health() -> dict:
 
 
 app.include_router(auth.router)
+app.include_router(documents.router)
 app.include_router(portfolio.router)
 app.include_router(schemes.router)
 app.include_router(assistant_router.router)

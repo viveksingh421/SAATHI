@@ -148,19 +148,23 @@ export type PaymentEvent = {
   notice: string;
 };
 
-export type DocumentStatus = 'Verified' | 'Expiring Soon' | 'Action Needed' | 'Pending Review';
+/** Verification outcome of a vault document (Phase 6). Labels live in utils/documentView. */
+export type DocumentStatus = 'verified' | 'needs_attention' | 'expired' | 'unable_to_verify';
 
 export type VaultDocument = {
   id: string;
   title: string;
+  /** Vault category key, e.g. 'income_certificate'. */
+  category: string;
   documentType: string;
   number: string;
   issuer: string;
   expiresOn?: string;
   status: DocumentStatus;
+  statusLabel: string;
   updatedAt: string;
   sizeLabel: string;
-  icon: 'id' | 'income' | 'education' | 'bank' | 'caste' | 'address' | 'photo';
+  icon: 'id' | 'income' | 'education' | 'bank' | 'caste' | 'address' | 'photo' | 'institution' | 'other' | 'calendar';
   note?: string;
 };
 

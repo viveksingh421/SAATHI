@@ -6,6 +6,69 @@ Scheme Saathi is an intelligent mobile application designed to help citizens dis
 
 ---
 
+## 🗄️ Phase 6 — Secure Document Vault, OCR & Smart Verification (Implemented)
+
+A private, encrypted document vault with OCR extraction, explainable verification against the
+user's profile, and a pre-submission checker that compares a scheme's document list with the vault.
+
+### Upload & security
+- **PDF, JPG, JPEG, PNG only** — decided by magic bytes, never by filename or client
+  `Content-Type`; images must decode. Per-file (`413`) and per-user quota limits are enforced
+  while streaming. Upload requires explicit storage consent (logged under purpose
+  `document_storage`); AI-assisted reading is a separate optional consent.
+- Files are **Fernet-encrypted at rest** (`{DOCUMENT_STORAGE_DIR}/{user_id}/{id}.enc`, `0600`),
+  the raw OCR text in the DB is encrypted too, and numbers are stored masked (`XXXX-XXXX-1234`).
+  `DOCUMENT_ENCRYPTION_KEY` is required in production. Deletion overwrites the file with random
+  bytes before unlinking, and an audit event survives the document. Nothing sensitive is ever
+  placed on a public blockchain or in a web-served path, and every endpoint is owner-scoped
+  (another user's document returns 404).
+
+### OCR & verification
+- Engines: PDF text layer (`pypdf`) → Tesseract for images → optional Gemini vision (only with
+  `DOCUMENT_AI_OCR_ENABLED` + server key + per-upload consent). Extraction is label-driven and
+  conservative: name, dates of birth/issue/expiry, certificate & account numbers (masked),
+  issuer, institution, income amount, address, caste category.
+- Verification statuses: **Verified information**, **Needs attention**, **Expired**,
+  **Unable to verify** — every warning explains itself (readability, missing expected fields,
+  name/DOB/institution/income mismatches vs the profile, expiry passed or within 90 days).
+  OCR consistency is never presented as proof of official authenticity.
+
+### Pre-submission checker
+`POST /v1/documents/checklist` classifies each required-document string into a vault category
+(income/caste/domicile/Aadhaar/bank/marksheets/college ID/bonafide/address/age proof/photo…)
+and reports `satisfied`, `needs_attention`, `missing` (with "(if applicable)" → optional) or
+`manual_review`, with reasons. The app groups these, deep-links missing items into upload with
+the category preselected, and links here from the scheme detail screen.
+
+### API (`/v1/documents`, authenticated)
+| Method | Path | Purpose |
+|---|---|---|
+| POST / GET | `` | Upload (consent-gated, OCR + verify inline) · list with category/status/search filters |
+| GET | `/categories` | Category definitions, counts, limits, AI-OCR availability |
+| GET / PATCH / DELETE | `/{id}` | Detail · rename/recategorise/expiry (re-verifies) · secure delete |
+| GET | `/{id}/download` | Decrypted file (`?inline=true` preview, `nosniff`, private cache) |
+| POST | `/{id}/verify`, `/{id}/replace` | Re-run checks · replace with a clearer scan |
+| POST | `/checklist` | Pre-submission document check for one scheme |
+
+### Verification
+```bash
+cd backend && python -m pytest tests/test_documents.py -q   # 29 new Phase 6 tests (125 total)
+cd .. && npm run typecheck
+```
+
+### Known limitations
+- Image OCR needs the Tesseract binary on the server (`apt install tesseract-ocr`); scanned PDFs
+  without a text layer report *Unable to verify* (preview still works) — upload JPG/PNG photos
+  of scanned pages for reading. The Gemini-vision fallback is off by default, consent-gated, and
+  was not exercised against a live key here.
+- Verification compares readable details with the user's own profile; it is not forgery
+  detection and never claims official authenticity.
+
+See `docs/PHASE6_DOCUMENT_VAULT.md` for storage security, OCR engines, category definitions and
+the full endpoint contract.
+
+---
+
 ## 🤖 Phase 5 — AI Assistant & Smart Eligibility Engine (Implemented)
 
 A grounded, multilingual AI assistant with a LangGraph agent orchestrator, a RAG pipeline over

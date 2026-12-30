@@ -26,6 +26,8 @@ export type RootStackParamList = {
   SchemeDetail: { schemeId: string };
   DocumentVault: undefined;
   DocumentDetail: { documentId: string };
+  DocumentUpload: { category?: string } | undefined;
+  DocumentChecker: { schemeId?: string } | undefined;
   ApplicationDetail: { applicationId: string };
   AssistantDetail: undefined;
   Portfolio: undefined;

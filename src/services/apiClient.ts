@@ -16,6 +16,7 @@ export class ApiError extends Error {
 const KNOWN_CODES: ApiErrorCode[] = [
   'UNAUTHORIZED', 'TOKEN_EXPIRED', 'INVALID_TOKEN', 'INVALID_CREDENTIALS', 'ACCOUNT_LOCKED',
   'ACCOUNT_DISABLED', 'CONFLICT', 'CONSENT_REQUIRED', 'INVALID_RESET_CODE', 'VALIDATION_ERROR',
+  'NOT_FOUND', 'SCHEME_NOT_FOUND', 'FILE_TOO_LARGE', 'FILE_TYPE_NOT_ALLOWED', 'STORAGE_QUOTA_EXCEEDED',
 ];
 
 /** Refresh this long before the access token actually expires. */
@@ -144,6 +145,82 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 
     const renewed = await refreshOnce();
     if (renewed) return send<T>(path, options);
+    throw error;
+  }
+}
+
+/** Current access token after a freshness check — for native file APIs that need the header directly. */
+export async function getFreshAccessToken(): Promise<string | null> {
+  try {
+    await ensureFreshAccessToken();
+  } catch {
+    // Fall through with whatever token (if any) is already in memory.
+  }
+  return accessToken;
+}
+
+/** Uploads may need OCR time on the server, so they get a longer budget than JSON calls. */
+const UPLOAD_TIMEOUT_MS = 120_000;
+
+async function sendForm<T>(path: string, form: FormData, tokenOverride?: string | null): Promise<T> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), Math.max(env.apiTimeoutMs, UPLOAD_TIMEOUT_MS));
+  try {
+    const token = tokenOverride === undefined ? accessToken : tokenOverride;
+    const response = await fetch(`${env.apiBaseUrl.replace(/\/$/, '')}${path}`, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        Accept: 'application/json',
+        // No Content-Type: the platform must set the multipart boundary itself.
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: form,
+    });
+    if (!response.ok) throw await readError(response);
+    return (await response.json()) as T;
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw new ApiError('The upload timed out. Please check your connection and try again.', 'TIMEOUT');
+    }
+    throw new ApiError('Unable to reach the server. Check your internet connection.', 'NETWORK_ERROR');
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+/** Multipart POST with the same token refresh + single 401 retry as JSON calls. */
+export async function requestForm<T>(path: string, form: FormData): Promise<T> {
+  await ensureFreshAccessToken();
+  try {
+    return await sendForm<T>(path, form);
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.status !== 401) throw error;
+    const renewed = await refreshOnce();
+    if (renewed) return sendForm<T>(path, form);
+    throw error;
+  }
+}
+
+/** Authenticated file download as a Blob (web preview / save-to-device flows). */
+export async function fetchBlob(path: string): Promise<Blob> {
+  const attempt = async (tokenOverride?: string | null): Promise<Blob> => {
+    const token = tokenOverride === undefined ? accessToken : tokenOverride;
+    const response = await fetch(`${env.apiBaseUrl.replace(/\/$/, '')}${path}`, {
+      method: 'GET',
+      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    });
+    if (!response.ok) throw await readError(response);
+    return response.blob();
+  };
+  await ensureFreshAccessToken();
+  try {
+    return await attempt();
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.status !== 401) throw error;
+    const renewed = await refreshOnce();
+    if (renewed) return attempt();
     throw error;
   }
 }
