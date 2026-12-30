@@ -1,14 +1,18 @@
 /**
- * Planned REST endpoints for the FastAPI backend.
- * Consumed by screen services once backend integration begins (Phase 2+).
+ * REST endpoints of the FastAPI backend. Auth endpoints are implemented (Phase 2);
+ * the rest are planned and consumed as their phases land.
  */
 export const endpoints = {
   health: '/health',
   auth: {
     register: '/v1/auth/register',
     login: '/v1/auth/login',
+    refresh: '/v1/auth/refresh',
     logout: '/v1/auth/logout',
     me: '/v1/auth/me',
+    onboardingComplete: '/v1/auth/onboarding/complete',
+    forgotPassword: '/v1/auth/forgot-password',
+    resetPassword: '/v1/auth/reset-password',
   },
   profile: {
     get: '/v1/profile',

@@ -114,12 +114,3 @@ export type AssistantMessage = {
   illustrative?: boolean;
   relatedSchemeId?: string;
 };
-
-export type OnboardingSlide = {
-  id: string;
-  eyebrow: string;
-  title: string;
-  description: string;
-  icon: 'profile' | 'sparkles' | 'shield' | 'bell';
-  highlights: string[];
-};

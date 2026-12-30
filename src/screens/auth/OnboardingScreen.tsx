@@ -1,118 +1,105 @@
 import React, { useRef, useState } from 'react';
-import { Animated, Dimensions, Pressable, StyleSheet, View } from 'react-native';
+import type { NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '../../components/ui/Button';
 import { AppText } from '../../components/ui/Text';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/radii';
 import { spacing } from '../../theme/spacing';
-import { onboardingSlides } from '../../data/notifications';
-import type { OnboardingSlide } from '../../types/models';
+import { onboardingSteps } from '../../data/onboarding';
+import { useAuth } from '../../hooks/useAuth';
 
-const iconFor: Record<OnboardingSlide['icon'], keyof typeof Ionicons.glyphMap> = {
-  profile: 'people-outline',
-  sparkles: 'sparkles-outline',
-  shield: 'shield-checkmark-outline',
-  bell: 'notifications-outline',
-};
-
-/** Horizontal-scroll onboarding with animated indicators and CTA. */
-export default function OnboardingScreen({
-  onComplete,
-  onSkip,
-}: {
-  onComplete: () => void;
-  onSkip: () => void;
-}) {
+/**
+ * Post-registration introduction to the five core steps.
+ * Skip (or finishing) marks the intro as seen. Profile completion stays optional and can be done later.
+ */
+export default function OnboardingScreen() {
+  const auth = useAuth();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const [index, setIndex] = useState(0);
-  const scrollRef = useRef<any>(null);
+  const [finishing, setFinishing] = useState(false);
+  const scrollRef = useRef<React.ElementRef<typeof ScrollView>>(null);
+  const isLast = index === onboardingSteps.length - 1;
 
-  const handleScroll = (event: any) => {
-    const { contentOffset, layoutMeasurement } = event.nativeEvent;
-    const next = Math.round(contentOffset.x / layoutMeasurement.width);
-    if (next !== index) {
-      setIndex(next);
-    }
+  const onMomentumEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    setIndex(Math.round(e.nativeEvent.contentOffset.x / width));
   };
 
   const goTo = (target: number) => {
-    scrollRef.current?.scrollTo({ x: target * Dimensions.get('window').width, animated: true });
+    scrollRef.current?.scrollTo({ x: target * width, animated: true });
+    setIndex(target);
   };
 
-  const isLast = index === onboardingSlides.length - 1;
+  const finish = async () => {
+    setFinishing(true);
+    await auth.completeOnboarding();
+    // The navigator leaves onboarding automatically once the flag is set.
+  };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top + spacing.sm, paddingBottom: insets.bottom + spacing.lg }]}>
       <View style={styles.header}>
-        <AppText variant="overline" style={styles.skip} onPress={onSkip}>
-          Skip intro
+        <AppText variant="caption" style={styles.stepCount}>
+          {index + 1} / {onboardingSteps.length}
         </AppText>
+        <Pressable onPress={finish} accessibilityRole="button" accessibilityLabel="Skip introduction" hitSlop={12}>
+          <AppText variant="smallBold" style={styles.skip}>
+            Skip
+          </AppText>
+        </Pressable>
       </View>
 
-      <Animated.ScrollView
+      <ScrollView
         ref={scrollRef}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
-        scrollEventThrottle={16}
-        onScroll={handleScroll}
+        onMomentumScrollEnd={onMomentumEnd}
         style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
+        accessibilityLabel="Onboarding steps"
       >
-        {onboardingSlides.map((slide) => (
-          <View key={slide.id} style={styles.slide}>
+        {onboardingSteps.map((step) => (
+          <View key={step.id} style={[styles.slide, { width }]}>
             <View style={styles.iconWrap}>
-              <Ionicons name={iconFor[slide.icon]} size={30} color={colors.primary} />
+              <Ionicons name={step.icon} size={34} color={colors.primary} />
             </View>
             <AppText variant="overline" style={styles.eyebrow}>
-              {slide.eyebrow}
+              {step.eyebrow}
             </AppText>
             <AppText variant="display" style={styles.title}>
-              {slide.title}
+              {step.title}
             </AppText>
             <AppText variant="body" style={styles.description}>
-              {slide.description}
+              {step.description}
             </AppText>
-
-            <View style={styles.highlights}>
-              {slide.highlights.map((highlight) => (
-                <View key={highlight} style={styles.highlight}>
-                  <Ionicons name="checkmark-circle" size={14} color={colors.primary} />
-                  <AppText variant="smallMedium" style={styles.highlightText}>
-                    {highlight}
-                  </AppText>
-                </View>
-              ))}
-            </View>
           </View>
         ))}
-      </Animated.ScrollView>
+      </ScrollView>
 
       <View style={styles.indicators}>
-        {onboardingSlides.map((slide, i) => (
-          <View key={slide.id} style={styles.indicator}>
-            <Animated.View
-              style={[
-                styles.indicatorTrack,
-                {
-                  opacity: index === i ? 1 : 0.4,
-                  width: index === i ? 28 : 8,
-                  backgroundColor: index === i ? colors.primary : colors.borderStrong,
-                },
-              ]}
-            />
-          </View>
+        {onboardingSteps.map((step, i) => (
+          <View
+            key={step.id}
+            style={[styles.dot, { width: i === index ? 26 : 8, backgroundColor: i === index ? colors.primary : colors.borderStrong }]}
+          />
         ))}
       </View>
 
       <View style={styles.footer}>
         <Button
-          title={isLast ? 'Get Started' : 'Next'}
-          onPress={() => (isLast ? onComplete() : goTo(index + 1))}
+          title={isLast ? 'Start my profile' : 'Next'}
+          onPress={() => (isLast ? finish() : goTo(index + 1))}
           size="large"
           fullWidth
-          icon={isLast ? 'chevron-forward' : 'arrow-forward'}
+          loading={finishing}
+          icon={isLast ? 'checkmark-done-outline' : 'arrow-forward'}
         />
+        <AppText variant="caption" style={styles.note}>
+          You can complete your profile any time from the Profile tab.
+        </AppText>
       </View>
     </View>
   );
@@ -122,88 +109,47 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
-    paddingTop: spacing.xxl,
-    paddingBottom: spacing.xxxl,
   },
   header: {
-    alignItems: 'flex-end',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     paddingHorizontal: spacing.xl,
-    height: 30,
+    height: 40,
   },
-  skip: {
-    color: colors.primary,
-  },
-  scroll: {
-    flex: 1,
-  },
-  scrollContent: {
-    flex: 1,
-  },
+  stepCount: { color: colors.textMuted },
+  skip: { color: colors.primary },
+  scroll: { flexGrow: 0 },
   slide: {
-    width: Dimensions.get('window').width,
     paddingHorizontal: spacing.xxxl,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingTop: spacing.xxl,
   },
   iconWrap: {
-    width: 84,
-    height: 84,
+    width: 88,
+    height: 88,
     borderRadius: radii.xl,
     backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.xxl,
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.12,
-    shadowRadius: 14,
-    elevation: 4,
   },
-  eyebrow: {
-    color: colors.accent,
-    marginBottom: spacing.sm,
-    letterSpacing: 1.4,
-  },
-  title: {
-    color: colors.secondary,
-    textAlign: 'center',
-    marginBottom: spacing.md,
-  },
-  description: {
-    color: colors.textSecondary,
-    textAlign: 'center',
-    marginBottom: spacing.xxl,
-    lineHeight: 22,
-  },
-  highlights: {
-    width: '100%',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  highlight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  highlightText: {
-    color: colors.text,
-  },
+  eyebrow: { color: colors.accent, marginBottom: spacing.sm, letterSpacing: 1.4 },
+  title: { color: colors.secondary, textAlign: 'center', marginBottom: spacing.md },
+  description: { color: colors.textSecondary, textAlign: 'center', lineHeight: 22 },
   indicators: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
-    marginTop: spacing.lg,
+    marginTop: spacing.xl,
   },
-  indicator: {
-    alignItems: 'center',
-  },
-  indicatorTrack: {
-    height: 4,
-    borderRadius: 2,
-  },
+  dot: { height: 6, borderRadius: 3 },
   footer: {
     paddingHorizontal: spacing.xl,
     marginTop: spacing.xl,
+    gap: spacing.md,
   },
+  note: { color: colors.textMuted, textAlign: 'center' },
 });

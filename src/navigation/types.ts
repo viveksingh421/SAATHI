@@ -11,11 +11,17 @@ export type MainTabParamList = {
 };
 
 export type RootStackParamList = {
+  // Shown while the session is being restored
   Splash: undefined;
+  // Signed-out flow
   Welcome: undefined;
-  Onboarding: undefined;
-  Login: undefined;
+  Login: { notice?: string } | undefined;
   Register: undefined;
+  ForgotPassword: { identifier?: string } | undefined;
+  ResetPassword: { identifier: string; devCode?: string | null };
+  // Signed-in, onboarding not yet dismissed/completed
+  Onboarding: undefined;
+  // Protected application routes (signed in only)
   Main: undefined;
   SchemeDetail: { schemeId: string };
   DocumentVault: undefined;
