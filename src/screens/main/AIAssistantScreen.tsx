@@ -1,50 +1,147 @@
-import React, { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+/**
+ * Phase 5 AI Assistant screen: grounded multilingual chat + smart eligibility checker.
+ * All generation happens on the backend; this screen contains no API keys and no invented rules.
+ */
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
 import { Screen } from '../../components/ui/Screen';
 import { AppText } from '../../components/ui/Text';
 import { Badge } from '../../components/ui/Badge';
-import { Card } from '../../components/ui/Card';
+import { Dialog } from '../../components/ui/Dialog';
+import { AssistantSourceList } from '../../components/domain/AssistantSourceList';
+import { EligibilityChecker } from '../../components/domain/EligibilityChecker';
+import {
+  clearAssistantHistory,
+  fetchAssistantHistory,
+  fetchAssistantLanguages,
+  fetchAssistantSuggestions,
+  sendAssistantMessage,
+} from '../../services/assistantApi';
+import { useSpeechInput, useSpeechOutput } from '../../services/useSpeech';
+import { ApiError } from '../../services/apiClient';
+import {
+  ASSISTANT_LANGUAGES,
+  agentLabel,
+  assistantLabel,
+  speechLocale,
+  timeLabel,
+} from '../../utils/assistantView';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/radii';
 import { spacing } from '../../theme/spacing';
-import type { AssistantMessage } from '../../types/models';
+import type { AssistantMessage, AssistantReply, EligibilityResult } from '../../types/models';
 
-const suggestions = [
-  'Which schemes am I eligible for?',
+const FALLBACK_SUGGESTIONS = [
   'What documents do I need for the Post-Matric Scholarship?',
   'Explain the PM-KISAN application steps',
-  'Is my Income Certificate still valid?',
+  'Which deadline should I watch for?',
+  'What does DBT mean?',
 ];
 
-const openingMessage: AssistantMessage = {
-  id: 'open',
-  role: 'assistant',
-  text: 'Hi! I’m your Scheme Saathi AI Assistant. Ask me about scheme eligibility, documents, application steps or deadlines — I’ll explain things in plain language. This build is a UI foundation, so my replies here are illustrative samples.',
-  time: 'Now',
-  illustrative: true,
-};
+function toAssistantMessage(reply: AssistantReply): AssistantMessage {
+  return {
+    id: reply.messageId,
+    role: 'assistant',
+    text: reply.reply,
+    time: timeLabel(reply.createdAt),
+    language: reply.language,
+    speechLocale: reply.speechLocale ?? undefined,
+    sources: reply.sources,
+    agentTrace: reply.agentTrace,
+    verificationStatus: reply.verificationStatus,
+    unavailable: reply.unavailable,
+    disclaimer: reply.disclaimer,
+    suggestions: reply.suggestions,
+    eligibility: reply.eligibility,
+    terminology: reply.terminology,
+    generationMode: reply.generationMode,
+    relatedSchemeId: reply.relatedSchemeId ?? undefined,
+  };
+}
 
-const sampleReplies: Record<string, string> = {
-  'Which schemes am I eligible for?':
-    'Based on your profile, your strongest matches are the Post-Matric Scholarship (98%), PM-KISAN (94%) and the Rajarshi Shahu Maharaj Scholarship (91%). All three use your Aadhaar, income and category documents, so completing those in your document vault will speed up every application.',
-  'What documents do I need for the Post-Matric Scholarship?':
-    'You will need Aadhaar, a previous marksheet, income certificate, category certificate, bank passbook and a bonafide certificate from your institution. Your Income Certificate is expiring on 30 Jun 2027, so renewing it before the 31 Jan deadline is the highest-impact step.',
-  'Explain the PM-KISAN application steps':
-    'The PM-KISAN flow has four steps: submit with Aadhaar, complete e-KYC and land-record verification, wait for approval, then receive the instalment through DBT. Your current application is at the payment-initiation stage.',
-  'Is my Income Certificate still valid?':
-    'Your Income Certificate is valid until 30 Jun 2027. It is marked as “Expiring Soon”, so you have time to renew it, but renewing earlier avoids a gap if a scheme deadline falls before that date.',
-};
-
-/** AI assistant chat UI with suggestion chips and an illustrative reply engine. */
 export default function AIAssistantScreen() {
-  const navigation = useNavigation<any>();
-  const [messages, setMessages] = useState<AssistantMessage[]>([openingMessage]);
+  const [tab, setTab] = useState<'chat' | 'eligibility'>('chat');
+  const [language, setLanguage] = useState('auto');
+  const [languageMenu, setLanguageMenu] = useState(false);
+  const [messages, setMessages] = useState<AssistantMessage[]>([]);
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  const [conversations, setConversations] = useState<{ id: string; title: string; language: string }[]>([]);
+  const [suggestions, setSuggestions] = useState<string[]>(FALLBACK_SUGGESTIONS);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
+  const [loadingHistory, setLoadingHistory] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [clearOpen, setClearOpen] = useState(false);
+  const [traceOpen, setTraceOpen] = useState<string | null>(null);
+  const [spokenResponses, setSpokenResponses] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [checkerSchemeId, setCheckerSchemeId] = useState<string | null>(null);
+  const [lastReplyLocale, setLastReplyLocale] = useState<string | null>(null);
+  const listRef = useRef<FlatList<AssistantMessage>>(null);
 
-  const send = (text: string) => {
+  const locale = language === 'auto' ? (lastReplyLocale ?? 'en-IN') : speechLocale(language);
+  const voice = useSpeechInput(locale);
+  const speechOut = useSpeechOutput();
+  const label = useCallback((key: string) => assistantLabel(key, language), [language]);
+
+  const loadHistory = useCallback(async (id?: string | null) => {
+    setLoadingHistory(true);
+    try {
+      const history = await fetchAssistantHistory(id);
+      setConversations(history.conversations);
+      setConversationId(history.messages[0]?.conversationId ?? history.conversations[0]?.id ?? null);
+      setMessages(
+        history.messages.map((m) => ({
+          id: m.id,
+          role: m.role,
+          text: m.text,
+          time: timeLabel(m.createdAt),
+          language: m.language,
+          sources: m.sources,
+          agentTrace: m.agentTrace,
+          verificationStatus: m.verificationStatus ?? undefined,
+        })),
+      );
+      setError(null);
+    } catch {
+      // Offline-first: keep the chat usable even when history cannot be fetched.
+      setError('Conversation history could not be loaded. You can still ask a question.');
+    } finally {
+      setLoadingHistory(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadHistory();
+    // The server language registry is checked but "auto" remains the default so the assistant
+    // can reply in the language of the question.
+    fetchAssistantLanguages().catch(() => undefined);
+  }, [loadHistory]);
+
+  useEffect(() => {
+    fetchAssistantSuggestions(language)
+      .then((res) => setSuggestions(res.items?.length ? res.items : FALLBACK_SUGGESTIONS))
+      .catch(() => setSuggestions(FALLBACK_SUGGESTIONS));
+  }, [language]);
+
+  // A final voice transcript goes into the text box (never auto-sends).
+  useEffect(() => {
+    if (voice.finalText) {
+      setInput(voice.finalText);
+      voice.clearFinalText();
+    }
+  }, [voice.finalText, voice.clearFinalText]);
+
+  const send = useCallback(async (text: string) => {
     const trimmed = text.trim();
     if (!trimmed || sending) return;
     const userMessage: AssistantMessage = {
@@ -52,286 +149,507 @@ export default function AIAssistantScreen() {
       role: 'user',
       text: trimmed,
       time: 'Now',
+      language: language === 'auto' ? undefined : language,
     };
     setMessages((prev) => [...prev, userMessage]);
     setInput('');
     setSending(true);
-
-    setTimeout(() => {
-      setSending(false);
+    setError(null);
+    try {
+      const reply = await sendAssistantMessage({
+        message: trimmed,
+        language,
+        conversationId,
+      });
+      setConversationId(reply.conversationId);
+      setLastReplyLocale(reply.speechLocale || null);
+      setMessages((prev) => [...prev, toAssistantMessage(reply)]);
+      setSuggestions(reply.suggestions?.length ? reply.suggestions : FALLBACK_SUGGESTIONS);
+      if (spokenResponses && reply.reply) {
+        speechOut.speak(reply.messageId, reply.reply.slice(0, 900), reply.speechLocale);
+      }
+    } catch (e) {
+      const message = e instanceof ApiError ? e.message : 'Could not reach the assistant. Please try again.';
       setMessages((prev) => [
         ...prev,
         {
-          id: `a-${Date.now()}`,
+          id: `err-${Date.now()}`,
           role: 'assistant',
-          text:
-            sampleReplies[trimmed] ??
-            `I can help you with eligibility, documents, application steps and deadlines for the schemes in your profile. Try one of the suggestion chips below to see a detailed example reply.`,
+          text: message,
           time: 'Now',
-          illustrative: true,
+          unavailable: true,
         },
       ]);
-    }, 900);
-  };
+      setError(message);
+    } finally {
+      setSending(false);
+    }
+  }, [sending, language, conversationId, spokenResponses, speechOut]);
+
+  const clear = useCallback(async () => {
+    setClearOpen(false);
+    try {
+      await clearAssistantHistory(conversationId);
+    } catch {
+      // Clear locally regardless of the network outcome.
+    }
+    setMessages([]);
+    setConversationId(null);
+    setConversations([]);
+    setLastReplyLocale(null);
+    setError(null);
+    speechOut.stop();
+  }, [conversationId, speechOut]);
+
+  const openChecker = useCallback((schemeId?: string | null) => {
+    setCheckerSchemeId(schemeId ?? null);
+    setTab('eligibility');
+  }, []);
+
+  const currentLanguageName = useMemo(
+    () => ASSISTANT_LANGUAGES.find((l) => l.code === language)?.nativeName ?? 'Auto',
+    [language],
+  );
 
   return (
     <Screen scroll={false} style={styles.container}>
       <View style={styles.header}>
         <View style={styles.headerText}>
-          <AppText variant="overline" style={styles.headerLabel}>
-            AI ASSISTANT
-          </AppText>
-          <AppText variant="title" style={styles.headerTitle}>
-            Your scheme companion
-          </AppText>
+          <AppText variant="overline" style={styles.headerLabel}>AI ASSISTANT</AppText>
+          <AppText variant="title" style={styles.headerTitle}>Your scheme companion</AppText>
         </View>
-        <View style={styles.headerIcon}>
-          <Ionicons name="sparkles-outline" size={22} color={colors.primary} />
+        <View style={styles.headerActions}>
+          <Pressable
+            onPress={() => setLanguageMenu((v) => !v)}
+            accessibilityRole="button"
+            accessibilityLabel="Select language"
+            style={({ pressed }) => [styles.langButton, pressed && { opacity: 0.75 }]}
+          >
+            <Ionicons name="language-outline" size={16} color={colors.primary} />
+            <AppText variant="smallMedium" style={styles.langText}>{currentLanguageName}</AppText>
+          </Pressable>
+          <Pressable
+            onPress={() => setHistoryOpen((v) => !v)}
+            accessibilityRole="button"
+            accessibilityLabel={label('history')}
+            style={({ pressed }) => [styles.iconButton, pressed && { opacity: 0.75 }]}
+          >
+            <Ionicons name="time-outline" size={19} color={colors.primary} />
+          </Pressable>
+          <Pressable
+            onPress={() => setClearOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={label('clear')}
+            style={({ pressed }) => [styles.iconButton, pressed && { opacity: 0.75 }]}
+          >
+            <Ionicons name="trash-outline" size={19} color={colors.primary} />
+          </Pressable>
         </View>
       </View>
 
-      <View style={styles.body}>
-        <View style={styles.chat}>
-          {messages.map((message) => (
-            <View
-              key={message.id}
-              style={[styles.bubbleWrap, message.role === 'user' ? styles.bubbleWrapUser : styles.bubbleWrapAssistant]}
+      {languageMenu ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.languageBar} contentContainerStyle={styles.languageBarContent}>
+          {ASSISTANT_LANGUAGES.map((lang) => (
+            <Pressable
+              key={lang.code}
+              onPress={() => { setLanguage(lang.code); setLanguageMenu(false); }}
+              style={[styles.languageChip, language === lang.code && styles.languageChipActive]}
             >
-              <View
-                style={[
-                  styles.bubble,
-                  message.role === 'user' ? styles.bubbleUser : styles.bubbleAssistant,
-                ]}
-              >
-                <AppText
-                  variant="small"
-                  style={message.role === 'user' ? styles.bubbleTextUser : styles.bubbleText}
-                >
-                  {message.text}
-                </AppText>
-                <View style={styles.bubbleMeta}>
-                  <AppText variant="caption" style={styles.bubbleTime}>
-                    {message.time}
-                  </AppText>
-                  {message.illustrative ? (
-                    <Badge label="Illustrative" tone="neutral" icon="information-circle-outline" />
-                  ) : null}
-                </View>
-              </View>
-            </View>
+              <AppText variant="smallMedium" style={language === lang.code ? styles.languageChipTextActive : styles.languageChipText}>
+                {lang.nativeName}
+              </AppText>
+            </Pressable>
           ))}
-          {sending ? (
-            <View style={styles.bubbleWrapAssistant}>
-              <View style={[styles.bubble, styles.bubbleAssistant, styles.typing]}>
-                <Ionicons name="ellipsis-horizontal" size={16} color={colors.primary} />
-              </View>
-            </View>
-          ) : null}
-        </View>
+        </ScrollView>
+      ) : null}
 
-        <View style={styles.suggestions}>
-          {suggestions.map((suggestion) => (
-            <FilterPill key={suggestion} label={suggestion} onPress={() => send(suggestion)} />
+      {historyOpen ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.languageBar} contentContainerStyle={styles.languageBarContent}>
+          {conversations.length === 0 ? (
+            <AppText variant="caption" style={styles.emptyHistory}>{label('newQuestion')}</AppText>
+          ) : conversations.map((conv) => (
+            <Pressable
+              key={conv.id}
+              onPress={() => { void loadHistory(conv.id); setHistoryOpen(false); }}
+              style={[styles.languageChip, conv.id === conversationId && styles.languageChipActive]}
+            >
+              <AppText variant="caption" numberOfLines={1} style={styles.historyTitle}>{conv.title}</AppText>
+            </Pressable>
           ))}
-        </View>
-      </View>
+        </ScrollView>
+      ) : null}
 
-      <View style={styles.inputBar}>
-        <View style={styles.inputWrap}>
-          <Ionicons name="chatbubble-ellipses-outline" size={18} color={colors.textMuted} style={styles.inputIcon} />
-          <AppText style={styles.placeholder}>Ask about eligibility, documents, deadlines…</AppText>
-        </View>
-        <Pressable
-          onPress={() => send(input)}
-          accessibilityRole="button"
-          accessibilityLabel="Send message"
-          disabled={!input.trim() || sending}
-          style={({ pressed }) => [
-            styles.send,
-            (input.trim().length === 0 || sending) && styles.sendDisabled,
-            pressed && { opacity: 0.8 },
-          ]}
-        >
-          <Ionicons name="send-outline" size={20} color={colors.textOnDark} />
+      <View style={styles.tabs}>
+        <Pressable onPress={() => setTab('chat')} accessibilityRole="button" style={[styles.tab, tab === 'chat' && styles.tabActive]}>
+          <Ionicons name="chatbubbles-outline" size={15} color={tab === 'chat' ? colors.textOnDark : colors.primary} />
+          <AppText variant="smallMedium" style={tab === 'chat' ? styles.tabTextActive : styles.tabText}>{label('chat')}</AppText>
+        </Pressable>
+        <Pressable onPress={() => setTab('eligibility')} accessibilityRole="button" style={[styles.tab, tab === 'eligibility' && styles.tabActive]}>
+          <Ionicons name="shield-checkmark-outline" size={15} color={tab === 'eligibility' ? colors.textOnDark : colors.primary} />
+          <AppText variant="smallMedium" style={tab === 'eligibility' ? styles.tabTextActive : styles.tabText}>{label('eligibility')}</AppText>
         </Pressable>
       </View>
 
-      <Pressable
-        onPress={() => navigation.navigate('DocumentVault')}
-        accessibilityRole="button"
-        style={({ pressed }) => [styles.hintRow, pressed && { opacity: 0.7 }]}
-      >
-        <Ionicons name="shield-checkmark-outline" size={14} color={colors.textMuted} />
-        <AppText variant="caption" style={styles.hintText}>
-          Answers are illustrative in this build and do not replace official government guidance.
-        </AppText>
-      </Pressable>
+      {tab === 'eligibility' ? (
+        <EligibilityChecker language={language === 'auto' ? 'en' : language} initialSchemeId={checkerSchemeId} />
+      ) : (
+        <>
+          <FlatList
+            ref={listRef}
+            data={messages}
+            keyExtractor={(item) => item.id}
+            style={styles.messages}
+            contentContainerStyle={styles.messagesContent}
+            onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
+            keyboardShouldPersistTaps="handled"
+            ListHeaderComponent={
+              loadingHistory ? (
+                <ActivityIndicator color={colors.primary} style={styles.loader} />
+              ) : messages.length === 0 ? (
+                <View style={styles.welcome}>
+                  <Ionicons name="sparkles-outline" size={24} color={colors.primary} />
+                  <AppText variant="small" style={styles.welcomeText}>
+                    {label('newQuestion')}. {label('disclaimer')}.
+                  </AppText>
+                </View>
+              ) : <View />
+            }
+            renderItem={({ item }) => (
+              <MessageBubble
+                message={item}
+                label={label}
+                traceOpen={traceOpen === item.id}
+                onToggleTrace={() => setTraceOpen(traceOpen === item.id ? null : item.id)}
+                speaking={speechOut.speakingId === item.id}
+                onSpeak={() => speechOut.speakingId === item.id
+                  ? speechOut.stop()
+                  : speechOut.speak(item.id, item.text.slice(0, 900), item.speechLocale)}
+                onOpenChecker={openChecker}
+              />
+            )}
+            ListFooterComponent={
+              sending ? (
+                <View style={styles.typingWrap}>
+                  <View style={[styles.bubble, styles.bubbleAssistant, styles.typing]}>
+                    <ActivityIndicator size="small" color={colors.primary} />
+                    <AppText variant="caption" style={styles.typingText}>{label('typing')}…</AppText>
+                  </View>
+                </View>
+              ) : <View />
+            }
+          />
+
+          <View style={styles.suggestionsBlock}>
+            <AppText variant="caption" style={styles.suggestionsLabel}>{label('suggested')}</AppText>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.suggestions}>
+              {suggestions.slice(0, 6).map((suggestion) => (
+                <Pressable
+                  key={suggestion}
+                  onPress={() => void send(suggestion)}
+                  accessibilityRole="button"
+                  disabled={sending}
+                  style={({ pressed }) => [styles.pill, pressed && { opacity: 0.7 }]}
+                >
+                  <AppText variant="smallMedium" style={styles.pillText}>{suggestion}</AppText>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
+
+          <View style={styles.controls}>
+            {voice.error || voice.permissionDenied || !voice.supported ? (
+              <AppText variant="caption" style={styles.voiceError}>
+                {voice.error ?? (voice.permissionDenied ? label('voiceUnsupported') : label('voiceUnsupported'))}
+              </AppText>
+            ) : null}
+            {voice.listening && voice.transcript ? (
+              <AppText variant="caption" style={styles.transcript} numberOfLines={2}>
+                {label('listening')} {voice.transcript}
+              </AppText>
+            ) : null}
+            <View style={styles.inputBar}>
+              <Pressable
+                onPress={() => voice.listening ? voice.stop() : void voice.start()}
+                accessibilityRole="button"
+                accessibilityLabel={label('voice')}
+                disabled={!voice.supported}
+                style={({ pressed }) => [styles.mic, voice.listening && styles.micActive, pressed && { opacity: 0.75 }]}
+              >
+                <Ionicons name={voice.listening ? 'stop-circle-outline' : 'mic-outline'} size={20} color={voice.listening ? colors.danger : colors.primary} />
+              </Pressable>
+              <TextInput
+                value={input}
+                onChangeText={setInput}
+                placeholder={label('placeholder')}
+                placeholderTextColor={colors.textMuted}
+                multiline
+                maxLength={2000}
+                style={styles.input}
+                onSubmitEditing={() => void send(input)}
+                returnKeyType="send"
+                accessibilityLabel={label('placeholder')}
+              />
+              <Pressable
+                onPress={() => void send(input)}
+                accessibilityRole="button"
+                accessibilityLabel="Send message"
+                disabled={!input.trim() || sending}
+                style={({ pressed }) => [styles.send, (!input.trim() || sending) && styles.sendDisabled, pressed && { opacity: 0.8 }]}
+              >
+                <Ionicons name="send-outline" size={20} color={colors.textOnDark} />
+              </Pressable>
+            </View>
+            <View style={styles.bottomRow}>
+              <Pressable onPress={() => setSpokenResponses((v) => !v)} accessibilityRole="button" style={styles.toggle}>
+                <Ionicons name={spokenResponses ? 'volume-high-outline' : 'volume-mute-outline'} size={14} color={colors.textSecondary} />
+                <AppText variant="caption" style={styles.toggleText}>
+                  {spokenResponses ? label('spokenResponsesOn') : label('spokenResponsesOff')}
+                </AppText>
+              </Pressable>
+              <Pressable onPress={() => openChecker()} style={styles.toggle}>
+                <Ionicons name="shield-checkmark-outline" size={14} color={colors.primary} />
+                <AppText variant="caption" style={styles.linkText}>{label('openChecker')}</AppText>
+              </Pressable>
+            </View>
+          </View>
+        </>
+      )}
+
+      <Dialog
+        visible={clearOpen}
+        onClose={() => setClearOpen(false)}
+        title={label('clearTitle')}
+        description={label('clearDescription')}
+        confirmLabel={label('clearConfirm')}
+        cancelLabel={label('cancel')}
+        tone="danger"
+        onConfirm={() => void clear()}
+      />
     </Screen>
   );
 }
 
-function FilterPill({ label, onPress }: { label: string; onPress: () => void }) {
+function MessageBubble({
+  message,
+  label,
+  traceOpen,
+  onToggleTrace,
+  speaking,
+  onSpeak,
+  onOpenChecker,
+}: {
+  message: AssistantMessage;
+  label: (key: string) => string;
+  traceOpen: boolean;
+  onToggleTrace: () => void;
+  speaking: boolean;
+  onSpeak: () => void;
+  onOpenChecker: (schemeId?: string | null) => void;
+}) {
+  const isUser = message.role === 'user';
+  const sources = message.sources ?? [];
+  const trace = message.agentTrace ?? [];
+  const eligibility: EligibilityResult | null | undefined = message.eligibility;
+
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      style={({ pressed }) => [styles.pill, pressed && { opacity: 0.7 }]}
-    >
-      <AppText variant="smallMedium" style={styles.pillText}>
-        {label}
-      </AppText>
-    </Pressable>
+    <View style={[styles.bubbleWrap, isUser ? styles.bubbleWrapUser : styles.bubbleWrapAssistant]}>
+      <View style={[styles.bubble, isUser ? styles.bubbleUser : styles.bubbleAssistant]}>
+        <AppText variant="small" style={isUser ? styles.bubbleTextUser : styles.bubbleText}>
+          {message.text}
+        </AppText>
+
+        {!isUser ? (
+          <>
+            {message.verificationStatus ? (
+              <View style={styles.badges}>
+                <Badge
+                  label={message.verificationStatus === 'unavailable' ? 'Not in verified records' : message.verificationStatus}
+                  tone={message.verificationStatus === 'unavailable' || message.verificationStatus === 'unverified' ? 'warning' : 'success'}
+                  icon="shield-checkmark-outline"
+                />
+                {message.generationMode === 'gemini' ? <Badge label="Gemini (grounded)" tone="navy" /> : <Badge label="Verified local" tone="neutral" />}
+              </View>
+            ) : null}
+
+            {eligibility ? (
+              <Pressable onPress={() => onOpenChecker(eligibility.schemeId)} style={styles.eligibilityCard}>
+                <Ionicons name="shield-checkmark-outline" size={16} color={colors.primary} />
+                <View style={styles.eligibilityBody}>
+                  <AppText variant="smallBold" style={styles.eligibilityTitle}>{eligibility.verdictLabel}</AppText>
+                  <AppText variant="caption" style={styles.eligibilityNote}>
+                    {eligibility.disclaimer}
+                  </AppText>
+                  {eligibility.failedConditions.length ? (
+                    <AppText variant="caption" style={styles.eligibilityFail}>
+                      Failed: {eligibility.failedConditions.join(' · ')}
+                    </AppText>
+                  ) : null}
+                </View>
+                <Ionicons name="chevron-forward" size={15} color={colors.primary} />
+              </Pressable>
+            ) : null}
+
+            {message.terminology?.length ? (
+              <View style={styles.terminology}>
+                {message.terminology.slice(0, 3).map((term, index) => (
+                  <AppText key={`${index}`} variant="caption" style={styles.term}>• {term}</AppText>
+                ))}
+              </View>
+            ) : null}
+
+            <AssistantSourceList sources={sources} compact />
+
+            {trace.length ? (
+              <View style={styles.traceBlock}>
+                <Pressable onPress={onToggleTrace} accessibilityRole="button" style={styles.traceToggle}>
+                  <Ionicons name={traceOpen ? 'chevron-up-outline' : 'chevron-down-outline'} size={13} color={colors.primary} />
+                  <AppText variant="caption" style={styles.traceToggleText}>
+                    {traceOpen ? label('hideTrace') : label('showTrace')} ({trace.length})
+                  </AppText>
+                </Pressable>
+                {traceOpen ? trace.map((item, index) => (
+                  <View key={`${item.agent}-${index}`} style={styles.traceRow}>
+                    <AppText variant="caption" style={styles.traceAgent}>{agentLabel(item.agent)}</AppText>
+                    <AppText variant="caption" style={styles.traceTools}>{item.tools.join(', ')}</AppText>
+                  </View>
+                )) : null}
+              </View>
+            ) : null}
+
+            <View style={styles.bubbleActions}>
+              <Pressable onPress={onSpeak} accessibilityRole="button" accessibilityLabel={label('speak')} style={styles.speakButton}>
+                <Ionicons name={speaking ? 'stop-circle-outline' : 'volume-medium-outline'} size={15} color={colors.primary} />
+                <AppText variant="caption" style={styles.speakText}>{speaking ? label('stopSpeak') : label('speak')}</AppText>
+              </Pressable>
+              {message.disclaimer ? (
+                <AppText variant="caption" style={styles.disclaimerSmall} numberOfLines={2}>{message.disclaimer}</AppText>
+              ) : null}
+            </View>
+          </>
+        ) : null}
+
+        <AppText variant="caption" style={isUser ? styles.bubbleTimeUser : styles.bubbleTime}>{message.time}</AppText>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
+  container: { flex: 1, backgroundColor: colors.background },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.md,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.md,
   },
-  headerText: {
-    flex: 1,
+  headerText: { flex: 1 },
+  headerLabel: { color: colors.accent },
+  headerTitle: { color: colors.secondary },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  langButton: {
+    flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.primarySoft,
+    borderRadius: radii.pill, paddingHorizontal: 10, paddingVertical: 7,
   },
-  headerLabel: {
-    color: colors.accent,
+  langText: { color: colors.primary },
+  iconButton: {
+    width: 34, height: 34, borderRadius: radii.sm, backgroundColor: colors.primarySoft,
+    alignItems: 'center', justifyContent: 'center',
   },
-  headerTitle: {
-    color: colors.secondary,
+  languageBar: { maxHeight: 48, paddingHorizontal: spacing.lg },
+  languageBarContent: { gap: 8, alignItems: 'center' },
+  languageChip: {
+    backgroundColor: colors.surface, borderColor: colors.primaryBorder, borderWidth: 1,
+    borderRadius: radii.pill, paddingHorizontal: 12, paddingVertical: 7, maxWidth: 220,
   },
-  headerIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: radii.md,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+  languageChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  languageChipText: { color: colors.primary },
+  languageChipTextActive: { color: colors.textOnDark },
+  historyTitle: { color: colors.textSecondary },
+  emptyHistory: { color: colors.textMuted },
+  tabs: {
+    flexDirection: 'row', gap: 8, paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
   },
-  body: {
-    flex: 1,
-    paddingHorizontal: spacing.lg,
-    gap: spacing.lg,
+  tab: {
+    flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, justifyContent: 'center',
+    paddingVertical: 10, borderRadius: radii.md, backgroundColor: colors.surface,
+    borderWidth: 1, borderColor: colors.primaryBorder,
   },
-  chat: {
-    flex: 1,
-    gap: spacing.md,
+  tabActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  tabText: { color: colors.primary },
+  tabTextActive: { color: colors.textOnDark },
+  messages: { flex: 1, paddingHorizontal: spacing.lg },
+  messagesContent: { gap: spacing.md, paddingBottom: spacing.md, flexGrow: 1 },
+  loader: { paddingVertical: spacing.xl },
+  welcome: {
+    flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: colors.primarySoft,
+    borderRadius: radii.md, padding: spacing.md, marginVertical: spacing.md,
   },
-  bubbleWrap: {
-    alignItems: 'flex-start',
-  },
-  bubbleWrapUser: {
-    alignItems: 'flex-end',
-  },
-  bubbleWrapAssistant: {
-    alignItems: 'flex-start',
-  },
-  bubble: {
-    maxWidth: '82%',
-    borderRadius: radii.lg,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    gap: 6,
-  },
+  welcomeText: { color: colors.textSecondary, flex: 1 },
+  bubbleWrap: { alignItems: 'flex-start' },
+  bubbleWrapUser: { alignItems: 'flex-end' },
+  bubbleWrapAssistant: { alignItems: 'flex-start' },
+  bubble: { maxWidth: '94%', borderRadius: radii.lg, paddingVertical: 12, paddingHorizontal: 14, gap: 8 },
   bubbleAssistant: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: StyleSheet.hairlineWidth,
+    backgroundColor: colors.surface, borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth,
     borderTopLeftRadius: 6,
   },
-  bubbleUser: {
-    backgroundColor: colors.primary,
-    borderTopRightRadius: 6,
+  bubbleUser: { backgroundColor: colors.primary, borderTopRightRadius: 6 },
+  bubbleText: { color: colors.text },
+  bubbleTextUser: { color: colors.textOnDark },
+  bubbleTime: { color: colors.textMuted },
+  bubbleTimeUser: { color: colors.textOnDarkMuted },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  typingWrap: { alignItems: 'flex-start', marginTop: spacing.sm },
+  typing: { flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 60 },
+  typingText: { color: colors.textSecondary },
+  eligibilityCard: {
+    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.primarySoft,
+    borderRadius: radii.md, padding: spacing.md,
   },
-  bubbleText: {
-    color: colors.text,
-  },
-  bubbleTextUser: {
-    color: colors.textOnDark,
-  },
-  bubbleMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  bubbleTime: {
-    color: colors.textMuted,
-  },
-  typing: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    minWidth: 60,
-  },
-  suggestions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
+  eligibilityBody: { flex: 1, gap: 3 },
+  eligibilityTitle: { color: colors.primary },
+  eligibilityNote: { color: colors.textSecondary },
+  eligibilityFail: { color: colors.danger },
+  terminology: { gap: 3 },
+  term: { color: colors.textSecondary },
+  traceBlock: { gap: 5 },
+  traceToggle: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  traceToggleText: { color: colors.primary },
+  traceRow: { backgroundColor: colors.surfaceAlt, borderRadius: radii.sm, padding: spacing.sm, gap: 2 },
+  traceAgent: { color: colors.text },
+  traceTools: { color: colors.textMuted },
+  bubbleActions: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+  speakButton: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  speakText: { color: colors.primary },
+  disclaimerSmall: { color: colors.textMuted, flex: 1 },
+  suggestionsBlock: { gap: 6, paddingTop: spacing.sm },
+  suggestionsLabel: { color: colors.textMuted, paddingHorizontal: spacing.lg },
+  suggestions: { gap: spacing.sm, paddingHorizontal: spacing.lg },
   pill: {
-    backgroundColor: colors.surface,
-    borderColor: colors.primaryBorder,
-    borderWidth: 1.5,
-    borderRadius: radii.pill,
-    paddingVertical: 8,
-    paddingHorizontal: 14,
+    backgroundColor: colors.surface, borderColor: colors.primaryBorder, borderWidth: 1.5,
+    borderRadius: radii.pill, paddingVertical: 8, paddingHorizontal: 14, maxWidth: 260,
   },
-  pillText: {
-    color: colors.primary,
+  pillText: { color: colors.primary },
+  controls: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.md, gap: 6 },
+  voiceError: { color: colors.danger },
+  transcript: { color: colors.primary },
+  inputBar: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },
+  mic: {
+    width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primarySoft,
+    alignItems: 'center', justifyContent: 'center',
   },
-  inputBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-  },
-  inputWrap: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radii.pill,
-    paddingHorizontal: spacing.md,
-    minHeight: 48,
-  },
-  inputIcon: {
-    marginRight: 8,
-  },
-  placeholder: {
-    color: colors.textMuted,
-    fontSize: 14,
-    fontFamily: 'DMSans_400Regular',
-    flex: 1,
+  micActive: { backgroundColor: colors.dangerSoft },
+  input: {
+    flex: 1, minHeight: 44, maxHeight: 110, backgroundColor: colors.surface,
+    borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth, borderRadius: radii.lg,
+    paddingHorizontal: spacing.md, paddingVertical: 10, color: colors.text,
+    fontSize: 14, fontFamily: 'DMSans_400Regular',
   },
   send: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primary,
+    alignItems: 'center', justifyContent: 'center',
   },
-  sendDisabled: {
-    backgroundColor: colors.borderStrong,
-  },
-  hintRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.xl,
-  },
-  hintText: {
-    color: colors.textMuted,
-    flex: 1,
-  },
+  sendDisabled: { backgroundColor: colors.borderStrong },
+  bottomRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  toggle: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  toggleText: { color: colors.textSecondary },
+  linkText: { color: colors.primary },
 });

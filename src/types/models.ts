@@ -219,6 +219,83 @@ export type UserProfile = {
   totalFields: number;
 };
 
+export type AssistantLanguage = {
+  code: string;
+  name: string;
+  nativeName: string;
+  speechLocale: string;
+};
+
+export type AssistantSource = {
+  docId: string;
+  schemeId?: string | null;
+  schemeTitle?: string | null;
+  title: string;
+  kind: string;
+  url: string;
+  sourceLabel: string;
+  lastVerified: string;
+  verificationStatus: string;
+  indicative: boolean;
+};
+
+export type AgentTraceItem = {
+  agent: string;
+  title: string;
+  tools: string[];
+  summary: string;
+  unavailable: boolean;
+};
+
+export type EligibilityCondition = {
+  key: string;
+  label: string;
+  requirement: string;
+  userValue: string;
+  status: 'satisfied' | 'not_satisfied' | 'unknown';
+  statusLabel: string;
+  explanation: string;
+};
+
+export type EligibilityResult = {
+  schemeId: string;
+  schemeTitle: string;
+  verdict: 'potentially_eligible' | 'not_eligible' | 'more_information_required';
+  verdictLabel: string;
+  isOfficialDecision: boolean;
+  conditions: EligibilityCondition[];
+  failedConditions: string[];
+  missingInformation: string[];
+  cautions: string[];
+  sources: AssistantSource[];
+  profileVersion: number;
+  matchingEnabled: boolean;
+  disclaimer: string;
+  documentsRequired: string[];
+  officialUrl: string;
+};
+
+export type AssistantReply = {
+  conversationId: string;
+  messageId: string;
+  reply: string;
+  language: string;
+  languageName: string;
+  speechLocale: string;
+  detectedLanguage: string;
+  sources: AssistantSource[];
+  verificationStatus: string;
+  unavailable: boolean;
+  disclaimer: string;
+  suggestions: string[];
+  agentTrace: AgentTraceItem[];
+  generationMode: 'gemini' | 'verified_local';
+  eligibility?: EligibilityResult | null;
+  terminology?: string[];
+  relatedSchemeId?: string | null;
+  createdAt: string;
+};
+
 export type AssistantMessage = {
   id: string;
   role: 'assistant' | 'user';
@@ -226,4 +303,38 @@ export type AssistantMessage = {
   time: string;
   illustrative?: boolean;
   relatedSchemeId?: string;
+  language?: string;
+  speechLocale?: string;
+  sources?: AssistantSource[];
+  agentTrace?: AgentTraceItem[];
+  verificationStatus?: string;
+  unavailable?: boolean;
+  disclaimer?: string;
+  suggestions?: string[];
+  eligibility?: EligibilityResult | null;
+  terminology?: string[];
+  generationMode?: 'gemini' | 'verified_local';
+};
+
+export type AssistantConversationSummary = {
+  id: string;
+  language: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type AssistantHistory = {
+  conversations: AssistantConversationSummary[];
+  messages: {
+    id: string;
+    conversationId: string;
+    role: 'assistant' | 'user';
+    text: string;
+    language: string;
+    sources: AssistantSource[];
+    agentTrace: AgentTraceItem[];
+    verificationStatus?: string | null;
+    createdAt: string;
+  }[];
 };

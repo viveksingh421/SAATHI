@@ -51,5 +51,11 @@ export const endpoints = {
   assistant: {
     message: '/v1/assistant/message',
     history: '/v1/assistant/history',
+    clearHistory: '/v1/assistant/history',
+    eligibilityCheck: '/v1/assistant/eligibility/check',
+    eligibilityFor: (id: string) => `/v1/assistant/eligibility/${id}`,
+    languages: '/v1/assistant/languages',
+    suggestions: '/v1/assistant/suggestions',
+    status: '/v1/assistant/status',
   },
 } as const;

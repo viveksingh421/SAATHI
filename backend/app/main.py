@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from .config import get_settings
 from .db import init_db
 from .errors import ApiException, api_exception_handler
+from .ai import router as assistant_router
 from .routers import auth, portfolio, schemes
 
 logging.basicConfig(level=logging.INFO)
@@ -22,7 +23,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title="Scheme Saathi API",
-    version="0.2.0",
+    version="0.5.0",
     docs_url=None if settings.is_production else "/docs",
     lifespan=lifespan,
 )
@@ -87,3 +88,4 @@ def health() -> dict:
 app.include_router(auth.router)
 app.include_router(portfolio.router)
 app.include_router(schemes.router)
+app.include_router(assistant_router.router)

@@ -26,6 +26,17 @@ class Settings(BaseSettings):
     expose_reset_code: bool = False
     cors_origins: str = "http://localhost:8081,http://localhost:19006"
 
+    # AI assistant (server-side only — GEMINI_API_KEY must never reach the mobile client).
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.0-flash"
+    ai_enabled: bool = True
+    ai_max_history_messages: int = 40
+    ai_replan_limit: int = 2
+
+    @property
+    def gemini_configured(self) -> bool:
+        return bool(self.gemini_api_key.strip())
+
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"
