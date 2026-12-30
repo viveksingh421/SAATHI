@@ -13,7 +13,9 @@ import SchemeDetailScreen from '../screens/main/SchemeDetailScreen';
 import ApplicationDetailScreen from '../screens/main/ApplicationDetailScreen';
 import DocumentVaultScreen from '../screens/main/DocumentVaultScreen';
 import DocumentDetailScreen from '../screens/main/DocumentDetailScreen';
-import ProfileEditScreen from '../screens/main/ProfileEditScreen';
+import PortfolioScreen from '../screens/portfolio/PortfolioScreen';
+import PortfolioWizardScreen from '../screens/portfolio/PortfolioWizardScreen';
+import PortfolioConsentScreen from '../screens/portfolio/PortfolioConsentScreen';
 import NotificationsScreen from '../screens/main/NotificationsScreen';
 import SettingsScreen from '../screens/main/SettingsScreen';
 import HelpAndSupportScreen from '../screens/main/HelpAndSupportScreen';
@@ -124,8 +126,29 @@ export default function RootNavigator() {
             )}
           </Stack.Screen>
 
-          <Stack.Screen name="ProfileEdit">
-            {({ navigation }) => <ProfileEditScreen onSaved={() => navigation.goBack()} />}
+          <Stack.Screen name="Portfolio">
+            {({ navigation }) => (
+              <PortfolioScreen
+                onBack={() => navigation.goBack()}
+                onOpenSection={(section) => navigation.navigate('PortfolioSection', { section })}
+                onManageConsent={(purpose) => navigation.navigate('PortfolioConsent', { purpose })}
+              />
+            )}
+          </Stack.Screen>
+
+          <Stack.Screen name="PortfolioSection">
+            {({ navigation, route }) => (
+              <PortfolioWizardScreen
+                initialSection={route.params?.section}
+                onBack={() => navigation.goBack()}
+                onDone={() => navigation.goBack()}
+                onReviewConsent={(purpose) => navigation.navigate('PortfolioConsent', { purpose })}
+              />
+            )}
+          </Stack.Screen>
+
+          <Stack.Screen name="PortfolioConsent">
+            {({ navigation }) => <PortfolioConsentScreen onBack={() => navigation.goBack()} />}
           </Stack.Screen>
 
           <Stack.Screen name="Notifications">{() => <NotificationsScreen />}</Stack.Screen>

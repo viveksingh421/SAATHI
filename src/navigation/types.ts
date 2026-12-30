@@ -28,7 +28,9 @@ export type RootStackParamList = {
   DocumentDetail: { documentId: string };
   ApplicationDetail: { applicationId: string };
   AssistantDetail: undefined;
-  ProfileEdit: undefined;
+  Portfolio: undefined;
+  PortfolioSection: { section?: 'personal' | 'education' | 'financial' | 'family' | 'additional' } | undefined;
+  PortfolioConsent: { purpose?: string } | undefined;
   Notifications: undefined;
   Settings: undefined;
   HelpAndSupport: undefined;

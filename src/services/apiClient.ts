@@ -15,7 +15,7 @@ export class ApiError extends Error {
 
 const KNOWN_CODES: ApiErrorCode[] = [
   'UNAUTHORIZED', 'TOKEN_EXPIRED', 'INVALID_TOKEN', 'INVALID_CREDENTIALS', 'ACCOUNT_LOCKED',
-  'ACCOUNT_DISABLED', 'CONFLICT', 'INVALID_RESET_CODE', 'VALIDATION_ERROR',
+  'ACCOUNT_DISABLED', 'CONFLICT', 'CONSENT_REQUIRED', 'INVALID_RESET_CODE', 'VALIDATION_ERROR',
 ];
 
 /** Refresh this long before the access token actually expires. */

@@ -7,44 +7,55 @@ import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { Card } from '../../components/ui/Card';
 import { AppText } from '../../components/ui/Text';
 import { Badge } from '../../components/ui/Badge';
+import { EmptyState } from '../../components/ui/States';
 import { ProfileCard } from '../../components/domain/ProfileCard';
 import { ProgressIndicator } from '../../components/ui/ProgressIndicator';
 import { useAuth } from '../../hooks/useAuth';
-import { sampleProfile } from '../../data/notifications';
+import { INCOME_CERTIFICATE_OPTIONS } from '../../data/portfolioSchema';
+import { formatINR, toProfileCard } from '../../utils/portfolioView';
+import { usePortfolio } from '../../hooks/usePortfolio';
+import type { PortfolioView } from '../../services/portfolioApi';
+import { LoadingState } from '../../components/ui/States';
 import { sampleDocuments } from '../../data/documents';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/radii';
 import { spacing } from '../../theme/spacing';
 
-const fieldGroups = [
-  {
-    label: 'PERSONAL',
-    fields: [
-      ['Date of birth', sampleProfile.dateOfBirth],
-      ['Gender', sampleProfile.gender],
-      ['Phone', sampleProfile.phone],
-      ['Email', sampleProfile.email],
-    ],
-  },
-  {
-    label: 'ADDRESS',
-    fields: [
-      ['State', sampleProfile.state],
-      ['District', sampleProfile.district],
-      ['Category', sampleProfile.category],
-    ],
-  },
-  {
-    label: 'ELIGIBILITY',
-    fields: [
-      ['Annual income', sampleProfile.annualIncome],
-      ['Education', sampleProfile.education],
-      ['Occupation', sampleProfile.occupation],
-    ],
-  },
-] as const;
+/** Real portfolio values; anything not entered yet shows as "Not added". */
+function fieldGroupsFor(view: PortfolioView) {
+  const v = (value: string | number | null | undefined) => (value === null || value === undefined || value === '' ? 'Not added' : String(value));
+  return [
+    {
+      label: 'PERSONAL',
+      fields: [
+        ['Date of birth', v(view.personal.date_of_birth)],
+        ['Gender', v(view.personal.gender)],
+        ['Phone', view.personal.mobile],
+        ['Email', view.personal.email],
+      ],
+    },
+    {
+      label: 'ADDRESS',
+      fields: [
+        ['State', view.personal.state],
+        ['District', view.personal.district],
+        ['Address', v(view.personal.address)],
+      ],
+    },
+    {
+      label: 'EDUCATION & INCOME',
+      fields: [
+        ['Education', v(view.education.education_level)],
+        ['Course', v(view.education.course)],
+        ['Annual family income', view.financial.annual_family_income == null ? 'Not added' : formatINR(view.financial.annual_family_income)],
+        ['Income certificate', v(INCOME_CERTIFICATE_OPTIONS.find((o) => o.value === view.financial.income_certificate_status)?.label)],
+      ],
+    },
+  ] as const;
+}
 
 const menuItems = [
+  { key: 'portfolio', title: 'Manage portfolio & consent', icon: 'person-circle-outline', screen: 'Portfolio' },
   { key: 'notifications', title: 'Notifications', icon: 'notifications-outline', screen: 'Notifications' },
   { key: 'vault', title: 'Document vault', icon: 'folder-outline', screen: 'DocumentVault' },
   { key: 'help', title: 'Help & support', icon: 'help-circle-outline', screen: 'HelpAndSupport' },
@@ -56,16 +67,38 @@ export default function ProfileScreen() {
   const navigation = useNavigation<any>();
   const { signOut, user } = useAuth();
 
+  const { view, loading, error, reload } = usePortfolio({ reloadOnFocus: true });
   const verifiedCount = sampleDocuments.filter((doc) => doc.status === 'Verified').length;
+
+  if (!view) {
+    return (
+      <Screen scroll contentContainerStyle={styles.content}>
+        <ScreenHeader title="Profile" subtitle="Your one profile" back={false} />
+        {loading ? (
+          <LoadingState label="Loading your profile" />
+        ) : (
+          <EmptyState
+            icon="cloud-offline-outline"
+            title="Profile unavailable"
+            description={error ?? 'Could not load your profile.'}
+            actionLabel="Try again"
+            onAction={reload}
+          />
+        )}
+      </Screen>
+    );
+  }
+
+  const groups = fieldGroupsFor(view);
 
   return (
     <Screen scroll contentContainerStyle={styles.content}>
-      <ScreenHeader title="Profile" subtitle="Your one verified profile" back={false} />
+      <ScreenHeader title="Profile" subtitle="One profile. Many opportunities." back={false} />
 
       <ProfileCard
-        profile={sampleProfile}
-        onPress={() => navigation.navigate('ProfileEdit')}
-        onEdit={() => navigation.navigate('ProfileEdit')}
+        profile={toProfileCard(view)}
+        onPress={() => navigation.navigate('Portfolio')}
+        onEdit={() => navigation.navigate('Portfolio')}
       />
 
       <Card style={styles.completionCard}>
@@ -73,21 +106,23 @@ export default function ProfileScreen() {
           <AppText variant="overline" style={styles.cardLabel}>
             PROFILE COMPLETION
           </AppText>
-          <Badge label={`${sampleProfile.verifiedFields} verified`} tone="success" icon="checkmark-circle" />
+          <Badge label={`${view.completion.required_filled} of ${view.completion.required_total}`} tone="success" icon="checkmark-circle" />
         </View>
         <ProgressIndicator
-          value={sampleProfile.completionPercent}
-          label="Verified fields"
-          display={`${sampleProfile.completionPercent}% of ${sampleProfile.totalFields} fields`}
+          value={view.completion.percent}
+          label="Profile completion"
+          display={`${view.completion.percent}% complete`}
           height={10}
         />
         <AppText variant="caption" style={styles.completionHint}>
-          Higher completion improves scheme matching accuracy and reduces document requests later.
+          {view.completion.missing.length === 0
+            ? 'All required details are added.'
+            : `${view.completion.missing.length} required detail${view.completion.missing.length === 1 ? '' : 's'} still needed. Add them in My Portfolio.`}
         </AppText>
       </Card>
 
       <View style={styles.groups}>
-        {fieldGroups.map((group) => (
+        {groups.map((group) => (
           <Card key={group.label} style={styles.groupCard}>
             <AppText variant="overline" style={styles.cardLabel}>
               {group.label}

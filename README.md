@@ -6,6 +6,48 @@ Scheme Saathi is an intelligent mobile application designed to help citizens dis
 
 ---
 
+## 🧾 Phase 3 — Smart Citizen Portfolio (Implemented)
+
+Enter your details once. They are reused across scheme discovery and application workflows.
+
+### What it does
+- **Five sections** in a multi-step form with a progress indicator: Personal details, Education, Financial information, Family, and Additional information.
+- **Hub** (My Portfolio): completion percentage, the list of still-missing required fields (each tappable), section status, consent summary, and deletion.
+- **Consent management**: portfolio storage, scheme matching, and sensitive-data consent. Each has plain-language text. Withdrawing one asks for confirmation. Consent is append-only and recorded with a policy version (`2026-12-30-v1`).
+- **Profile completion**: only applicable required fields count. Academic fields are required only for academic levels.
+- **Smart profile engine**: `GET /v1/portfolio/engine-profile` returns a structured profile for the matching engine. It reports `information_complete` and `missing_fields`, and never says "eligible" from incomplete data.
+- **Recalculation flag**: changing any matching-relevant detail bumps `profile_version` and marks previously recommended schemes stale. The app shows this to the user.
+
+### Privacy rules
+- Sensitive fields (category, occupation, disability, special beneficiary) are stored only with active sensitive-data consent. Withdrawing consent deletes them.
+- Withdrawing portfolio storage deletes all portfolio data, family records, and change history. The account is kept.
+- Every endpoint is scoped to the signed-in user. No portfolio data is shared between users.
+- Optional fields can always be skipped. Skipping never blocks the rest of the app.
+- Change history records field names only, never values.
+
+### API (`/v1/portfolio`, authenticated)
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `` | Full portfolio view, completion, consents, status |
+| PATCH | `personal`, `education`, `financial`, `additional` | Update a section (only sent fields change) |
+| PATCH | `family` | Replace parents' occupation, dependants count, and members |
+| POST | `consents` | Grant or withdraw `portfolio_storage`, `scheme_matching`, `sensitive_data` |
+| DELETE | `` | Delete all portfolio data and withdraw consents |
+| GET | `engine-profile` | Structured profile for the matching engine |
+
+### Running the tests
+```bash
+cd backend && pytest -q   # 61 portfolio and auth tests
+cd .. && npx tsc --noEmit
+```
+
+### Known limitations
+- The matching engine itself is not built yet. It must call `mark_recommendations_computed()` once it has scored a profile version.
+- Portfolio screens have not been run on a device yet.
+- Database schema changes are applied with `create_all`. Migrations are needed before production.
+
+---
+
 ## 🔐 Phase 2 — Authentication & Onboarding (Implemented)
 
 Registration, login, logout, forgot/reset password, secure session management and a five-step

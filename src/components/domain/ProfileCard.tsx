@@ -47,7 +47,7 @@ export function ProfileCard({ profile, onPress, onEdit, style }: ProfileCardProp
           </View>
         </View>
         <View style={styles.gauge}>
-          <CircleProgress value={profile.completionPercent} size={68} stroke={7} label="Verified" />
+          <CircleProgress value={profile.completionPercent} size={68} stroke={7} label="Complete" />
         </View>
       </View>
 
@@ -57,7 +57,7 @@ export function ProfileCard({ profile, onPress, onEdit, style }: ProfileCardProp
             {profile.verifiedFields}
           </AppText>
           <AppText variant="caption" style={styles.statLabel}>
-            Fields verified
+            Details added
           </AppText>
         </View>
         <View style={styles.statDivider} />
