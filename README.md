@@ -4,6 +4,63 @@
 
 Scheme Saathi is an intelligent mobile application designed to help citizens discover suitable government schemes and scholarships, check eligibility, manage documents, and track applications and payments through AI-powered assistance.
 
+---
+
+## 📱 Phase 1 — Project Foundation & UI/UX (Complete)
+
+A React Native **Expo + TypeScript** mobile app, **Android-first**, with a premium
+fintech-inspired design system and a fully navigable set of initial screens.
+
+### Tech foundation
+- **Expo SDK 58** with TypeScript, React Native, React Navigation (native-stack + bottom-tabs).
+- **React Navigation** with a typed route graph, bottom tab bar and push screens.
+- **Brand design system**: Deep Emerald Green, Midnight Navy, Royal Gold, Warm Ivory, Saffron & light green.
+- **Reusable component library** (buttons, inputs, cards, badges, progress, search, filter chips, dialogs, states).
+- **Environment configuration** via `.env` / `app.config.ts` (`EXPO_PUBLIC_*`), with a typed `apiClient`
+  and planned REST `endpoints` ready for the FastAPI backend (Phase 2+). No fake backend calls are implemented.
+
+### Run it
+```bash
+npm install
+cp .env.example .env      # configure EXPO_PUBLIC_API_BASE_URL for backend (optional for UI)
+npm start                 # Expo dev server  → press a / i for Android
+```
+
+### Project structure
+```
+App.tsx                 # Entry: font loading, providers, navigation container
+app.config.ts           # Expo config (Android primary, env injection)
+metro.config.js         # Expo Metro config
+.env / .env.example     # Environment variables
+src/
+  theme/                # colors, typography, spacing, radii, shadows (design tokens)
+  components/
+    ui/                 # Reusable primitives (Button, Card, InputField, SearchBar, Dialog, ...)
+    domain/             # SchemeCard, DocumentCard, NotificationCard, ProfileCard, ApplicationCard
+    brand/              # Logo / BrandLockup
+  navigation/           # RootNavigator, MainTabs, theme, typed routes
+  screens/
+    splash/             # SplashScreen
+    auth/               # Welcome, Onboarding, Login, Register
+    main/               # Home, Discover, AIAssistant, Applications, Profile + detail screens
+  hooks/                # useAuth (local session store)
+  services/             # apiClient, endpoints, types (backend-ready)
+  data/                 # Realistic sample content
+  types/                # Domain models
+  config/               # Typed env access
+docs/DESIGN_SYSTEM.md    # Full UI design system documentation
+```
+
+### Screens implemented
+Splash · Welcome · Onboarding · Login · Registration · Home dashboard · Scheme Discovery ·
+Scheme Detail · AI Assistant · Document Vault · Document Detail · Applications · Application Detail ·
+Profile · Profile Edit · Notifications · Settings · Help & Support.
+
+All screens are reachable through navigation with no dead buttons. Application statuses and AI
+replies are clearly labelled as **simulated/illustrative** until live government APIs are connected.
+
+---
+
 ## 🚀 Key Features
 
 1. **Smart Portfolio Creation** - Create one reusable profile with personal, educational, income and family details.

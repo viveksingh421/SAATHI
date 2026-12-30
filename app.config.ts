@@ -1,0 +1,46 @@
+import 'dotenv/config';
+import type { ConfigContext, ExpoConfig } from 'expo/config';
+
+/**
+ * Expo configuration for Scheme Saathi.
+ * Android is the primary target platform; web is enabled for design review
+ * and browser-based QA of the shared React Native UI.
+ */
+const config = ({ config }: ConfigContext): ExpoConfig => ({
+  ...config,
+  name: 'Scheme Saathi',
+  slug: 'scheme-saathi',
+  scheme: 'schemesaathi',
+  version: '1.0.0',
+  orientation: 'portrait',
+  userInterfaceStyle: 'light',
+  icon: './assets/icon.png',
+  android: {
+    package: 'com.schemesaathi.app',
+    adaptiveIcon: {
+      foregroundImage: './assets/android-icon-foreground.png',
+      backgroundImage: './assets/android-icon-background.png',
+      monochromeImage: './assets/android-icon-monochrome.png',
+      backgroundColor: '#0B6B4F',
+    },
+    predictiveBackGestureEnabled: false,
+    permissions: ['INTERNET', 'ACCESS_NETWORK_STATE'],
+  },
+  ios: {
+    supportsTablet: true,
+    bundleIdentifier: 'in.schemesaathi.app',
+  },
+  web: {
+    favicon: './assets/favicon.png',
+    bundler: 'metro',
+  },
+  extra: {
+    apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL ?? '',
+    apiTimeoutMs: Number(process.env.EXPO_PUBLIC_API_TIMEOUT_MS ?? 15000),
+    environment: process.env.EXPO_PUBLIC_ENV ?? 'development',
+    analyticsEnabled: process.env.EXPO_PUBLIC_ANALYTICS_ENABLED === 'true',
+    supportEmail: process.env.EXPO_PUBLIC_SUPPORT_EMAIL ?? 'support@schemesaathi.in',
+  },
+});
+
+export default config;
