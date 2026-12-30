@@ -158,3 +158,41 @@ class SchemeView(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     scheme_id: Mapped[str] = mapped_column(String(80), primary_key=True)
     viewed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class AssistantConversation(Base):
+    """A per-user AI assistant conversation (language is the last language used)."""
+
+    __tablename__ = "assistant_conversations"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    language: Mapped[str] = mapped_column(String(8), default="en")
+    title: Mapped[str] = mapped_column(String(140), default="New conversation")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+
+    messages: Mapped[list["AssistantMessageRecord"]] = relationship(
+        back_populates="conversation", cascade="all, delete-orphan"
+    )
+
+
+class AssistantMessageRecord(Base):
+    """Chat turn. `sources` and `agent_trace` hold JSON arrays; no secrets are stored."""
+
+    __tablename__ = "assistant_messages"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    conversation_id: Mapped[str] = mapped_column(
+        ForeignKey("assistant_conversations.id", ondelete="CASCADE"), index=True
+    )
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    role: Mapped[str] = mapped_column(String(16))  # user | assistant
+    text: Mapped[str] = mapped_column(String(6000))
+    language: Mapped[str] = mapped_column(String(8), default="en")
+    sources: Mapped[str] = mapped_column(String(12000), default="[]")
+    agent_trace: Mapped[str] = mapped_column(String(6000), default="[]")
+    verification_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+    conversation: Mapped[AssistantConversation] = relationship(back_populates="messages")

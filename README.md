@@ -6,6 +6,115 @@ Scheme Saathi is an intelligent mobile application designed to help citizens dis
 
 ---
 
+## 🤖 Phase 5 — AI Assistant & Smart Eligibility Engine (Implemented)
+
+A grounded, multilingual AI assistant with a LangGraph agent orchestrator, a RAG pipeline over
+verified scheme records, and an explainable condition-by-condition eligibility checker.
+
+### Gemini is server-side only
+`GEMINI_API_KEY`, `GEMINI_MODEL`, `AI_ENABLED`, `AI_MAX_HISTORY_MESSAGES` and `AI_REPLAN_LIMIT` are
+read by `backend/app/config.py` from **backend** environment variables. The mobile app only ever
+calls authenticated `/v1/assistant/*` endpoints; no key or secret is placed in `EXPO_PUBLIC_*`.
+With no key configured, `generationMode` is `verified_local`: answers are composed only from the
+retrieved verified record excerpts, so the assistant still works offline from the model provider.
+
+### RAG pipeline (`backend/app/ai/rag.py`)
+- The corpus is built from `data/schemes.json` — 21 genuine schemes, each with `officialUrl`,
+  `officialSourceLabel`, `lastVerified`, `verificationStatus` and a verification note — chunked by
+  topic (overview, eligibility, documents, application process, benefits, deadline, official
+  guidelines), plus a plain-language glossary. 165 chunks in total.
+- Retrieval is deterministic IDF-weighted lexical matching with multilingual query expansion
+  (English/Hindi/Marathi aliases) and phrase signals. Intent hints rank the right chunk type; a
+  confident lexical match is required, so an unrelated question does not surface random scheme rules.
+- Retrieved excerpts are the **only** factual context given to Gemini. Generated URLs are checked
+  against that context; an ungrounded link triggers the verified-local fallback.
+- Every response carries source references with the official link, verification date, status and
+  indicative-deadline flag. When nothing relevant is retrieved, the assistant explicitly says the
+  information is not in the verified records and asks the user to check the official portal.
+
+### Agentic architecture (`backend/app/ai/orchestrator.py`, `agents.py`)
+LangGraph state graph: `OBSERVE → PLAN → SELECT AGENT → ACT → VERIFY → REPLAN` (`VERIFY` may replan
+up to `AI_REPLAN_LIMIT`, then the graph continues through the remaining planned agents and responds).
+Eight specialised agents, each with a **least-privilege toolbox and data scope**
+(`TOOL_ALLOWLIST`, `AGENT_DATA_ALLOWLIST`, `ScopedContext`; anything outside them raises
+`PermissionError`):
+
+| Agent | Allowed tools (examples) |
+|---|---|
+| User Profiling | consent-gated portfolio summary, consent status |
+| Scheme Discovery | scheme search, scheme detail, retrieved context |
+| Eligibility Checking | evaluate eligibility, scheme criteria |
+| Multilingual Assistance | glossary term lookup, jargon simplification |
+| Document Verification | required documents, document readiness notes |
+| Application Assistance | application steps, deadline, official portal |
+| Tracking & Notification | upcoming deadlines, no-live-tracking notice |
+| Rejection & Grievance | verification checkpoints, official escalation info |
+
+The full agent/tool trace is returned with each reply and shown in the chat's "How this was answered"
+panel. No agent can call another agent's tools or read data outside its own scope, and all tools are
+read-only.
+
+### Smart eligibility checker (`backend/app/ai/eligibility.py`)
+`GET /v1/assistant/eligibility/{schemeId}` or `POST /v1/assistant/eligibility/check`. Uses the
+consent-gated `EngineProfile` from Phase 3 to evaluate **seven individual conditions** (state,
+income, education, category, gender, age, disability). Verdicts:
+`Potentially eligible`, `Not eligible based on available criteria`, `More information required`.
+A failed income cap produces an explicit explanation, e.g. *"Income requirement failed: your
+recorded annual family income (₹600,000 / year) is above the verified ceiling (₹2.5 lakh annual
+family income ceiling)."* Unknown conditions are never guessed; sensitive category data requires
+consent. Every result has `isOfficialDecision: false`, the official source with verification date,
+cautions, required documents, a link to the official portal and a plain-language disclaimer.
+
+### Multilingual interface
+English, Hindi and Marathi, with an extensible registry
+(`backend/app/ai/languages.py`: `LANGUAGES`, `GLOSSARY`, `UI_STRINGS`, `SUGGESTED_QUESTIONS`).
+Script/marker-based `detect_language`, 18-term jargon glossary with plain-language explanations
+and aliases in all three languages (DBT, OTR, e-KYC, income ceiling, bonafide, nodal officer, …),
+localised disclaimers, verdict labels and suggested questions. Adding another Indian language means
+adding one registry entry plus its glossary/UI strings — no orchestration changes.
+
+### Chat & voice (`src/screens/main/AIAssistantScreen.tsx`)
+Real text input, server-persisted conversation history (with a conversation switcher), typing
+indicator, localised suggested questions, source references with links and verification dates,
+agent-trace panel, clear-conversation dialog, and a Chat / Eligibility tab switch. Voice input uses
+`expo-speech-recognition` (`hi-IN`, `mr-IN`, `en-IN`) and spoken responses use `expo-speech`;
+both degrade gracefully when the device lacks speech support. The UI labels themselves are
+localised in `src/utils/assistantView.ts`.
+
+### API (`/v1/assistant`, authenticated)
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/message` | Grounded multilingual chat (LangGraph + RAG + Gemini/fallback) |
+| GET | `/history` | Conversations and persisted messages |
+| DELETE | `/history` | Clear one or all conversations |
+| POST | `/eligibility/check`, GET `/eligibility/{schemeId}` | Explainable eligibility result |
+| GET | `/languages`, `/suggestions`, `/status` | Language registry, prompts, corpus/config status |
+
+### Safety rules
+- No scheme rules, scholarship amounts, deadlines, eligibility criteria or official links are
+  generated from thin air: the generator sees retrieved excerpts only and the fallback quotes them.
+- Unverified records and indicative deadlines are flagged; unavailable information is stated plainly.
+- Eligibility results are indicative predictions, never official decisions.
+- All endpoints are auth-scoped; assistant history is per user; Gemini keys never leave the server.
+
+### Verification
+```bash
+cd backend && .venv/bin/pytest -q   # 96 tests (19 new Phase 5 tests)
+cd .. && npx tsc --noEmit
+```
+
+### Known limitations
+- The Gemini path needs `GEMINI_API_KEY` and outbound access to the Gemini API; without either, the
+  assistant uses verified local composition. It was not exercised against a live key here.
+- Live application/payment tracking and verified scheme-specific grievance portals are not connected;
+  the assistant states this rather than inventing a status, reason or helpline.
+- Voice input depends on the device's speech-recognition service supporting `en-IN`/`hi-IN`/`mr-IN`;
+  text input always works. UI flows have not been run on a physical device in this environment.
+
+See `docs/PHASE5_AI_ASSISTANT.md` for the end-to-end data flow, configuration and guardrails.
+
+---
+
 ## 🏠 Phase 4 — Home Dashboard & Scheme Discovery (Implemented)
 
 A curated catalogue of genuine Indian government schemes and scholarships, personalised
@@ -63,7 +172,7 @@ eligibility and approval are decided by the government authority — never by Sc
 
 ### Running the tests
 ```bash
-cd backend && pytest -q   # 77 auth, portfolio and scheme tests
+cd backend && pytest -q   # 96 auth, portfolio, scheme and Phase 5 assistant tests
 cd .. && npx tsc --noEmit
 ```
 
@@ -235,8 +344,9 @@ Splash · Welcome · Onboarding · Login · Registration · Forgot/Reset passwor
 Scheme Detail · AI Assistant · Document Vault · Document Detail · Applications · Application Detail ·
 Profile · Profile Edit · Notifications · Settings · Help & Support.
 
-All screens are reachable through navigation with no dead buttons. Application statuses and AI
-replies are clearly labelled as **simulated/illustrative** until live government APIs are connected.
+All screens are reachable through navigation with no dead buttons. Application statuses are clearly
+labelled as **simulated/illustrative** until live government APIs are connected. Since Phase 5, AI
+replies are grounded in verified scheme records (not illustrative); see the Phase 5 section.
 
 ---
 

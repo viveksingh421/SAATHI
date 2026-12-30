@@ -34,6 +34,15 @@ const config = ({ config }: ConfigContext): ExpoConfig => ({
     favicon: './assets/favicon.png',
     bundler: 'metro',
   },
+  plugins: [
+    [
+      'expo-speech-recognition',
+      {
+        microphonePermission: 'Allow Scheme Saathi to use the microphone so you can ask questions by voice.',
+        speechRecognitionPermission: 'Allow Scheme Saathi to convert your speech into a question about government schemes.',
+      },
+    ],
+  ],
   extra: {
     apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL ?? '',
     apiTimeoutMs: Number(process.env.EXPO_PUBLIC_API_TIMEOUT_MS ?? 15000),

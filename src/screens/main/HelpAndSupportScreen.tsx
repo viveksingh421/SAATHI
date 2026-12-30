@@ -20,7 +20,7 @@ const faqs = [
   },
   {
     question: 'Are the AI Assistant replies official?',
-    answer: 'No. Assistant replies in this build are illustrative. Always confirm eligibility and benefits on the official scheme portal.',
+    answer: 'No. The assistant answers only from verified scheme records and shows source links with verification dates. Eligibility checks are indicative predictions, never official decisions — always confirm on the official scheme portal.',
   },
   {
     question: 'Are application statuses live?',
