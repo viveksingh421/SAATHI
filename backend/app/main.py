@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from .config import get_settings
 from .db import init_db
 from .errors import ApiException, api_exception_handler
-from .routers import auth, portfolio
+from .routers import auth, portfolio, schemes
 
 logging.basicConfig(level=logging.INFO)
 settings = get_settings()
@@ -86,3 +86,4 @@ def health() -> dict:
 
 app.include_router(auth.router)
 app.include_router(portfolio.router)
+app.include_router(schemes.router)

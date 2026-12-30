@@ -1,0 +1,1667 @@
+{
+  "schemaVersion": "1.0.0",
+  "compiledOn": "2026-12-30",
+  "notice": "Curated directory of genuine Indian government schemes and scholarships. Details were checked against official government portals on 2026-12-30 where marked 'official'; records marked 'unverified' or 'demo' must be confirmed on the official portal before applying. Suggestions are indicative, not eligibility decisions or approval guarantees.",
+  "schemes": [
+    {
+      "id": "nsp-post-matric",
+      "title": "Post-Matric Scholarship for SC Students (NSP)",
+      "shortTitle": "Post-Matric Scholarship (SC)",
+      "ministry": "Ministry of Social Justice & Empowerment",
+      "department": "Department of Social Justice & Empowerment, National Scholarship Portal",
+      "level": "Central",
+      "state": null,
+      "category": "Education Scholarships",
+      "isScholarship": true,
+      "tagline": "Maintenance allowance and fee support for SC students above Class 10",
+      "description": "Centrally sponsored post-matric scholarship for Scheduled Caste students studying in Class XI and above, including diploma, undergraduate, postgraduate and professional courses. Covers maintenance allowance, compulsory non-refundable fees and other permitted components, disbursed through Direct Benefit Transfer after institute and state verification.",
+      "beneficiaries": [
+        "SC students in post-matriculation education",
+        "Students from economically weaker SC households"
+      ],
+      "beneficiaryTags": [
+        "Students",
+        "SC / ST"
+      ],
+      "educationLevels": [
+        "Class 12 / Diploma",
+        "ITI / Vocational",
+        "Undergraduate",
+        "Postgraduate",
+        "Doctorate"
+      ],
+      "educationRequirement": "Studying in Class XI or above in a recognised institution",
+      "incomeRequirement": {
+        "maxAnnualIncomeInr": 250000,
+        "label": "Up to ₹2.5 lakh / year",
+        "notes": "Parent/guardian income from all sources; state guidelines may specify additional conditions."
+      },
+      "ageRange": null,
+      "genderRequirement": "Any",
+      "categoryRequirement": [
+        "SC"
+      ],
+      "disabilityRequirement": null,
+      "benefits": [
+        "Maintenance allowance as per course group",
+        "Reimbursement of compulsory non-refundable fees",
+        "Annual renewal while the course continues"
+      ],
+      "benefitAmount": "As per course group",
+      "benefitLabel": "Maintenance + fee reimbursement",
+      "eligibility": [
+        "Applicant must belong to the Scheduled Caste category",
+        "Enrolled in a recognised post-matriculation course (Class XI and above)",
+        "Parent/guardian annual income from all sources does not exceed ₹2.5 lakh",
+        "Application must be verified by the institution and state nodal officer on NSP",
+        "Renewal requires passing the previous year and continuing in the same course"
+      ],
+      "documents": [
+        "Aadhaar Card",
+        "Category (Caste) Certificate",
+        "Income Certificate",
+        "Previous Marksheet",
+        "Bonafide / Institution Certificate",
+        "Fee Receipt",
+        "Aadhaar-seeded Bank Passbook"
+      ],
+      "applicationProcess": [
+        "Complete One Time Registration (OTR) on the National Scholarship Portal",
+        "Select the Post-Matric Scholarship for SC Students for your state and academic year",
+        "Fill in personal, course and bank details and upload the required certificates",
+        "Submit before the portal deadline and get the application verified by your institution",
+        "Track verification and DBT status on NSP"
+      ],
+      "applicationDeadline": "Indicative: 31 Jan 2027 (confirm on NSP)",
+      "deadlineDate": "2027-01-31",
+      "deadlineIsIndicative": true,
+      "applicationAvailability": "Open",
+      "officialUrl": "https://scholarships.gov.in",
+      "officialSourceLabel": "National Scholarship Portal (scholarships.gov.in)",
+      "lastVerified": "2026-12-30",
+      "verificationStatus": "official",
+      "verificationNote": "Income ceiling and post-matric scope checked against NSP scheme guidelines/FAQs. Deadlines change each academic year.",
+      "highlights": [
+        "DBT disbursement",
+        "Institution-verified",
+        "Annual renewal"
+      ],
+      "accent": "gold"
+    },
+    {
+      "id": "pm-yasasvi-post-matric",
+      "title": "PM-YASASVI Post-Matric Scholarship (OBC, EBC & DNT)",
+      "shortTitle": "PM-YASASVI Scholarship",
+      "ministry": "Ministry of Social Justice & Empowerment",
+      "department": "Department of Social Justice & Empowerment, National Scholarship Portal",
+      "level": "Central",
+      "state": null,
+      "category": "Education Scholarships",
+      "isScholarship": true,
+      "tagline": "Academic allowance for OBC, EBC and DNT students after Class 10",
+      "description": "Under PM Young Achievers' Scholarship Award Scheme for Vibrant India (PM-YASASVI), eligible OBC, EBC and DNT students receive an academic allowance for post-matriculation study according to course group, paid directly to an Aadhaar-seeded bank account after NSP verification.",
+      "beneficiaries": [
+        "OBC, EBC and DNT students in post-matriculation courses"
+      ],
+      "beneficiaryTags": [
+        "Students",
+        "OBC / EBC / DNT"
+      ],
+      "educationLevels": [
+        "Class 12 / Diploma",
+        "ITI / Vocational",
+        "Undergraduate",
+        "Postgraduate",
+        "Doctorate"
+      ],
+      "educationRequirement": "Studying in Class XI or above in a recognised institution",
+      "incomeRequirement": {
+        "maxAnnualIncomeInr": 250000,
+        "label": "Up to ₹2.5 lakh / year",
+        "notes": "Includes the applicant's own income if employed, plus parent/guardian income."
+      },
+      "ageRange": null,
+      "genderRequirement": "Any",
+      "categoryRequirement": [
+        "OBC",
+        "EBC",
+        "DNT"
+      ],
+      "disabilityRequirement": null,
+      "benefits": [
+        "Academic allowance of ₹5,000–₹20,000 per year by course group",
+        "Tuition support components as per guidelines",
+        "DBT payment to the student's bank account"
+      ],
+      "benefitAmount": "₹5,000 – ₹20,000 / year",
+      "benefitLabel": "Course-group academic allowance",
+      "eligibility": [
+        "Belongs to OBC, EBC or DNT as notified for the state/UT of permanent residence",
+        "Enrolled in a full-time post-matriculation course",
+        "Annual family income from all sources up to ₹2.5 lakh",
+        "Valid category and income certificates issued by the competent authority",
+        "Institution and state verification on NSP"
+      ],
+      "documents": [
+        "Aadhaar Card",
+        "OBC / EBC / DNT Certificate",
+        "Income Certificate",
+        "Previous Marksheet",
+        "Institution Bonafide Certificate",
+        "Aadhaar-seeded Bank Passbook"
+      ],
+      "applicationProcess": [
+        "Register with OTR on scholarships.gov.in",
+        "Choose PM-YASASVI Post-Matric Scholarship for the academic year",
+        "Enter course, category and income details and upload documents",
+        "Submit for institution verification and then state/ministry verification",
+        "Check DBT status on NSP"
+      ],
+      "applicationDeadline": "Indicative: 15 Feb 2027 (confirm on NSP)",
+      "deadlineDate": "2027-02-15",
+      "deadlineIsIndicative": true,
+      "applicationAvailability": "Open",
+      "officialUrl": "https://scholarships.gov.in",
+      "officialSourceLabel": "National Scholarship Portal / PM-YASASVI guidelines",
+      "lastVerified": "2026-12-30",
+      "verificationStatus": "official",
+      "verificationNote": "Course-group amounts and ₹2.5 lakh income ceiling checked against PM-YASASVI guidelines. Deadline is indicative.",
+      "highlights": [
+        "For OBC / EBC / DNT",
+        "DBT disbursement",
+        "On National Scholarship Portal"
+      ],
+      "accent": "gold"
+    },
+    {
+      "id": "nmmss",
+      "title": "National Means-cum-Merit Scholarship Scheme (NMMSS)",
+      "shortTitle": "NMMSS",
+      "ministry": "Ministry of Education",
+      "department": "Department of School Education & Literacy",
+      "level": "Central",
+      "state": null,
+      "category": "Student Welfare",
+      "isScholarship": true,
+      "tagline": "₹12,000 a year to meritorious school students from lower-income families",
+      "description": "Awards scholarships to meritorious students from economically weaker sections to reduce drop-out at Class VIII and support continuation of secondary schooling from Class IX to XII in government, government-aided and local-body schools. Selection is through a state-level test (MAT and SAT).",
+      "beneficiaries": [
+        "Meritorious students in Classes IX–XII in government/aided schools"
+      ],
+      "beneficiaryTags": [
+        "Students",
+        "School children"
+      ],
+      "educationLevels": [
+        "Class 10",
+        "Class 12 / Diploma"
+      ],
+      "educationRequirement": "Studying in Class IX–XII in a Government, Government-aided or local body school",
+      "incomeRequirement": {
+        "maxAnnualIncomeInr": 350000,
+        "label": "Up to ₹3.5 lakh / year",
+        "notes": "Parental income from all sources at the time of selection."
+      },
+      "ageRange": null,
+      "genderRequirement": "Any",
+      "categoryRequirement": [],
+      "disabilityRequirement": null,
+      "benefits": [
+        "₹12,000 per annum paid through DBT",
+        "Renewal from Class IX to XII subject to 60% marks and promotion"
+      ],
+      "benefitAmount": "₹12,000 / year",
+      "benefitLabel": "Secondary school scholarship",
+      "eligibility": [
+        "Parental income from all sources does not exceed ₹3.5 lakh per annum",
+        "Minimum 55% marks in Class VII (5% relaxation for SC/ST) to appear for the selection test",
+        "Regular student in a Government, Government-aided or local body school",
+        "Pass MAT and SAT with at least 40% aggregate (32% for SC/ST)",
+        "Students of KVS, NVS and residential schools are not eligible"
+      ],
+      "documents": [
+        "Aadhaar Card",
+        "Income Certificate",
+        "Class VII / VIII Marksheet",
+        "School Bonafide Certificate",
+        "Caste Certificate (if applicable)",
+        "Aadhaar-seeded Bank Passbook"
+      ],
+      "applicationProcess": [
+        "Appear in the state/UT NMMSS selection test conducted at Class VIII level",
+        "On selection, register on the National Scholarship Portal (fresh or renewal)",
+        "Submit the school-verified application and required certificates on NSP",
+        "Renew each academic year with promotion and marks proof"
+      ],
+      "applicationDeadline": "State-wise selection test and NSP cycle",
+      "deadlineDate": null,
+      "deadlineIsIndicative": false,
+      "applicationAvailability": "Rolling",
+      "officialUrl": "https://scholarships.gov.in",
+      "officialSourceLabel": "Department of School Education & Literacy / NSP",
+      "lastVerified": "2026-12-30",
+      "verificationStatus": "official",
+      "verificationNote": "₹12,000 annual amount, ₹3.5 lakh income limit and selection test rules checked against official DSEL and NSP FAQ.",
+      "highlights": [
+        "Merit + means tested",
+        "Classes IX–XII",
+        "School-verified"
+      ],
+      "accent": "emerald"
+    },
+    {
+      "id": "pm-vidyalaxmi",
+      "title": "PM-Vidyalaxmi",
+      "shortTitle": "PM-Vidyalaxmi",
+      "ministry": "Ministry of Education",
+      "department": "Department of Higher Education",
+      "level": "Central",
+      "state": null,
+      "category": "Student Welfare",
+      "isScholarship": false,
+      "tagline": "Collateral-free education loans and 3% interest subvention at designated institutions",
+      "description": "Supports meritorious students admitted to designated Quality Higher Educational Institutions (QHEIs) with collateral-free, guarantor-free education loans, 75% credit guarantee on loans up to ₹7.5 lakh, and 3% interest subvention during the moratorium period on loans up to ₹10 lakh for families earning up to ₹8 lakh a year.",
+      "beneficiaries": [
+        "Meritorious students admitted to designated QHEIs",
+        "Students from families with annual income up to ₹8 lakh (for subvention)"
+      ],
+      "beneficiaryTags": [
+        "Students"
+      ],
+      "educationLevels": [
+        "Undergraduate",
+        "Postgraduate",
+        "Doctorate"
+      ],
+      "educationRequirement": "Merit-based admission to a designated Quality Higher Educational Institution (degree or diploma)",
+      "incomeRequirement": {
+        "maxAnnualIncomeInr": 800000,
+        "label": "Up to ₹8 lakh / year for 3% interest subvention",
+        "notes": "Collateral-free loan access is not income-capped; subvention has an ₹8 lakh family income limit and no overlapping central/state scholarship or fee reimbursement."
+      },
+      "ageRange": null,
+      "genderRequirement": "Any",
+      "categoryRequirement": [],
+      "disabilityRequirement": null,
+      "benefits": [
+        "Collateral-free and guarantor-free education loan",
+        "3% interest subvention during moratorium on loans up to ₹10 lakh",
+        "75% credit guarantee for loans up to ₹7.5 lakh"
+      ],
+      "benefitAmount": "Up to ₹10 lakh subvention base",
+      "benefitLabel": "3% interest subvention + credit guarantee",
+      "eligibility": [
+        "Merit-based admission through competitive exam or open merit process to a designated QHEI",
+        "Management quota, NRI quota and non-merit admissions are excluded",
+        "For interest subvention, annual family income up to ₹8 lakh",
+        "Not availing another central/state scholarship, fee reimbursement or interest-subvention scheme",
+        "Satisfactory academic progress from the second year onwards"
+      ],
+      "documents": [
+        "Aadhaar Card",
+        "Admission Letter from QHEI",
+        "Fee Structure",
+        "Income Certificate",
+        "Academic Records / Marksheet",
+        "Bank Account Details",
+        "Co-applicant Documents"
+      ],
+      "applicationProcess": [
+        "Check whether your institution is on the designated QHEI list",
+        "Register on the PM-Vidyalaxmi portal",
+        "Upload admission letter, fee structure, identity and income proof",
+        "Apply for the education loan through the participating bank and claim interest subvention on the portal"
+      ],
+      "applicationDeadline": "Linked to admission / loan disbursement cycle",
+      "deadlineDate": null,
+      "deadlineIsIndicative": false,
+      "applicationAvailability": "Rolling",
+      "officialUrl": "https://pmvidyalaxmi.co.in",
+      "officialSourceLabel": "Department of Higher Education / PIB Cabinet release (6 Nov 2024)",
+      "lastVerified": "2026-12-30",
+      "verificationStatus": "official",
+      "verificationNote": "₹8 lakh subvention limit, 3% rate, ₹10 lakh cap and QHEI conditions verified against PIB release and official scheme factsheet.",
+      "highlights": [
+        "No collateral",
+        "During moratorium",
+        "For designated QHEIs"
+      ],
+      "accent": "navy"
+    },
+    {
+      "id": "pm-kisan",
+      "title": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+      "shortTitle": "PM-KISAN",
+      "ministry": "Ministry of Agriculture & Farmers Welfare",
+      "department": "Department of Agriculture & Farmers Welfare",
+      "level": "Central",
+      "state": null,
+      "category": "Agriculture",
+      "isScholarship": false,
+      "tagline": "₹6,000 a year income support for eligible landholding farmer families",
+      "description": "Central sector income support scheme transferring ₹6,000 per year in three equal four-monthly instalments of ₹2,000 directly into Aadhaar-seeded bank accounts of eligible landholding farmer families. State/UT governments identify eligible families and e-KYC is mandatory.",
+      "beneficiaries": [
+        "Eligible landholding farmer families",
+        "Husband, wife and minor children of a landholding family"
+      ],
+      "beneficiaryTags": [
+        "Farmers",
+        "Landholders"
+      ],
+      "educationLevels": [
+        "Any"
+      ],
+      "educationRequirement": "No education requirement",
+      "incomeRequirement": {
+        "maxAnnualIncomeInr": null,
+        "label": "No fixed income cap; exclusion criteria apply",
+        "notes": "Institutional landholders, income-tax payers in the last assessment year, and holders of constitutional/public offices or certain registered professions are excluded."
+      },
+      "ageRange": null,
+      "genderRequirement": "Any",
+      "categoryRequirement": [],
+      "disabilityRequirement": null,
+      "benefits": [
+        "₹2,000 every four months (₹6,000 per year) via DBT",
+        "No application fee",
+        "Instalment history on the PM-KISAN portal"
+      ],
+      "benefitAmount": "₹6,000 / year",
+      "benefitLabel": "Three equal instalments",
+      "eligibility": [
+        "Eligible landholding farmer family identified by the State/UT government",
+        "Aadhaar-seeded bank account and mandatory e-KYC (OTP, biometric or face authentication)",
+        "Land records must match the beneficiary registration",
+        "Excludes institutional landholders, income-tax payers and specified constitutional/public office holders and professionals"
+      ],
+      "documents": [
+        "Aadhaar Card",
+        "Land Records (Khatauni / RoR / 7-12)",
+        "Aadhaar-seeded Bank Passbook",
+        "Aadhaar-linked Mobile Number"
+      ],
+      "applicationProcess": [
+        "Check beneficiary status via Know Your Status (KYS) on pmkisan.gov.in or the mobile app",
+        "Register through Farmers Corner, the PM-KISAN app, a CSC or the local patwari/revenue officer if not listed",
+        "Complete mandatory e-KYC using OTP, biometric at CSC/SSK, or face authentication",
+        "Verify landholding details with the state nodal officer and track instalments on the portal"
+      ],
+      "applicationDeadline": "Rolling; e-KYC required to continue payments",
+      "deadlineDate": null,
+      "deadlineIsIndicative": false,
+      "applicationAvailability": "Rolling",
+      "officialUrl": "https://pmkisan.gov.in",
+      "officialSourceLabel": "PM-KISAN Portal, Ministry of Agriculture & Farmers Welfare",
+      "lastVerified": "2026-12-30",
+      "verificationStatus": "official",
+      "verificationNote": "₹6,000 annual instalment, family definition, e-KYC requirement and exclusion categories verified on pmkisan.gov.in (30 Dec 2026).",
+      "highlights": [
+        "Direct bank transfer",
+        "No application fee",
+        "e-KYC mandatory"
+      ],
+      "accent": "emerald"
+    },
+    {
+      "id": "pmfby",
+      "title": "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+      "shortTitle": "PMFBY Crop Insurance",
+      "ministry": "Ministry of Agriculture & Farmers Welfare",
+      "department": "Department of Agriculture & Farmers Welfare",
+      "level": "Central",
+      "state": null,
+      "category": "Farmer Welfare",
+      "isScholarship": false,
+      "tagline": "Crop insurance against natural calamities, pests and diseases",
+      "description": "Provides insurance coverage and financial support to farmers growing notified crops in notified areas in case of crop failure due to natural calamities, pests and diseases. Premium is subsidised by central and state governments, with low farmer contribution for Kharif, Rabi and commercial/horticultural crops.",
+      "beneficiaries": [
+        "Farmers growing notified crops",
+        "Sharecroppers and tenant farmers with insurable interest",
+        "KCC / crop-loan farmers"
+      ],
+      "beneficiaryTags": [
+        "Farmers",
+        "Landholders"
+      ],
+      "educationLevels": [
+        "Any"
+      ],
+      "educationRequirement": "No education requirement",
+      "incomeRequirement": {
+        "maxAnnualIncomeInr": null,
+        "label": "No income requirement",
+        "notes": "Eligibility depends on cultivation of a notified crop in a notified area and insurable interest."
+      },
+      "ageRange": null,
+      "genderRequirement": "Any",
+      "categoryRequirement": [],
+      "disabilityRequirement": null,
+      "benefits": [
+        "Actuarial insurance cover for notified crops",
+        "Subsidised farmer premium",
+        "Coverage for prevented sowing, post-harvest losses and localized calamities as per guidelines"
+      ],
+      "benefitAmount": "Sum insured per crop",
+      "benefitLabel": "Crop loss compensation",
+      "eligibility": [
+        "Growing a notified crop in a notified area during the season",
+        "Insurable interest in the crop and land; land records or tenancy proof required",
+        "Aadhaar number and sown-crop declaration",
+        "Loanee farmers with KCC/crop loan for notified crops are covered unless they opt out; non-loanee farmers may enrol voluntarily"
+      ],
+      "documents": [
+        "Aadhaar Card",
+        "Land Records (RoR / Land Possession Certificate) or tenancy agreement",
+        "Sowing / Crop Declaration",
+        "Bank Account Details",
+        "KCC / Crop Loan Details (if applicable)"
+      ],
+      "applicationProcess": [
+        "Check notified crops, areas and cut-off dates for your state and season on pmfby.gov.in",
+        "Submit a proposal form with the prescribed premium to your bank branch, PACS, authorised channel partner or insurance company",
+        "Ensure farmer data is uploaded to the National Crop Insurance Portal (NCIP)",
+        "Report crop loss to the designated authority within the prescribed timeline for assessment"
+      ],
+      "applicationDeadline": "Season and state-wise cut-off dates",
+      "deadlineDate": null,
+      "deadlineIsIndicative": false,
+      "applicationAvailability": "Rolling",
+      "officialUrl": "https://pmfby.gov.in",
+      "officialSourceLabel": "PMFBY Portal / Operational Guidelines (pmfby.gov.in)",
+      "lastVerified": "2026-12-30",
+      "verificationStatus": "official",
+      "verificationNote": "Coverage, sharecropper inclusion, KCC loanee and non-loanee rules verified against PMFBY operational guidelines.",
+      "highlights": [
+        "Premium subsidy",
+        "Sharecroppers covered",
+        "Season-wise enrolment"
+      ],
+      "accent": "emerald"
+    },
+    {
+      "id": "aicte-pragati",
+      "title": "AICTE Pragati Scholarship Scheme for Girl Students",
+      "shortTitle": "AICTE Pragati",
+      "ministry": "Ministry of Education",
+      "department": "All India Council for Technical Education (AICTE)",
+      "level": "Central",
+      "state": null,
+      "category": "Women Empowerment",
+      "isScholarship": true,
+      "tagline": "₹50,000 a year for girl students in AICTE-approved technical courses",
+      "description": "Merit-based scholarship for girl students admitted to the first year (or second year through lateral entry) of an AICTE-approved technical degree or diploma programme, intended to support tuition, books, equipment and other study expenses.",
+      "beneficiaries": [
+        "Girl students in AICTE-approved technical degree/diploma courses",
+        "Maximum two girls per family"
+      ],
+      "beneficiaryTags": [
+        "Students",
+        "Women",
+        "Girl child"
+      ],
+      "educationLevels": [
+        "Class 12 / Diploma",
+        "ITI / Vocational",
+        "Undergraduate"
+      ],
+      "educationRequirement": "First year technical degree/diploma, or second year via lateral entry, at an AICTE-approved institution",
+      "incomeRequirement": {
+        "maxAnnualIncomeInr": 800000,
+        "label": "Up to ₹8 lakh / year",
+        "notes": "Family income from all sources in the current financial year, with a State/UT issued income certificate."
+      },
+      "ageRange": null,
+      "genderRequirement": "Female",
+      "categoryRequirement": [],
+      "disabilityRequirement": null,
+      "benefits": [
+        "₹50,000 per annum",
+        "Up to ₹2 lakh over a 4-year degree or ₹1.5 lakh over a 3-year diploma",
+        "Renewal subject to academic progress"
+      ],
+      "benefitAmount": "₹50,000 / year",
+      "benefitLabel": "Technical education scholarship",
+      "eligibility": [
+        "Girl student admitted to first year of a technical degree/diploma or second year through lateral entry",
+        "Institution must be AICTE-approved for the current year; management quota admissions are excluded",
+        "Family income not more than ₹8 lakh per annum in the current financial year",
+        "Maximum two girl children per family",
+        "No other scholarship, stipend or financial assistance during the course; up to two-year gap after qualifying exam"
+      ],
+      "documents": [
+        "Aadhaar Card",
+        "Income Certificate (current year)",
+        "Class 10 / Class 12 Marksheet",
+        "Admission Letter / Fee Receipt",
+        "Bank Passbook",
+        "Institution Bonafide Certificate"
+      ],
+      "applicationProcess": [
+        "Wait for the annual AICTE notification and NSP application window",
+        "Register / log in on the National Scholarship Portal and select AICTE Pragati",
+        "Fill course and family details and upload income and academic documents",
+        "Institute verifies, followed by state/UT and AICTE scrutiny and merit selection"
+      ],
+      "applicationDeadline": "Annual NSP window (2026-27 cycle closed 31 Oct 2026; confirm next cycle)",
+      "deadlineDate": null,
+      "deadlineIsIndicative": false,
+      "applicationAvailability": "Closed",
+      "officialUrl": "https://scholarships.gov.in",
+      "officialSourceLabel": "AICTE Pragati Guidelines / National Scholarship Portal",
+      "lastVerified": "2026-12-30",
+      "verificationStatus": "official",
+      "verificationNote": "₹50,000 annual amount, ₹8 lakh income cap, two-girls-per-family rule and NSP route checked against AICTE Pragati guidelines.",
+      "highlights": [
+        "For girl students",
+        "Merit based",
+        "NSP application"
+      ],
+      "accent": "saffron"
+    },
+    {
+      "id": "pmmvy",
+      "title": "Pradhan Mantri Matru Vandana Yojana (PMMVY)",
+      "shortTitle": "PMMVY",
+      "ministry": "Ministry of Women & Child Development",
+      "department": "Mother and Child Nutrition Scheme Division",
+      "level": "Central",
+      "state": null,
+      "category": "Women Empowerment",
+      "isScholarship": false,
+      "tagline": "Maternity benefit for eligible pregnant and lactating women",
+      "description": "Provides partial compensation for wage loss to eligible pregnant and lactating women for the first live birth (and a second child if a girl) through conditional cash transfers linked to antenatal check-ups, birth registration and immunisation, in addition to Janani Suraksha Yojana where applicable.",
+      "beneficiaries": [
+        "Eligible pregnant and lactating women",
+        "Women from SC/ST, BPL, PMJAY, e-Shram, MGNREGA or low-income households"
+      ],
+      "beneficiaryTags": [
+        "Women",
+        "Mothers",
+        "BPL families"
+      ],
+      "educationLevels": [
+        "Any"
+      ],
+      "educationRequirement": "No education requirement",
+      "incomeRequirement": {
+        "maxAnnualIncomeInr": 800000,
+        "label": "Below ₹8 lakh / year (one qualifying criterion)",
+        "notes": "Alternatively, eligibility may be established through SC/ST status, BPL/NFSA ration card, PMJAY, e-Shram, MGNREGA job card, PM-KISAN or similar specified category."
+      },
+      "ageRange": null,
+      "genderRequirement": "Female",
+      "categoryRequirement": [],
+      "disabilityRequirement": null,
+      "benefits": [
+        "₹5,000 for first child in two instalments (₹3,000 + ₹2,000)",
+        "₹6,000 for second child if a girl, in one instalment",
+        "Additional Janani Suraksha Yojana benefit for institutional delivery"
+      ],
+      "benefitAmount": "₹5,000 – ₹6,000",
+      "benefitLabel": "Conditional maternity benefit",
+      "eligibility": [
+        "Pregnant/lactating woman meeting at least one specified disadvantaged criterion (e.g. SC/ST, BPL ration card, PMJAY/e-Shram/MGNREGA beneficiary, or net family income below ₹8 lakh)",
+        "Registration of pregnancy and at least two antenatal check-ups for the first instalment",
+        "Birth registration and completion of 14-week immunisation for subsequent instalments",
+        "Register within 270 days from childbirth; one benefit per eligible woman under the scheme conditions"
+      ],
+      "documents": [
+        "Aadhaar Card",
+        "Ration Card / NFSA Card or qualifying category proof",
+        "Pregnancy Registration / ANC Card",
+        "Birth Certificate",
+        "Immunisation Record",
+        "Bank / Post Office Account Details"
+      ],
+      "applicationProcess": [
+        "Register at an Anganwadi Centre or approved health facility, or directly on the PMMVY portal",
+        "Complete pregnancy registration and at least two antenatal check-ups",
+        "Submit the application with qualifying category and bank details",
+        "Complete birth registration and child immunisation to receive the remaining instalment"
+      ],
+      "applicationDeadline": "Register within 270 days of childbirth",
+      "deadlineDate": null,
+      "deadlineIsIndicative": false,
+      "applicationAvailability": "Open",
+      "officialUrl": "https://pmmvy.wcd.gov.in",
+      "officialSourceLabel": "PMMVY Portal, Ministry of Women & Child Development",
+      "lastVerified": "2026-12-30",
+      "verificationStatus": "official",
+      "verificationNote": "Instalment amounts, conditionalities, qualifying criteria and 270-day registration window verified on pmmvy.wcd.gov.in FAQs.",
+      "highlights": [
+        "DBT instalments",
+        "ANC-linked",
+        "For first and second girl child"
+      ],
+      "accent": "saffron"
+    },
+    {
+      "id": "sukanya-samriddhi",
+      "title": "Sukanya Samriddhi Yojana (SSA)",
+      "shortTitle": "Sukanya Samriddhi",
+      "ministry": "Ministry of Finance",
+      "department": "Department of Financial Services / India Post Small Savings",
+      "level": "Central",
+      "state": null,
+      "category": "Women Empowerment",
+      "isScholarship": false,
+      "tagline": "Small-savings deposit for a girl child's education and future",
+      "description": "A government-backed small savings account opened at a post office or authorised bank by a parent or guardian for a girl child below 10 years of age. The deposit earns interest at the government-notified rate (revised quarterly; compounded annually per scheme rules), qualifies for Section 80C tax benefit and permits partial withdrawal for higher education subject to rules.",
+      "beneficiaries": [
+        "Parents or guardians of a girl child below 10 years",
+        "Maximum two accounts per family (three in case of twins)"
+      ],
+      "beneficiaryTags": [
+        "Women",
+        "Girl child",
+        "Parents"
+      ],
+      "educationLevels": [
+        "Any"
+      ],
+      "educationRequirement": "No education requirement",
+      "incomeRequirement": {
+        "maxAnnualIncomeInr": null,
+        "label": "No income requirement",
+        "notes": "Small savings deposit scheme; minimum annual deposit and overall limits apply."
+      },
+      "ageRange": {
+        "min": 0,
+        "max": 10,
+        "label": "Girl child below 10 years"
+      },
+      "genderRequirement": "Female",
+      "categoryRequirement": [],
+      "disabilityRequirement": null,
+      "benefits": [
+        "Interest at the government-notified rate (revised periodically; compounded annually per scheme rules)",
+        "Section 80C income-tax deduction",
+        "Partial withdrawal permitted for higher education as per rules"
+      ],
+      "benefitAmount": "Interest-bearing deposit",
+      "benefitLabel": "Small savings account",
+      "eligibility": [
+        "Guardian of a girl child below 10 years of age",
+        "Resident Indian; maximum two accounts per family (three if twins)",
+        "Account opened at a post office or authorised bank branch",
+        "Birth certificate of the girl child is mandatory"
+      ],
+      "documents": [
+        "Birth Certificate of the girl child",
+        "Guardian Aadhaar Card",
+        "Address Proof",
+        "PAN Card or Form 60 (if applicable)",
+        "Guardian Photograph"
+      ],
+      "applicationProcess": [
+        "Visit a post office or authorised bank branch with the girl child's birth certificate and guardian KYC",
+        "Submit the Sukanya Samriddhi account opening form with the initial deposit",
+        "Deposit the minimum amount each financial year to keep the account active",
+        "Track balance and interest through India Post / bank e-banking"
+      ],
+      "applicationDeadline": "Open year-round; girl child must be below 10 years at opening",
+      "deadlineDate": null,
+      "deadlineIsIndicative": false,
+      "applicationAvailability": "Open",
+      "officialUrl": "https://www.indiapost.gov.in/banking-services/savings",
+      "officialSourceLabel": "India Post – Department of Posts Small Savings",
+      "lastVerified": "2026-12-30",
+      "verificationStatus": "official",
+      "verificationNote": "Existence, eligibility (girl child below 10, mandatory birth certificate, guardian-operated account) and small-savings nature confirmed on India Post / National Portal. India Post pages showed inconsistent rate figures (8.0% vs 8.2%) — confirm the current applicable rate and compounding at the post office or bank before depositing.",
+      "highlights": [
+        "Tax saving (80C)",
+        "Post office / bank",
+        "For girl child under 10"
+      ],
+      "accent": "saffron"
+    },
+    {
+      "id": "tn-kalaignar-magalir-urimai-thogai",
+      "title": "Kalaignar Magalir Urimai Thogai (Tamil Nadu)",
+      "shortTitle": "Magalir Urimai Thogai",
+      "ministry": "Government of Tamil Nadu",
+      "department": "Department of Civil Supplies and Consumer Protection",
+      "level": "State",
+      "state": "Tamil Nadu",
+      "category": "Women Empowerment",
+      "isScholarship": false,
+      "tagline": "₹1,000 monthly assistance to eligible women heads of households",
+      "description": "State welfare scheme providing ₹1,000 per month to one eligible woman head of household per ration card in Tamil Nadu, credited directly to her bank account. administered through the state civil supplies department.",
+      "beneficiaries": [
+        "Women and trans women aged 21+ who head households in Tamil Nadu",
+        "One beneficiary per eligible ration card"
+      ],
+      "beneficiaryTags": [
+        "Women",
+        "BPL families",
+        "Single woman"
+      ],
+      "educationLevels": [
+        "Any"
+      ],
+      "educationRequirement": "No education requirement",
+      "incomeRequirement": {
+        "maxAnnualIncomeInr": 250000,
+        "label": "Below ₹2.5 lakh / year",
+        "notes": "Additional asset and household criteria (land, four-wheeler, electricity usage, government employment) apply."
+      },
+      "ageRange": {
+        "min": 21,
+        "max": null,
+        "label": "21 years and above"
+      },
+      "genderRequirement": "Female",
+      "categoryRequirement": [],
+      "disabilityRequirement": null,
+      "benefits": [
+        "₹1,000 per month to the beneficiary's bank account",
+        "One woman per ration card"
+      ],
+      "benefitAmount": "₹1,000 / month",
+      "benefitLabel": "Monthly household assistance",
+      "eligibility": [
+        "Woman or trans woman aged 21 years or above and permanent resident of Tamil Nadu",
+        "Head of family as listed on the ration card (or wife of the male head)",
+        "Annual family income below ₹2.5 lakh and within land/electricity/vehicle limits",
+        "Excludes wives of government/PSU/bank employees, income-tax payers, pensioners and elected representatives",
+        "Not receiving similar old-age, widow or unorganised-sector social security pensions"
+      ],
+      "documents": [
+        "Aadhaar Card",
+        "Ration Card (Family Card)",
+        "Tamil Nadu Domicile Certificate",
+        "Income Certificate",
+        "Bank Account Details",
+        "Self-Declaration Form"
+      ],
+      "applicationProcess": [
+        "Check eligibility and the beneficiary list on the kmut.tn.gov.in portal or at the local ration shop",
+        "Submit the application at the ration shop attached to the family card or through the online portal",
+        "Verification by the Civil Supplies Department",
+        "Receive monthly DBT credit in the bank account once approved"
+      ],
+      "applicationDeadline": "Rolling / state notification cycles",
+      "deadlineDate": null,
+      "deadlineIsIndicative": false,
+      "applicationAvailability": "Rolling",
+      "officialUrl": "https://kmut.tn.gov.in",
+      "officialSourceLabel": "Kalaignar Magalir Urimai Thogai Portal (kmut.tn.gov.in); eligibility details from published guidelines",
+      "lastVerified": "2026-12-30",
+      "verificationStatus": "unverified",
+      "verificationNote": "Official portal confirmed; detailed asset/income criteria are summarised from reported state guidelines and must be checked on kmut.tn.gov.in before applying.",
+      "highlights": [
+        "Tamil Nadu only",
+        "Monthly DBT",
+        "Ration-card linked"
+      ],
+      "accent": "saffron"
+    },
+    {
+      "id": "mgnrega",
+      "title": "Mahatma Gandhi National Rural Employment Guarantee Act (MGNREGA)",
+      "shortTitle": "MGNREGA",
+      "ministry": "Ministry of Rural Development",
+      "department": "Department of Rural Development",
+      "level": "Central",
+      "state": null,
+      "category": "Employment",
+      "isScholarship": false,
+      "tagline": "Guaranteed 100 days of wage employment for rural households",
+      "description": "Provides a legal guarantee of at least 100 days of wage employment in a financial year to every rural household whose adult members volunteer to do unskilled manual work, with unemployment allowance payable if work is not provided within the prescribed period. Wages are paid to Aadhaar-seeded bank or post office accounts.",
+      "beneficiaries": [
+        "Rural households with adult members willing to do unskilled manual work"
+      ],
+      "beneficiaryTags": [
+        "Rural households",
+        "Unorganised workers",
+        "BPL families"
+      ],
+      "educationLevels": [
+        "Any"
+      ],
+      "educationRequirement": "No education requirement",
+      "incomeRequirement": {
+        "maxAnnualIncomeInr": null,
+        "label": "No income requirement",
+        "notes": "Applies to rural households requesting unskilled manual work."
+      },
+      "ageRange": {
+        "min": 18,
+        "max": null,
+        "label": "Adult members (18+)"
+      },
+      "genderRequirement": "Any",
+      "categoryRequirement": [],
+      "disabilityRequirement": null,
+      "benefits": [
+        "100 days of guaranteed wage employment per household per year",
+        "Unemployment allowance if work is not provided on demand",
+        "Equal wages for men and women; worksite facilities"
+      ],
+      "benefitAmount": "100 days / year",
+      "benefitLabel": "Guaranteed wage employment",
+      "eligibility": [
+        "Household must be in a rural area covered under MGNREGA",
+        "Adult member(s) aged 18 or above volunteer for unskilled manual work",
+        "Job Card must be issued by the Gram Panchayat",
+        "Work demanded must be within the permitted category of works"
+      ],
+      "documents": [
+        "Aadhaar Card",
+        "Ration Card / Household Proof",
+        "Job Card (issued by Gram Panchayat)",
+        "Bank / Post Office Account Details"
+      ],
+      "applicationProcess": [
+        "Apply to the Gram Panchayat for a Job Card with household and identity details",
+        "Demand work (in writing or through the MGNREGA portal/app) for the desired period",
+        "Work is allocated within 15 days or unemployment allowance becomes due",
+        "Record attendance on muster roll and receive wages by DBT"
+      ],
+      "applicationDeadline": "Work can be demanded throughout the financial year",
+      "deadlineDate": null,
+      "deadlineIsIndicative": false,
+      "applicationAvailability": "Open",
+      "officialUrl": "https://nrega.nic.in",
+      "officialSourceLabel": "MGNREGA Portal, Ministry of Rural Development",
+      "lastVerified": "2026-12-30",
+      "verificationStatus": "official",
+      "verificationNote": "100-day employment guarantee and official portal verified on nrega.nic.in.",
+      "highlights": [
+        "Legal employment guarantee",
+        "Rural households",
+        "Job Card required"
+      ],
+      "accent": "emerald"
+    },
+    {
+      "id": "pmkvy",
+      "title": "Pradhan Mantri Kaushal Vikas Yojana (PMKVY)",
+      "shortTitle": "PMKVY Skill Training",
+      "ministry": "Ministry of Skill Development & Entrepreneurship",
+      "department": "National Skill Development Corporation (NSDC) / Skill India",
+      "level": "Central",
+      "state": null,
+      "category": "Skill Development",
+      "isScholarship": false,
+      "tagline": "Free NSQF-aligned skill training and certification for youth",
+      "description": "Provides free short-term skill training and recognition of prior learning in industry-relevant job roles through empanelled training partners. Assessment and certification are handled by NCVET-approved awarding bodies, with placement facilitation for certified candidates.",
+      "beneficiaries": [
+        "Indian youth aged 15–45 years",
+        "School/college dropouts and unemployed youth"
+      ],
+      "beneficiaryTags": [
+        "Youth",
+        "Unemployed",
+        "Job seekers"
+      ],
+      "educationLevels": [
+        "Any"
+      ],
+      "educationRequirement": "No formal education requirement; job-role specific qualifications may apply",
+      "incomeRequirement": {
+        "maxAnnualIncomeInr": null,
+        "label": "No income requirement",
+        "notes": "Transportation support is available for persons with disabilities and transgender candidates."
+      },
+      "ageRange": {
+        "min": 15,
+        "max": 45,
+        "label": "15–45 years"
+      },
+      "genderRequirement": "Any",
+      "categoryRequirement": [],
+      "disabilityRequirement": null,
+      "benefits": [
+        "Free training in NSQF-compliant courses",
+        "Free assessment and digital certificate/marksheet",
+        "Placement facilitation and counselling"
+      ],
+      "benefitAmount": "Free training",
+      "benefitLabel": "Certified skill development",
+      "eligibility": [
+        "Indian national aged 15–45 years",
+        "Aadhaar card and Aadhaar-linked bank account",
+        "Meet job-role criteria set by the awarding body",
+        "Minimum 70% biometric attendance to appear for assessment"
+      ],
+      "documents": [
+        "Aadhaar Card",
+        "Aadhaar-linked Bank Passbook",
+        "Education Certificate (if required for the job role)",
+        "Passport-size Photograph"
+      ],
+      "applicationProcess": [
+        "Choose an available job role and training centre on the Skill India Digital / PMKVY portal",
+        "Self-register with Aadhaar or enrol through a District Skill Committee / training partner",
+        "Attend training with at least 70% biometric attendance",
+        "Pass the NCVET-approved assessment to receive a digital certificate and placement support"
+      ],
+      "applicationDeadline": "Batch enrolment is rolling and centre-specific",
+      "deadlineDate": null,
+      "deadlineIsIndicative": false,
+      "applicationAvailability": "Rolling",
+      "officialUrl": "https://www.pmkvyofficial.org",
+      "officialSourceLabel": "PMKVY Official Portal (pmkvyofficial.org)",
+      "lastVerified": "2026-12-30",
+      "verificationStatus": "official",
+      "verificationNote": "15–45 age range, Aadhaar-linked bank account and 70% attendance rule verified on pmkvyofficial.org STT and FAQ pages.",
+      "highlights": [
+        "No training fee",
+        "Digital certification",
+        "Placement support"
+      ],
+      "accent": "navy"
+    },
+    {
+      "id": "pmjay",
+      "title": "Ayushman Bharat – PM Jan Arogya Yojana (PM-JAY)",
+      "shortTitle": "Ayushman Bharat",
+      "ministry": "Ministry of Health & Family Welfare",
+      "department": "National Health Authority",
+      "level": "Central",
+      "state": null,
+      "category": "Health",
+      "isScholarship": false,
+      "tagline": "₹5 lakh cashless hospital cover per eligible family per year",
+      "description": "Health assurance scheme providing cashless secondary and tertiary hospitalisation cover up to ₹5 lakh per family per year at empanelled public and private hospitals across India. Eligible households are identified from SECC 2011 deprivation/occupational criteria and state/UT beneficiary lists, with no cap on family size, age or gender.",
+      "beneficiaries": [
+        "Eligible poor and vulnerable families (bottom 40% per SECC/state lists)",
+        "No restriction on family size, age or gender"
+      ],
+      "beneficiaryTags": [
+        "BPL families",
+        "Rural households",
+        "Urban poor",
+        "Senior citizens"
+      ],
+      "educationLevels": [
+        "Any"
+      ],
+      "educationRequirement": "No education requirement",
+      "incomeRequirement": {
+        "maxAnnualIncomeInr": null,
+        "label": "No fixed income cap; SECC / state list based",
+        "notes": "Eligibility is determined by the SECC 2011 deprivation and occupational criteria or the state's PM-JAY database; separate Vay Vandana cover applies to all citizens aged 70+."
+      },
+      "ageRange": null,
+      "genderRequirement": "Any",
+      "categoryRequirement": [],
+      "disabilityRequirement": null,
+      "benefits": [
+        "₹5 lakh cashless family floater cover per year",
+        "Pre-existing conditions covered from day one",
+        "3 days pre- and 15 days post-hospitalisation expenses",
+        "Portable across empanelled hospitals in India"
+      ],
+      "benefitAmount": "₹5 lakh / family / year",
+      "benefitLabel": "Cashless hospital cover",
+      "eligibility": [
+        "Family included in the SECC 2011 / state PM-JAY eligible beneficiary database",
+        "Aadhaar-based authentication at an empanelled hospital or enrolment centre",
+        "Cover applies to listed secondary and tertiary care hospitalisation",
+        "Senior citizens aged 70+ are separately eligible under the Vay Vandana Card irrespective of income"
+      ],
+      "documents": [
+        "Aadhaar Card",
+        "Ration Card / Family ID (as required by state)",
+        "Aadhaar-linked Mobile Number for OTP"
+      ],
+      "applicationProcess": [
+        "Search for your family in the beneficiary database at beneficiary.nha.gov.in or mera.pmjay.gov.in, or call 14555",
+        "If eligible, enrol at an empanelled hospital, CSC or state enrolment centre with Aadhaar authentication",
+        "Receive the Ayushman card / digitised beneficiary identity",
+        "Avail cashless treatment at any empanelled hospital"
+      ],
+      "applicationDeadline": "Rolling enrolment",
+      "deadlineDate": null,
+      "deadlineIsIndicative": false,
+      "applicationAvailability": "Open",
+      "officialUrl": "https://beneficiary.nha.gov.in",
+      "officialSourceLabel": "National Health Authority (nha.gov.in / beneficiary.nha.gov.in)",
+      "lastVerified": "2026-12-30",
+      "verificationStatus": "official",
+      "verificationNote": "₹5 lakh cover, SECC-based eligibility, pre/post-hospitalisation and portability verified on nha.gov.in PM-JAY page.",
+      "highlights": [
+        "Cashless treatment",
+        "No age cap",
+        "Pre-existing conditions covered"
+      ],
+      "accent": "navy"
+    },
+    {
+      "id": "pmay-g",
+      "title": "Pradhan Mantri Awaas Yojana – Gramin (PMAY-G)",
+      "shortTitle": "PMAY-Gramin",
+      "ministry": "Ministry of Rural Development",
+      "department": "Department of Rural Development",
+      "level": "Central",
+      "state": null,
+      "category": "Housing",
+      "isScholarship": false,
+      "tagline": "Financial assistance to build a pucca house for eligible rural families",
+      "description": "Assists houseless rural families and those living in kutcha or dilapidated houses to construct a pucca house with basic amenities. Assistance of ₹1.20 lakh in plains and ₹1.30 lakh in hilly/difficult areas is released in construction-linked instalments to an Aadhaar-linked bank account, with MGNREGA labour and Swachh Bharat toilet support where applicable.",
+      "beneficiaries": [
+        "Eligible rural houseless families",
+        "Families in kutcha/dilapidated houses identified in SECC 2011 / Awaas+ survey"
+      ],
+      "beneficiaryTags": [
+        "Rural households",
+        "BPL families"
+      ],
+      "educationLevels": [
+        "Any"
+      ],
+      "educationRequirement": "No education requirement",
+      "incomeRequirement": {
+        "maxAnnualIncomeInr": null,
+        "label": "No fixed income cap; survey based",
+        "notes": "Beneficiaries are identified through SECC 2011 and the Awaas+ 2024 survey rather than a direct income application."
+      },
+      "ageRange": null,
+      "genderRequirement": "Any",
+      "categoryRequirement": [],
+      "disabilityRequirement": null,
+      "benefits": [
+        "Assistance reported as ₹1.20 lakh in plain areas / ₹1.30 lakh in hilly & difficult areas (unverified)",
+        "MGNREGA wage support (90 days) and toilet support reported alongside construction (unverified)",
+        "Instalment-linked DBT with geo-tagged verification (unverified)"
+      ],
+      "benefitAmount": "₹1.20 – ₹1.30 lakh (unverified)",
+      "benefitLabel": "Housing assistance, survey-based",
+      "eligibility": [
+        "Rural household without a pucca house or living in a kutcha/dilapidated house",
+        "Identified in SECC 2011 / Permanent Wait List / Awaas+ 2024 survey",
+        "Aadhaar-linked bank or post office account",
+        "There is no direct individual online application; names are entered by authorised panchayat/block officials"
+      ],
+      "documents": [
+        "Aadhaar Card",
+        "Ration Card / Household ID",
+        "Bank / Post Office Passbook",
+        "Land / House Possession Proof (as required by state)",
+        "Job Card (for MGNREGA labour component)"
+      ],
+      "applicationProcess": [
+        "Check whether your household appears in the PMAY-G beneficiary list on pmayg.dord.gov.in / awaassoft.pmayg.dord.gov.in",
+        "If not listed, contact your Gram Panchayat or block official to get your household included in the Awaas+ survey / Permanent Wait List as per state rules",
+        "Once selected, construct the house in prescribed stages with geo-tagged photos",
+        "Receive DBT instalments linked to construction milestones"
+      ],
+      "applicationDeadline": "Survey / beneficiary-list based",
+      "deadlineDate": null,
+      "deadlineIsIndicative": false,
+      "applicationAvailability": "Survey-based",
+      "officialUrl": "https://pmayg.dord.gov.in",
+      "officialSourceLabel": "PMAY-G Portal (pmayg.dord.gov.in), Ministry of Rural Development",
+      "lastVerified": "2026-12-30",
+      "verificationStatus": "unverified",
+      "verificationNote": "UNVERIFIED: assistance amounts, instalment structure and the current official portal (pmayg.dord.gov.in, replacing older pmayg.nic.in) could only be confirmed from third-party summaries, not a government source. Selection happens through SECC/Awaas+ survey lists via panchayat/block officials — confirm details with your block office or the official portal before relying on them.",
+      "highlights": [
+        "Survey-based selection",
+        "Instalment DBT",
+        "MGNREGA labour support"
+      ],
+      "accent": "saffron"
+    },
+    {
+      "id": "pm-mudra",
+      "title": "Pradhan Mantri MUDRA Yojana (PMMY)",
+      "shortTitle": "PM MUDRA Yojana",
+      "ministry": "Ministry of Finance",
+      "department": "Micro Units Development & Refinance Agency Ltd. (MUDRA) / Department of Financial Services",
+      "level": "Central",
+      "state": null,
+      "category": "Financial Assistance",
+      "isScholarship": false,
+      "tagline": "Collateral-free micro-credit up to ₹20 lakh for non-farm enterprises",
+      "description": "Provides institutional credit up to ₹20 lakh to non-corporate, non-farm micro and small enterprises in manufacturing, trading and services through banks, NBFCs, MFIs and other notified intermediaries. Loans are categorised as Shishu, Kishore, Tarun and Tarun Plus; banks are mandated not to require collateral for loans up to ₹10 lakh in the MSE sector.",
+      "beneficiaries": [
+        "Owners of non-farm micro/small enterprises",
+        "Aspiring self-employed entrepreneurs"
+      ],
+      "beneficiaryTags": [
+        "Entrepreneurs",
+        "Self-employed",
+        "Youth",
+        "Women"
+      ],
+      "educationLevels": [
+        "Any"
+      ],
+      "educationRequirement": "No education requirement",
+      "incomeRequirement": {
+        "maxAnnualIncomeInr": null,
+        "label": "No income cap; credit assessment applies",
+        "notes": "Repayment capacity and bank/lender credit norms determine sanction."
+      },
+      "ageRange": null,
+      "genderRequirement": "Any",
+      "categoryRequirement": [],
+      "disabilityRequirement": null,
+      "benefits": [
+        "Loans up to ₹20 lakh in Shishu/Kishore/Tarun/Tarun Plus categories",
+        "No collateral required up to ₹10 lakh for MSE loans per RBI norms",
+        "Apply through bank branch, NBFC/MFI or Udyamimitra portal"
+      ],
+      "benefitAmount": "Up to ₹20 lakh",
+      "benefitLabel": "Collateral-free enterprise credit",
+      "eligibility": [
+        "Indian citizen with a viable non-farm income-generating enterprise activity",
+        "Non-corporate, non-farm micro or small business unit",
+        "No default history with banks or financial institutions",
+        "Loan sanctioned by a scheduled bank, RRB, small finance bank, MFI or NBFC"
+      ],
+      "documents": [
+        "Aadhaar Card",
+        "PAN Card / KYC Documents",
+        "Business Plan or Quotation",
+        "Bank Statement",
+        "Address Proof",
+        "Udyam Registration (if applicable)"
+      ],
+      "applicationProcess": [
+        "Prepare a brief business plan with capital and repayment estimate",
+        "Approach a bank branch, RRB, NBFC/MFI or apply on the Udyamimitra portal",
+        "Submit KYC, business and bank documents for credit appraisal",
+        "On sanction, sign the loan agreement and receive disbursement; Tarun Plus requires prior successful repayment of a Tarun loan"
+      ],
+      "applicationDeadline": "Open year-round",
+      "deadlineDate": null,
+      "deadlineIsIndicative": false,
+      "applicationAvailability": "Open",
+      "officialUrl": "https://www.mudra.org.in",
+      "officialSourceLabel": "MUDRA Ltd. (mudra.org.in) Salient Features & Annual Report",
+      "lastVerified": "2026-12-30",
+      "verificationStatus": "official",
+      "verificationNote": "₹20 lakh ceiling, Shishu/Kishore/Tarun/Tarun Plus categories and collateral norm verified on mudra.org.in.",
+      "highlights": [
+        "No collateral up to ₹10L",
+        "Four loan categories",
+        "Via banks & Udyamimitra"
+      ],
+      "accent": "emerald"
+    },
+    {
+      "id": "atal-pension-yojana",
+      "title": "Atal Pension Yojana (APY)",
+      "shortTitle": "Atal Pension Yojana",
+      "ministry": "Ministry of Finance",
+      "department": "Pension Fund Regulatory and Development Authority (PFRDA)",
+      "level": "Central",
+      "state": null,
+      "category": "Social Welfare",
+      "isScholarship": false,
+      "tagline": "Guaranteed ₹1,000–₹5,000 monthly pension after age 60",
+      "description": "A government-guaranteed voluntary pension scheme focused on workers in the unorganised sector. Subscribers aged 18–40 choose a monthly pension of ₹1,000 to ₹5,000 after age 60 and contribute monthly, quarterly or half-yearly through auto-debit; the pension continues to the spouse after the subscriber's death and accumulated wealth is returned to the nominee.",
+      "beneficiaries": [
+        "Indian citizens aged 18–40, especially unorganised sector workers",
+        "Savings bank or post office account holders"
+      ],
+      "beneficiaryTags": [
+        "Unorganised workers",
+        "Youth",
+        "Workers"
+      ],
+      "educationLevels": [
+        "Any"
+      ],
+      "educationRequirement": "No education requirement",
+      "incomeRequirement": {
+        "maxAnnualIncomeInr": null,
+        "label": "No income cap; income-tax payers cannot join",
+        "notes": "Any Indian citizen who is or has been an income-tax payer is not eligible to join from 1 October 2022."
+      },
+      "ageRange": {
+        "min": 18,
+        "max": 40,
+        "label": "18 to 40 years (up to 40th birthday)"
+      },
+      "genderRequirement": "Any",
+      "categoryRequirement": [],
+      "disabilityRequirement": null,
+      "benefits": [
+        "Guaranteed monthly pension of ₹1,000–₹5,000 from age 60",
+        "Lifetime pension for spouse after subscriber's death",
+        "Return of accumulated pension wealth to nominee"
+      ],
+      "benefitAmount": "₹1,000 – ₹5,000 / month",
+      "benefitLabel": "Guaranteed pension after 60",
+      "eligibility": [
+        "Indian citizen aged between 18 and 40 years",
+        "Savings bank account or post office savings account",
+        "Must not be (or have been) an income-tax payer",
+        "Nomination and spouse details required at enrolment"
+      ],
+      "documents": [
+        "Aadhaar Card",
+        "Savings Bank / Post Office Account Details",
+        "Mobile Number",
+        "Nominee and Spouse Details"
+      ],
+      "applicationProcess": [
+        "Visit a bank branch or post office, or use your bank's digital onboarding platform",
+        "Choose the desired monthly pension amount (₹1,000–₹5,000) and contribution frequency",
+        "Set up auto-debit from your savings account and provide nomination/spouse details",
+        "View PRAN and transaction statements on npscra.nsdl.co.in"
+      ],
+      "applicationDeadline": "Open year-round while aged 18–40",
+      "deadlineDate": null,
+      "deadlineIsIndicative": false,
+      "applicationAvailability": "Open",
+      "officialUrl": "https://npscra.nsdl.co.in",
+      "officialSourceLabel": "NPS Trust / Protean CRA (npscra.nsdl.co.in) APY FAQs & Brochure",
+      "lastVerified": "2026-12-30",
+      "verificationStatus": "official",
+      "verificationNote": "Age 18–40, ₹1,000–₹5,000 guaranteed pension and income-tax payer exclusion verified against official APY FAQs/brochure.",
+      "highlights": [
+        "Government guaranteed",
+        "For unorganised workers",
+        "Spouse pension"
+      ],
+      "accent": "navy"
+    },
+    {
+      "id": "nsp-pwd-post-matric",
+      "title": "Post-Matric Scholarship for Students with Benchmark Disabilities",
+      "shortTitle": "PwD Post-Matric Scholarship",
+      "ministry": "Ministry of Social Justice & Empowerment",
+      "department": "Department of Empowerment of Persons with Disabilities (DEPwD), NSP",
+      "level": "Central",
+      "state": null,
+      "category": "Disability Assistance",
+      "isScholarship": true,
+      "tagline": "Maintenance, disability allowance and fee reimbursement for students with 40%+ disability",
+      "description": "One of six umbrella scholarship schemes for students with benchmark disabilities, supporting study from Class XI through postgraduation. Includes maintenance allowance, additional disability allowance, reimbursement of compulsory non-refundable fees, book allowance and other permitted support, applied for through the National Scholarship Portal.",
+      "beneficiaries": [
+        "Indian students with more than 40% benchmark disability",
+        "Classes XI–XII, diploma, undergraduate and postgraduate students"
+      ],
+      "beneficiaryTags": [
+        "Students",
+        "Persons with disabilities"
+      ],
+      "educationLevels": [
+        "Class 12 / Diploma",
+        "ITI / Vocational",
+        "Undergraduate",
+        "Postgraduate"
+      ],
+      "educationRequirement": "Class XI and above, including post-matric diploma/certificate and degree courses",
+      "incomeRequirement": {
+        "maxAnnualIncomeInr": 250000,
+        "label": "Up to ₹2.5 lakh / year",
+        "notes": "Parent/guardian income from all sources for pre-matric and post-matric scholarships under the DEPwD umbrella."
+      },
+      "ageRange": null,
+      "genderRequirement": "Any",
+      "categoryRequirement": [],
+      "disabilityRequirement": "More than 40% benchmark disability with a valid certificate under the RPwD Act, 2016",
+      "benefits": [
+        "Maintenance allowance (hosteller/day scholar rates)",
+        "Additional disability allowance",
+        "Reimbursement of compulsory non-refundable fees",
+        "Book and study-tour allowances as per guidelines"
+      ],
+      "benefitAmount": "Allowance + fee reimbursement",
+      "benefitLabel": "Course-based maintenance support",
+      "eligibility": [
+        "Indian national with more than 40% benchmark disability and a valid disability certificate",
+        "Studying in Class XI, XII, or a recognised post-matric diploma/degree/postgraduate course",
+        "Parent/guardian annual income does not exceed ₹2.5 lakh (pre/post-matric)",
+        "Maximum two children with disabilities per family",
+        "Cannot hold another scholarship or stipend concurrently"
+      ],
+      "documents": [
+        "Aadhaar Card",
+        "Disability Certificate (40%+ benchmark)",
+        "Income Certificate",
+        "Previous Marksheet",
+        "Institution Bonafide Certificate",
+        "Fee Receipt",
+        "Aadhaar-seeded Bank Passbook"
+      ],
+      "applicationProcess": [
+        "Register with OTR on the National Scholarship Portal",
+        "Select the DEPwD Post-Matric Scholarship for Students with Disabilities when applications open",
+        "Upload disability, income, academic and bank documents",
+        "Complete institute verification and check award status on NSP"
+      ],
+      "applicationDeadline": "Indicative: 10 Feb 2027 (confirm on NSP)",
+      "deadlineDate": "2027-02-10",
+      "deadlineIsIndicative": true,
+      "applicationAvailability": "Open",
+      "officialUrl": "https://scholarships.gov.in",
+      "officialSourceLabel": "DEPwD Scholarship Guidelines / National Scholarship Portal",
+      "lastVerified": "2026-12-30",
+      "verificationStatus": "official",
+      "verificationNote": "40% benchmark disability, ₹2.5 lakh income limit and allowance components verified against DEPwD/NSP guidelines. Deadline is indicative.",
+      "highlights": [
+        "For benchmark disability",
+        "Fee reimbursement",
+        "On National Scholarship Portal"
+      ],
+      "accent": "gold"
+    },
+    {
+      "id": "pm-divyangjan-pension",
+      "title": "Pradhan Mantri Divyangjan Pension Yojana (formerly IGNDPS)",
+      "shortTitle": "Divyangjan Pension",
+      "ministry": "Ministry of Rural Development",
+      "department": "National Social Assistance Programme (NSAP / PM Samajik Sahayata Yojana)",
+      "level": "Central",
+      "state": null,
+      "category": "Disability Assistance",
+      "isScholarship": false,
+      "tagline": "Monthly pension for persons with benchmark disability from BPL households",
+      "description": "Disability pension component of the National Social Assistance Programme (renamed Pradhan Mantri Samajik Sahayata Yojana), formerly IGNDPS. Following the October 2026 Cabinet approval, the benchmark disability threshold was reduced from 80% to 40%, the minimum age criterion removed, and central assistance revised to ₹375/month (0–79 years) and ₹625/month (80+), with state top-ups.",
+      "beneficiaries": [
+        "Persons with 40%+ benchmark disability from BPL households",
+        "Eligible from birth with no minimum age"
+      ],
+      "beneficiaryTags": [
+        "Persons with disabilities",
+        "BPL families"
+      ],
+      "educationLevels": [
+        "Any"
+      ],
+      "educationRequirement": "No education requirement",
+      "incomeRequirement": {
+        "maxAnnualIncomeInr": null,
+        "label": "BPL household (state-defined criteria)",
+        "notes": "Household must be below the poverty line as per the applicable state/UT list."
+      },
+      "ageRange": null,
+      "genderRequirement": "Any",
+      "categoryRequirement": [],
+      "disabilityRequirement": "40% benchmark disability certificate under the RPwD Act, 2016",
+      "benefits": [
+        "Central assistance ₹375/month (age 0–79) and ₹625/month (80+)",
+        "State/UT top-up as per state rules",
+        "DBT to Aadhaar-seeded bank/post office account"
+      ],
+      "benefitAmount": "₹375 – ₹625 / month + state top-up",
+      "benefitLabel": "Monthly disability pension",
+      "eligibility": [
+        "Certified benchmark disability of at least 40% under the RPwD Act, 2016",
+        "Belongs to a Below Poverty Line (BPL) household",
+        "No minimum age criterion after the 2026 revision",
+        "Applied through the state/UT welfare department"
+      ],
+      "documents": [
+        "Aadhaar Card",
+        "Disability Certificate (40%+ benchmark)",
+        "BPL / Ration Card or state eligibility proof",
+        "Bank / Post Office Account Details",
+        "Age Proof"
+      ],
+      "applicationProcess": [
+        "Check the revised state guidelines issued following the October 2026 Cabinet approval",
+        "Apply through your State/UT Social Welfare Department or designated portal/CSC",
+        "Submit disability and BPL proof for verification",
+        "Receive monthly pension through DBT once sanctioned"
+      ],
+      "applicationDeadline": "Await state guidelines following 2026 revision",
+      "deadlineDate": null,
+      "deadlineIsIndicative": false,
+      "applicationAvailability": "Upcoming",
+      "officialUrl": "https://www.pmindia.gov.in/en/news_updates/cabinet-approves-continuation-of-the-national-social-assistance-programme-for-five-years-from-2026-27-to-2030-31/",
+      "officialSourceLabel": "PMO / PIB Cabinet decision (14 Oct 2026)",
+      "lastVerified": "2026-12-30",
+      "verificationStatus": "unverified",
+      "verificationNote": "Cabinet-approved rates and 40% benchmark verified from PMO/PIB releases; state-level application guidelines and payment rollout were still pending at compilation, so confirm availability with your state welfare department.",
+      "highlights": [
+        "Threshold reduced to 40%",
+        "From birth",
+        "State guidelines pending"
+      ],
+      "accent": "navy"
+    },
+    {
+      "id": "ignoaps",
+      "title": "Indira Gandhi National Old Age Pension Scheme (IGNOAPS)",
+      "shortTitle": "IGNOAPS",
+      "ministry": "Ministry of Rural Development",
+      "department": "National Social Assistance Programme (NSAP / PM Samajik Sahayata Yojana)",
+      "level": "Central",
+      "state": null,
+      "category": "Senior Citizen Welfare",
+      "isScholarship": false,
+      "tagline": "Monthly old-age pension for BPL senior citizens aged 60 and above",
+      "description": "Old-age pension component of the National Social Assistance Programme (now continued under Pradhan Mantri Samajik Sahayata Yojana), providing central assistance to persons aged 60 and above from below-poverty-line households, with states/UTs expected to add a matching top-up.",
+      "beneficiaries": [
+        "BPL senior citizens aged 60 years and above"
+      ],
+      "beneficiaryTags": [
+        "Senior citizens",
+        "BPL families"
+      ],
+      "educationLevels": [
+        "Any"
+      ],
+      "educationRequirement": "No education requirement",
+      "incomeRequirement": {
+        "maxAnnualIncomeInr": null,
+        "label": "BPL household (state-defined criteria)",
+        "notes": "Eligibility follows the state/UT BPL and NSAP beneficiary criteria."
+      },
+      "ageRange": {
+        "min": 60,
+        "max": null,
+        "label": "60 years and above"
+      },
+      "genderRequirement": "Any",
+      "categoryRequirement": [],
+      "disabilityRequirement": null,
+      "benefits": [
+        "Central assistance ₹200/month for ages 60–79 and ₹500/month for 80+",
+        "State/UT matching contribution where provided",
+        "DBT to bank or post office account"
+      ],
+      "benefitAmount": "₹200 – ₹500 / month + state top-up",
+      "benefitLabel": "Monthly old-age pension",
+      "eligibility": [
+        "Indian citizen aged 60 years or above",
+        "Belongs to a Below Poverty Line (BPL) household as per state criteria",
+        "Not receiving another comparable pension benefit (state rules apply)",
+        "Application verified by the state/UT welfare department"
+      ],
+      "documents": [
+        "Aadhaar Card",
+        "Age Proof (Birth Certificate / voter ID / PAN)",
+        "BPL / Ration Card",
+        "Bank / Post Office Account Details"
+      ],
+      "applicationProcess": [
+        "Contact your State/UT Social Welfare Department, Gram Panchayat or municipal body",
+        "Submit the pension application with age and BPL proof",
+        "Verification by the state/UT authority",
+        "Receive monthly payment through DBT"
+      ],
+      "applicationDeadline": "Rolling / state notification cycles",
+      "deadlineDate": null,
+      "deadlineIsIndicative": false,
+      "applicationAvailability": "Rolling",
+      "officialUrl": "https://nsap.nic.in",
+      "officialSourceLabel": "National Social Assistance Programme (nsap.nic.in) / Ministry of Social Justice & Empowerment",
+      "lastVerified": "2026-12-30",
+      "verificationStatus": "unverified",
+      "verificationNote": "Central assistance rates and BPL eligibility verified from government material; NSAP was approved for continuation and renaming in October 2026, and state top-ups/procedures vary — confirm current state rates before applying.",
+      "highlights": [
+        "For 60+ BPL citizens",
+        "State top-up",
+        "DBT payment"
+      ],
+      "accent": "navy"
+    },
+    {
+      "id": "ab-pmjay-vay-vandana",
+      "title": "Ayushman Bharat PM-JAY Vay Vandana Card",
+      "shortTitle": "Vay Vandana Card",
+      "ministry": "Ministry of Health & Family Welfare",
+      "department": "National Health Authority",
+      "level": "Central",
+      "state": null,
+      "category": "Senior Citizen Welfare",
+      "isScholarship": false,
+      "tagline": "₹5 lakh cashless health cover for all citizens aged 70+, regardless of income",
+      "description": "Top-up health assurance cover for all Indian citizens aged 70 years and above, irrespective of economic status, providing ₹5 lakh annual cashless hospitalisation cover for listed secondary and tertiary care treatments at empanelled hospitals with no waiting period.",
+      "beneficiaries": [
+        "All Indian citizens aged 70 years or above, regardless of income"
+      ],
+      "beneficiaryTags": [
+        "Senior citizens"
+      ],
+      "educationLevels": [
+        "Any"
+      ],
+      "educationRequirement": "No education requirement",
+      "incomeRequirement": {
+        "maxAnnualIncomeInr": null,
+        "label": "No income limit",
+        "notes": "Eligibility depends only on age (70+ as per Aadhaar)."
+      },
+      "ageRange": {
+        "min": 70,
+        "max": null,
+        "label": "70 years and above"
+      },
+      "genderRequirement": "Any",
+      "categoryRequirement": [],
+      "disabilityRequirement": null,
+      "benefits": [
+        "₹5 lakh cashless cover for each eligible senior aged 70+",
+        "No income limit and no waiting period",
+        "Treatment at empanelled public/private hospitals from day one of enrolment"
+      ],
+      "benefitAmount": "₹5 lakh / year",
+      "benefitLabel": "Senior citizen health cover",
+      "eligibility": [
+        "Indian citizen aged 70 years or above as recorded in Aadhaar",
+        "No income restriction",
+        "Aadhaar-based enrolment through beneficiary.nha.gov.in or the Ayushman App"
+      ],
+      "documents": [
+        "Aadhaar Card",
+        "Aadhaar-linked Mobile Number for OTP"
+      ],
+      "applicationProcess": [
+        "Visit beneficiary.nha.gov.in or open the Ayushman App",
+        "Search/verify eligibility using Aadhaar for the senior citizen aged 70+",
+        "Complete Aadhaar OTP authentication to generate the Vay Vandana card",
+        "Use the card for cashless treatment at empanelled hospitals"
+      ],
+      "applicationDeadline": "Rolling enrolment",
+      "deadlineDate": null,
+      "deadlineIsIndicative": false,
+      "applicationAvailability": "Open",
+      "officialUrl": "https://beneficiary.nha.gov.in",
+      "officialSourceLabel": "National Health Authority – AB-PMJAY Vay Vandana FAQs (cgrms.nha.gov.in)",
+      "lastVerified": "2026-12-30",
+      "verificationStatus": "official",
+      "verificationNote": "Age 70+ criterion, no income limit, ₹5 lakh cover and immediate activation verified against NHA's official Vay Vandana FAQ.",
+      "highlights": [
+        "70+ only",
+        "No income limit",
+        "Immediate cover"
+      ],
+      "accent": "emerald"
+    },
+    {
+      "id": "mh-rajarshi-shahu-ebc",
+      "title": "Rajarshi Chhatrapati Shahu Maharaj Shikshan Shulkh Shishyavrutti (Maharashtra)",
+      "shortTitle": "Shahu Maharaj Fee Reimbursement",
+      "ministry": "Government of Maharashtra",
+      "department": "Higher & Technical Education Department / MahaDBT",
+      "level": "State",
+      "state": "Maharashtra",
+      "category": "Education Scholarships",
+      "isScholarship": true,
+      "tagline": "Tuition and exam fee reimbursement for eligible EBC students in Maharashtra",
+      "description": "Maharashtra state fee-reimbursement and scholarship scheme named after Rajarshi Chhatrapati Shahu Maharaj, listed on the MahaDBT portal for eligible EBC and other notified categories in approved professional and non-professional courses. Benefit slabs and eligibility are revised each academic year.",
+      "beneficiaries": [
+        "Eligible EBC / notified-category students domiciled in Maharashtra",
+        "Students admitted to approved professional and non-professional courses"
+      ],
+      "beneficiaryTags": [
+        "Students",
+        "OBC / EBC / DNT"
+      ],
+      "educationLevels": [
+        "Class 12 / Diploma",
+        "Undergraduate",
+        "Postgraduate"
+      ],
+      "educationRequirement": "Admission to an approved higher/technical education course in Maharashtra",
+      "incomeRequirement": {
+        "maxAnnualIncomeInr": 800000,
+        "label": "Income slab based ( commonly up to ₹8 lakh )",
+        "notes": "Reimbursement percentage depends on the income slab and course type; verify the current academic year's MahaDBT notification."
+      },
+      "ageRange": null,
+      "genderRequirement": "Any",
+      "categoryRequirement": [],
+      "disabilityRequirement": null,
+      "benefits": [
+        "Tuition fee reimbursement by income slab",
+        "Examination fee reimbursement",
+        "Higher support for eligible girl students under linked provisions"
+      ],
+      "benefitAmount": "Fee reimbursement (slab based)",
+      "benefitLabel": "Tuition + exam fee support",
+      "eligibility": [
+        "Domicile of Maharashtra and admission through the prescribed admission process",
+        "Belongs to the notified category for the specific MahaDBT scheme",
+        "Annual family income within the current year's notified slabs",
+        "Aadhaar-seeded bank account and valid income/domicile certificates",
+        "Renewal each academic year subject to progress and no duplicate scholarship"
+      ],
+      "documents": [
+        "Aadhaar Card",
+        "Domicile Certificate",
+        "Income Certificate",
+        "CAP / Admission Allotment Letter",
+        "Previous Marksheet",
+        "Fee Receipt",
+        "Aadhaar-seeded Bank Passbook"
+      ],
+      "applicationProcess": [
+        "Log in to the MahaDBT portal and complete e-KYC / profile setup",
+        "Select the Higher & Technical Education scheme for Rajarshi Chhatrapati Shahu Maharaj Shikshan Shulkh Shishyavrutti",
+        "Fill academic, income and bank details and upload certificates",
+        "Submit before the academic-year deadline and track scrutiny/disbursement on MahaDBT"
+      ],
+      "applicationDeadline": "Indicative: 28 Feb 2027 (confirm on MahaDBT)",
+      "deadlineDate": "2027-02-28",
+      "deadlineIsIndicative": true,
+      "applicationAvailability": "Open",
+      "officialUrl": "https://mahadbt.maharashtra.gov.in",
+      "officialSourceLabel": "MahaDBT Portal, Government of Maharashtra (mahadbt.maharashtra.gov.in)",
+      "lastVerified": "2026-12-30",
+      "verificationStatus": "unverified",
+      "verificationNote": "Scheme name and official MahaDBT portal confirmed; income slabs, percentages, category list and dates change every academic year — confirm the current notification on MahaDBT before applying.",
+      "highlights": [
+        "Maharashtra domicile",
+        "Fee reimbursement",
+        "MahaDBT portal"
+      ],
+      "accent": "gold"
+    }
+  ],
+  "categories": [
+    "Education Scholarships",
+    "Student Welfare",
+    "Agriculture",
+    "Farmer Welfare",
+    "Women Empowerment",
+    "Employment",
+    "Skill Development",
+    "Health",
+    "Housing",
+    "Financial Assistance",
+    "Social Welfare",
+    "Disability Assistance",
+    "Senior Citizen Welfare"
+  ]
+}

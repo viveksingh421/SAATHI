@@ -138,3 +138,23 @@ class ProfileChange(Base):
     affects_matching: Mapped[bool] = mapped_column(Boolean)
     profile_version: Mapped[int] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class SavedScheme(Base):
+    """A user's bookmarked scheme."""
+
+    __tablename__ = "saved_schemes"
+
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    scheme_id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    saved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class SchemeView(Base):
+    """Most recent time a user opened a scheme's detail screen."""
+
+    __tablename__ = "scheme_views"
+
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    scheme_id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    viewed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

@@ -22,8 +22,16 @@ export const endpoints = {
   schemes: {
     list: '/v1/schemes',
     detail: (id: string) => `/v1/schemes/${id}`,
-    eligible: '/v1/schemes/eligible',
+    categories: '/v1/schemes/categories',
+    deadlines: '/v1/schemes/deadlines',
+    recommended: '/v1/schemes/recommended',
     saved: '/v1/schemes/saved',
+    recent: '/v1/schemes/recent',
+    save: (id: string) => `/v1/schemes/${id}/save`,
+    view: (id: string) => `/v1/schemes/${id}/view`,
+  },
+  payments: {
+    events: '/v1/payments/events',
   },
   documents: {
     list: '/v1/documents',

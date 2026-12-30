@@ -14,7 +14,7 @@ import { Badge } from '../../components/ui/Badge';
 import { ProgressIndicator } from '../../components/ui/ProgressIndicator';
 import { Dialog } from '../../components/ui/Dialog';
 import { sampleApplications } from '../../data/applications';
-import { sampleSchemes as schemes } from '../../data/schemes';
+import { schemeCatalogue as schemes } from '../../data/schemes';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/radii';
 import { spacing } from '../../theme/spacing';
