@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { forwardRef, useState } from 'react';
 import {
   Pressable,
   StyleProp,
@@ -13,6 +13,9 @@ import { AppText } from './Text';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/radii';
 
+/** Instance type of TextInput (exposes focus(), blur(), clear()). */
+export type InputRef = React.ElementRef<typeof TextInput>;
+
 export interface InputFieldProps extends Omit<TextInputProps, 'style'> {
   label?: string;
   error?: string;
@@ -23,22 +26,17 @@ export interface InputFieldProps extends Omit<TextInputProps, 'style'> {
 }
 
 /** Accessible text input with optional label, hint and error messaging. */
-export function InputField({
-  label,
-  error,
-  hint,
-  rightAccessory,
-  containerStyle,
-  onSubmitField,
-  onChangeText,
-  ...rest
-}: InputFieldProps) {
+export const InputField = forwardRef<InputRef, InputFieldProps>(function InputField(
+  { label, error, hint, rightAccessory, containerStyle, onSubmitField, onChangeText, ...rest },
+  ref,
+) {
   const hasError = Boolean(error);
   return (
     <View style={[styles.container, containerStyle]}>
       {label ? <AppText variant="smallMedium" style={styles.label}>{label}</AppText> : null}
       <View style={[styles.wrap, hasError && styles.wrapError]}>
         <TextInput
+          ref={ref as React.Ref<any>}
           onChangeText={onChangeText}
           placeholderTextColor={colors.textMuted}
           autoCapitalize="sentences"
@@ -61,19 +59,17 @@ export function InputField({
       ) : null}
     </View>
   );
-}
+});
 
-/** Password field with a toggle-visibility affordance. */
-export function PasswordField({
-  label,
-  value,
-  onChangeText,
-  error,
-  ...rest
-}: Omit<InputFieldProps, 'rightAccessory'>) {
+/** Password field with a show/hide toggle. */
+export const PasswordField = forwardRef<InputRef, Omit<InputFieldProps, 'rightAccessory'>>(function PasswordField(
+  { label, value, onChangeText, error, ...rest },
+  ref,
+) {
   const [visible, setVisible] = useState(false);
   return (
     <InputField
+      ref={ref}
       label={label}
       value={value}
       onChangeText={onChangeText}
@@ -97,7 +93,7 @@ export function PasswordField({
       }
     />
   );
-}
+});
 
 const styles = StyleSheet.create({
   container: {

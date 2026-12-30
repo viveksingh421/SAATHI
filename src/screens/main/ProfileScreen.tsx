@@ -161,7 +161,7 @@ export default function ProfileScreen() {
         >
           <Ionicons name="log-out-outline" size={16} color={colors.saffronDark} />
           <AppText variant="bodyBold" style={styles.signOutText}>
-            Sign out{user ? ` · ${user.phone}` : ''}
+            Sign out{user ? ` · ${user.email}` : ''}
           </AppText>
         </Pressable>
       </View>

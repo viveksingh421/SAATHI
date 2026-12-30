@@ -1,71 +1,114 @@
 import { env } from '../config/env';
-import type { ApiEnvelope, ApiErrorCode, RequestOptions } from './types';
+import type { ApiErrorBody, ApiErrorCode, RequestOptions } from './types';
 
 export class ApiError extends Error {
   constructor(
     message: string,
     public readonly code: ApiErrorCode,
     public readonly status?: number,
+    public readonly details?: Record<string, string>,
   ) {
     super(message);
     this.name = 'ApiError';
   }
 }
 
-/** In-memory bearer token only; Phase 1 does not persist credentials. */
-let authToken: string | null = null;
+const KNOWN_CODES: ApiErrorCode[] = [
+  'UNAUTHORIZED', 'TOKEN_EXPIRED', 'INVALID_TOKEN', 'INVALID_CREDENTIALS', 'ACCOUNT_LOCKED',
+  'ACCOUNT_DISABLED', 'CONFLICT', 'INVALID_RESET_CODE', 'VALIDATION_ERROR',
+];
 
-export const setAuthToken = (token: string | null) => {
-  authToken = token;
-};
+/** Refresh this long before the access token actually expires. */
+const REFRESH_LEEWAY_MS = 30_000;
 
-export const getAuthToken = () => authToken;
+// ---- In-memory access token (never persisted; the refresh token lives in SecureStore). ----
+let accessToken: string | null = null;
+let accessExpiresAt = 0;
 
-/**
- * Single HTTP entry point for future backend integration.
- * Phase 1 intentionally performs no network calls or mocked responses:
- * with EXPO_PUBLIC_API_BASE_URL unset it fails fast with a clear NOT_CONFIGURED error.
- */
-export async function request<T>(path: string, options: RequestOptions = {}): Promise<ApiEnvelope<T>> {
-  if (!env.apiBaseUrl) {
-    throw new ApiError(
-      'Backend service is not configured for this build. Set EXPO_PUBLIC_API_BASE_URL to connect the API.',
-      'NOT_CONFIGURED',
-    );
+/** Renews the session. Resolves true when a new access token is in place; the provider ends the session itself when the server says it is gone. */
+let refreshHandler: (() => Promise<boolean>) | null = null;
+let refreshInFlight: Promise<boolean> | null = null;
+
+export function setAccessToken(token: string | null, expiresInSeconds = 0) {
+  accessToken = token;
+  accessExpiresAt = token ? Date.now() + expiresInSeconds * 1000 : 0;
+}
+
+export const getAuthToken = () => accessToken;
+
+/** Wired by the auth provider. */
+export function configureSessionHandlers(handlers: { refresh: () => Promise<boolean> }) {
+  refreshHandler = handlers.refresh;
+}
+
+/** Single-flight: concurrent requests share one refresh call (refresh tokens rotate, so no races). */
+function refreshOnce(): Promise<boolean> {
+  if (!refreshHandler) return Promise.resolve(false);
+  if (!refreshInFlight) {
+    refreshInFlight = refreshHandler().finally(() => {
+      refreshInFlight = null;
+    });
   }
+  return refreshInFlight;
+}
 
+async function ensureFreshAccessToken(): Promise<void> {
+  if (accessToken && Date.now() < accessExpiresAt - REFRESH_LEEWAY_MS) return;
+  if (refreshHandler) await refreshOnce();
+}
+
+function mapStatus(status: number): ApiErrorCode {
+  if (status === 401) return 'UNAUTHORIZED';
+  if (status === 422) return 'VALIDATION_ERROR';
+  if (status >= 500) return 'SERVER_ERROR';
+  return 'HTTP_ERROR';
+}
+
+async function readError(response: Response): Promise<ApiError> {
+  let body: Partial<ApiErrorBody> | null = null;
+  try {
+    body = (await response.json()) as Partial<ApiErrorBody>;
+  } catch {
+    body = null;
+  }
+  const code = body?.error?.code;
+  const message = body?.error?.message ?? fallbackMessage(response.status);
+  const mapped = (KNOWN_CODES as string[]).includes(code ?? '')
+    ? (code as ApiErrorCode)
+    : mapStatus(response.status);
+  return new ApiError(message, mapped, response.status, body?.error?.details);
+}
+
+function fallbackMessage(status: number): string {
+  if (status >= 500) return 'The server is having trouble. Please try again shortly.';
+  if (status === 429) return 'Too many requests. Please wait and try again.';
+  return `Request failed (${status}). Please try again.`;
+}
+
+async function send<T>(path: string, options: RequestOptions, tokenOverride?: string | null): Promise<T> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), env.apiTimeoutMs);
   const externalSignal = options.signal;
-  if (externalSignal) {
-    externalSignal.addEventListener('abort', () => controller.abort(), { once: true });
-  }
+  const onExternalAbort = () => controller.abort();
+  externalSignal?.addEventListener('abort', onExternalAbort, { once: true });
 
   try {
+    const token = tokenOverride === undefined ? accessToken : tokenOverride;
     const response = await fetch(`${env.apiBaseUrl.replace(/\/$/, '')}${path}`, {
       method: options.method ?? 'GET',
       signal: controller.signal,
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
-        ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+        ...(options.auth !== false && token ? { Authorization: `Bearer ${token}` } : {}),
         ...options.headers,
       },
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
     });
 
-    if (response.status === 401) {
-      throw new ApiError('Your session has expired. Please sign in again.', 'UNAUTHORIZED', 401);
-    }
-    if (!response.ok) {
-      throw new ApiError(
-        `Request failed (${response.status}). Please try again.`,
-        response.status >= 500 ? 'SERVER_ERROR' : 'VALIDATION_ERROR',
-        response.status,
-      );
-    }
-
-    return (await response.json()) as ApiEnvelope<T>;
+    if (!response.ok) throw await readError(response);
+    if (response.status === 204) return undefined as T;
+    return (await response.json()) as T;
   } catch (error) {
     if (error instanceof ApiError) throw error;
     if (error instanceof Error && error.name === 'AbortError') {
@@ -74,6 +117,34 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     throw new ApiError('Unable to reach the server. Check your internet connection.', 'NETWORK_ERROR');
   } finally {
     clearTimeout(timeout);
+    externalSignal?.removeEventListener('abort', onExternalAbort);
+  }
+}
+
+/**
+ * Single HTTP entry point. Protected calls attach the access token, refresh it when close to expiry,
+ * and on a 401 refresh once and retry. A failed renewal (for example a network drop) does not sign the
+ * user out here; only the auth provider ends a session, and only when the server reports it is gone.
+ */
+export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  if (!env.apiBaseUrl) {
+    throw new ApiError(
+      'The Scheme Saathi server is not configured for this build. Set EXPO_PUBLIC_API_BASE_URL.',
+      'NOT_CONFIGURED',
+    );
+  }
+
+  const protectedCall = options.auth !== false;
+  if (protectedCall) await ensureFreshAccessToken();
+
+  try {
+    return await send<T>(path, options);
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.status !== 401 || !protectedCall) throw error;
+
+    const renewed = await refreshOnce();
+    if (renewed) return send<T>(path, options);
+    throw error;
   }
 }
 

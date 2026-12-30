@@ -6,6 +6,71 @@ Scheme Saathi is an intelligent mobile application designed to help citizens dis
 
 ---
 
+## 🔐 Phase 2 — Authentication & Onboarding (Implemented)
+
+Registration, login, logout, forgot/reset password, secure session management and a five-step
+onboarding introduction, connected to a FastAPI backend with a PostgreSQL-ready data layer.
+
+### Backend (`backend/`)
+```bash
+cd backend
+python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env                                  # set JWT_SECRET for anything beyond local dev
+uvicorn app.main:app --host 0.0.0.0 --port 8000       # API docs at http://localhost:8000/docs (non-production)
+pytest                                                # 37 backend tests
+```
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/v1/auth/register` | Create account (all registration fields + consents), returns session |
+| POST | `/v1/auth/login` | Sign in with email **or** mobile number |
+| POST | `/v1/auth/refresh` | Rotate refresh token, issue new access token |
+| POST | `/v1/auth/logout` | Revoke the session behind a refresh token (idempotent) |
+| GET | `/v1/auth/me` | Current user (protected) |
+| POST | `/v1/auth/onboarding/complete` | Record that the introduction was completed or skipped (protected) |
+| POST | `/v1/auth/forgot-password` | Request a 6-digit reset code (generic response) |
+| POST | `/v1/auth/reset-password` | Set a new password with the code; signs out all devices |
+
+Errors use one shape: `{"error": {"code", "message", "details?"}}`. Validation errors carry per-field messages.
+
+### Security model
+- **Passwords**: bcrypt (cost 12). Plain-text passwords are never stored or logged. Policy: 8–72 bytes, at least one letter and one number.
+- **Access token**: signed JWT (HS256), 15-minute lifetime, held **in memory only** on the device.
+- **Refresh token**: signed JWT, 30-day lifetime, **rotated on every use**. Each refresh token maps to a server-side session row, so logout and password reset revoke it immediately.
+- **Refresh-token reuse** (a revoked token presented again) revokes every session of that user, which is treated as possible token theft.
+- **Device storage**: only the refresh token is persisted, in `expo-secure-store` (Android Keystore-backed encrypted storage).
+- **Protected routes**: the app navigator only mounts the tab and detail screens when a session is established. The API checks the bearer token on every protected endpoint.
+- **Session expiry**: protected calls refresh the access token shortly before it expires and retry once after a 401. If the server reports the session is gone, the user is returned to sign-in with a notice. A network drop never signs the user out.
+- **Brute force**: the account locks for 15 minutes after 5 failed sign-ins. Unknown-account and wrong-password responses are identical.
+- **Password reset codes**: 6 digits, hashed (HMAC-SHA256 with the server secret), valid for 15 minutes, single use, locked after 5 wrong attempts, and only the latest code is valid. Forgot-password responses do not reveal whether an account exists.
+
+### Mobile app
+- `src/hooks/useAuth.tsx`: session provider (restore on launch, sign in, register, sign out, expiry).
+- `src/services/`: `apiClient` (bearer handling, single-flight refresh), `authApi` (typed contracts), `tokenStorage` (SecureStore).
+- `src/utils/validation.ts`: client validation that mirrors the server rules.
+- Screens: Welcome · Register · Login · Forgot password · Reset password · Onboarding (5 steps, Skip available) · then the app.
+- Password visibility toggles, inline success / error / info messages, loading states, keyboard-aware forms with focus chaining, back navigation, and separate Terms and Privacy consent.
+
+Configure the API address in `.env` (`EXPO_PUBLIC_API_BASE_URL`). On a physical Android device use your computer's LAN IP, for example `http://192.168.1.20:8000`, and make sure the backend is started with `--host 0.0.0.0`.
+
+### Verification
+```bash
+pytest                                  # in backend/: 37 API tests (registration, login, lockout, refresh rotation, reuse detection, logout, reset flow, production config)
+API_URL=http://127.0.0.1:8000 scripts/auth-e2e/run.sh   # 21 end-to-end checks of the mobile service layer against a running backend
+npm run typecheck
+```
+
+### Known limitations (to address before production)
+- **Reset-code delivery**: no SMS/email provider is integrated. In development the code is written to the server log and, with `EXPOSE_RESET_CODE=true`, returned to the app for testing. In production nothing is logged; `deliver_reset_code` in `backend/app/notifications.py` must be wired to a provider.
+- **Database migrations**: tables are created on startup. Introduce Alembic before the first production schema change.
+- **Transport**: development uses plain HTTP to a LAN address. Production must use HTTPS only.
+- **District**: free text, validated for format only. Integrating a full state→district master list is a follow-up.
+- **Rate limiting**: lockout is per account. Add IP-level rate limiting at the gateway for production.
+- **Not yet run on a device**: UI flows were verified by compiling the Android bundle and by the API-level checks above. Run through the screens on an emulator or phone before release.
+
+---
+
 ## 📱 Phase 1 — Project Foundation & UI/UX (Complete)
 
 A React Native **Expo + TypeScript** mobile app, **Android-first**, with a premium
@@ -43,8 +108,11 @@ src/
     splash/             # SplashScreen
     auth/               # Welcome, Onboarding, Login, Register
     main/               # Home, Discover, AIAssistant, Applications, Profile + detail screens
-  hooks/                # useAuth (local session store)
-  services/             # apiClient, endpoints, types (backend-ready)
+  hooks/                # useAuth (session provider backed by the API)
+  services/             # apiClient, authApi, tokenStorage, endpoints, types
+  utils/                # client-side validation
+backend/                # FastAPI service: auth routes, JWT, bcrypt, SQLAlchemy models, tests
+scripts/auth-e2e/       # end-to-end check of the mobile auth client against a running backend
   data/                 # Realistic sample content
   types/                # Domain models
   config/               # Typed env access
@@ -52,7 +120,7 @@ docs/DESIGN_SYSTEM.md    # Full UI design system documentation
 ```
 
 ### Screens implemented
-Splash · Welcome · Onboarding · Login · Registration · Home dashboard · Scheme Discovery ·
+Splash · Welcome · Onboarding · Login · Registration · Forgot/Reset password · Home dashboard · Scheme Discovery ·
 Scheme Detail · AI Assistant · Document Vault · Document Detail · Applications · Application Detail ·
 Profile · Profile Edit · Notifications · Settings · Help & Support.
 
@@ -135,7 +203,7 @@ Unlike a basic chatbot, Scheme Saathi coordinates multiple agents to complete mu
 - User consent before collecting, storing or reusing information.
 - Encrypted data and secure document storage.
 - User approval before application submission.
-- No passwords, OTPs or banking PINs collected.
+- No OTPs or banking PINs collected. Passwords are stored only as bcrypt hashes.
 - No personal documents or bank details stored on a public blockchain.
 - Scheme information supported by official sources and verification dates.
 

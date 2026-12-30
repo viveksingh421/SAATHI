@@ -50,7 +50,7 @@ export default function HomeScreen() {
             {user?.fullName ?? 'Welcome'}
           </AppText>
           <AppText variant="caption" style={styles.greetingSub}>
-            {user ? `${user.phone} · Profile verified` : 'Let’s find your next opportunity'}
+            {user ? `${user.mobile} · Profile verified` : 'Let’s find your next opportunity'}
           </AppText>
         </View>
         <Pressable

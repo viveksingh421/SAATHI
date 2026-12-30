@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { RootStackParamList } from './types';
 import MainTabs from './MainTabs';
@@ -7,6 +7,8 @@ import WelcomeScreen from '../screens/auth/WelcomeScreen';
 import OnboardingScreen from '../screens/auth/OnboardingScreen';
 import LoginScreen from '../screens/auth/LoginScreen';
 import RegisterScreen from '../screens/auth/RegisterScreen';
+import ForgotPasswordScreen from '../screens/auth/ForgotPasswordScreen';
+import ResetPasswordScreen from '../screens/auth/ResetPasswordScreen';
 import SchemeDetailScreen from '../screens/main/SchemeDetailScreen';
 import ApplicationDetailScreen from '../screens/main/ApplicationDetailScreen';
 import DocumentVaultScreen from '../screens/main/DocumentVaultScreen';
@@ -15,101 +17,122 @@ import ProfileEditScreen from '../screens/main/ProfileEditScreen';
 import NotificationsScreen from '../screens/main/NotificationsScreen';
 import SettingsScreen from '../screens/main/SettingsScreen';
 import HelpAndSupportScreen from '../screens/main/HelpAndSupportScreen';
+import { useAuth } from '../hooks/useAuth';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-/** Onboarding/auth entry flow, then the authenticated app with bottom navigation. */
+/**
+ * Routing is driven by the session state, so protected screens are never mounted for signed-out users:
+ *   restoring session      → Splash
+ *   signed out             → Welcome / Login / Register / password reset
+ *   signed in, no intro    → Onboarding (skip allowed)
+ *   signed in              → Main tabs and detail screens
+ */
 export default function RootNavigator() {
+  const { status, user } = useAuth();
+  const [splashDone, setSplashDone] = useState(false);
+  const onSplashFinish = useCallback(() => setSplashDone(true), []);
+
+  const showSplash = !splashDone || status === 'restoring';
+  const signedIn = status === 'signedIn' && user !== null;
+
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="Splash" options={{ headerShown: false }}>
-        {({ navigation }) => (
-          <SplashScreen
-            onFinish={() => navigation.replace('Welcome')}
-          />
-        )}
-      </Stack.Screen>
+      {showSplash ? (
+        <Stack.Screen name="Splash">{() => <SplashScreen onFinish={onSplashFinish} />}</Stack.Screen>
+      ) : !signedIn ? (
+        <Stack.Group>
+          <Stack.Screen name="Welcome">
+            {({ navigation }) => (
+              <WelcomeScreen
+                onGetStarted={() => navigation.navigate('Register')}
+                onSignIn={() => navigation.navigate('Login')}
+                onSignUp={() => navigation.navigate('Register')}
+              />
+            )}
+          </Stack.Screen>
 
-      <Stack.Screen name="Welcome">
-        {({ navigation }) => (
-          <WelcomeScreen
-            onGetStarted={() => navigation.navigate('Onboarding')}
-            onSignIn={() => navigation.navigate('Login')}
-            onSignUp={() => navigation.navigate('Register')}
-          />
-        )}
-      </Stack.Screen>
+          <Stack.Screen name="Login">
+            {({ navigation, route }) => (
+              <LoginScreen
+                onBack={() => (navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Welcome'))}
+                onSignUp={() => navigation.navigate('Register')}
+                onForgotPassword={(identifier) => navigation.navigate('ForgotPassword', { identifier })}
+                successMessage={route.params?.notice}
+              />
+            )}
+          </Stack.Screen>
 
-      <Stack.Screen name="Onboarding">
-        {({ navigation }) => (
-          <OnboardingScreen
-            onSkip={() => navigation.replace('Main')}
-            onComplete={() => navigation.replace('Main')}
-          />
-        )}
-      </Stack.Screen>
+          <Stack.Screen name="Register">
+            {({ navigation }) => <RegisterScreen onBack={() => navigation.goBack()} />}
+          </Stack.Screen>
 
-      <Stack.Screen name="Login">
-        {({ navigation }) => (
-          <LoginScreen
-            onBack={() => navigation.goBack()}
-            onSignUp={() => navigation.navigate('Register')}
-          />
-        )}
-      </Stack.Screen>
+          <Stack.Screen name="ForgotPassword">
+            {({ navigation, route }) => (
+              <ForgotPasswordScreen
+                initialIdentifier={route.params?.identifier}
+                onBack={() => navigation.goBack()}
+                onCodeRequested={(identifier, devCode) =>
+                  navigation.navigate('ResetPassword', { identifier, devCode })
+                }
+              />
+            )}
+          </Stack.Screen>
 
-      <Stack.Screen name="Register">
-        {({ navigation }) => <RegisterScreen onBack={() => navigation.goBack()} />}
-      </Stack.Screen>
+          <Stack.Screen name="ResetPassword">
+            {({ navigation, route }) => (
+              <ResetPasswordScreen
+                identifier={route.params.identifier}
+                devCode={route.params.devCode}
+                onBack={() => navigation.goBack()}
+                onDone={(message) => navigation.navigate('Login', { notice: message })}
+              />
+            )}
+          </Stack.Screen>
+        </Stack.Group>
+      ) : !user.onboardingCompleted ? (
+        <Stack.Group>
+          <Stack.Screen name="Onboarding">{() => <OnboardingScreen />}</Stack.Screen>
+        </Stack.Group>
+      ) : (
+        <Stack.Group>
+          <Stack.Screen name="Main">{() => <MainTabs />}</Stack.Screen>
 
-      <Stack.Screen name="Main" options={{ headerShown: false }}>
-        {() => <MainTabs />}
-      </Stack.Screen>
+          <Stack.Screen name="SchemeDetail">
+            {({ route }) => (
+              <SchemeDetailScreen
+                route={{ ...route, params: { schemeId: route.params?.schemeId ?? '' } } as any}
+              />
+            )}
+          </Stack.Screen>
 
-      <Stack.Screen name="SchemeDetail" options={{ headerShown: false }}>
-        {({ navigation, route }) => (
-          <SchemeDetailScreen
-            route={{ ...route, params: { schemeId: route.params?.schemeId ?? '' } } as any}
-          />
-        )}
-      </Stack.Screen>
+          <Stack.Screen name="ApplicationDetail">
+            {({ route }) => (
+              <ApplicationDetailScreen
+                route={{ ...route, params: { applicationId: route.params?.applicationId ?? '' } } as any}
+              />
+            )}
+          </Stack.Screen>
 
-      <Stack.Screen name="ApplicationDetail" options={{ headerShown: false }}>
-        {({ route }) => (
-          <ApplicationDetailScreen
-            route={{ ...route, params: { applicationId: route.params?.applicationId ?? '' } } as any}
-          />
-        )}
-      </Stack.Screen>
+          <Stack.Screen name="DocumentVault">{() => <DocumentVaultScreen />}</Stack.Screen>
 
-      <Stack.Screen name="DocumentVault" options={{ headerShown: false }}>
-        {() => <DocumentVaultScreen />}
-      </Stack.Screen>
+          <Stack.Screen name="DocumentDetail">
+            {({ route }) => (
+              <DocumentDetailScreen
+                route={{ ...route, params: { documentId: route.params?.documentId ?? '' } } as any}
+              />
+            )}
+          </Stack.Screen>
 
-      <Stack.Screen name="DocumentDetail" options={{ headerShown: false }}>
-        {({ route }) => (
-          <DocumentDetailScreen
-            route={{ ...route, params: { documentId: route.params?.documentId ?? '' } } as any}
-          />
-        )}
-      </Stack.Screen>
+          <Stack.Screen name="ProfileEdit">
+            {({ navigation }) => <ProfileEditScreen onSaved={() => navigation.goBack()} />}
+          </Stack.Screen>
 
-      <Stack.Screen name="ProfileEdit" options={{ headerShown: false }}>
-        {({ navigation }) => <ProfileEditScreen onSaved={() => navigation.goBack()} />}
-      </Stack.Screen>
-
-      <Stack.Screen name="Notifications" options={{ headerShown: false }}>
-        {() => <NotificationsScreen />}
-      </Stack.Screen>
-
-      <Stack.Screen name="Settings" options={{ headerShown: false }}>
-        {() => <SettingsScreen />}
-      </Stack.Screen>
-
-      <Stack.Screen name="HelpAndSupport" options={{ headerShown: false }}>
-        {() => <HelpAndSupportScreen />}
-      </Stack.Screen>
+          <Stack.Screen name="Notifications">{() => <NotificationsScreen />}</Stack.Screen>
+          <Stack.Screen name="Settings">{() => <SettingsScreen />}</Stack.Screen>
+          <Stack.Screen name="HelpAndSupport">{() => <HelpAndSupportScreen />}</Stack.Screen>
+        </Stack.Group>
+      )}
     </Stack.Navigator>
   );
 }
-

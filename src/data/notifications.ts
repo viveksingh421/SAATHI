@@ -1,4 +1,4 @@
-import type { NotificationItem, UserProfile, OnboardingSlide } from '../types/models';
+import type { NotificationItem, UserProfile } from '../types/models';
 
 /** Illustrative notifications sample for the Phase 1 UI foundation. */
 export const sampleNotifications: NotificationItem[] = [
@@ -66,42 +66,3 @@ export const sampleProfile: UserProfile = {
   verifiedFields: 11,
   totalFields: 18,
 };
-
-export const onboardingSlides: OnboardingSlide[] = [
-  {
-    id: 'slide-profile',
-    eyebrow: 'ONE PROFILE',
-    title: 'Build one profile, reuse it',
-    description:
-      'Add your personal, educational, income and family details once. Every scheme and scholarship is matched against that single, verified profile.',
-    icon: 'profile',
-    highlights: ['No repeated paperwork', 'Verified only once', 'One secure profile'],
-  },
-  {
-    id: 'slide-ai',
-    eyebrow: 'MANY OPPORTUNITIES',
-    title: 'Ask in your language, any time',
-    description:
-      'Our AI assistant explains eligible schemes, eligibility rules, documents and application steps in plain language — by text or voice.',
-    icon: 'sparkles',
-    highlights: ['Eligibility explained', 'Document guidance', 'Voice-friendly answers'],
-  },
-  {
-    id: 'slide-shield',
-    eyebrow: 'TRANSPARENCY',
-    title: 'Track and verify, always',
-    description:
-      'A verified document vault, application timelines, deadline alerts and change notifications keep every opportunity transparent and traceable.',
-    icon: 'shield',
-    highlights: ['Document verification', 'Application tracking', 'Deadline alerts'],
-  },
-  {
-    id: 'slide-bell',
-    eyebrow: 'STAY INFORMED',
-    title: 'Never miss a scheme change',
-    description:
-      'Get notified when eligibility, benefits, deadlines or documents change, so your applications stay accurate and up to date.',
-    icon: 'bell',
-    highlights: ['Scheme updates', 'Renewal reminders', 'Grievance support'],
-  },
-];

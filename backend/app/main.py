@@ -1,0 +1,87 @@
+import logging
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from .config import get_settings
+from .db import init_db
+from .errors import ApiException, api_exception_handler
+from .routers import auth
+
+logging.basicConfig(level=logging.INFO)
+settings = get_settings()
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    init_db()
+    yield
+
+
+app = FastAPI(
+    title="Scheme Saathi API",
+    version="0.2.0",
+    docs_url=None if settings.is_production else "/docs",
+    lifespan=lifespan,
+)
+app.add_exception_handler(ApiException, api_exception_handler)  # type: ignore[arg-type]
+
+origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept"],
+)
+
+
+FIELD_LABELS = {
+    "full_name": "Full name",
+    "email": "Email address",
+    "mobile": "Mobile number",
+    "password": "Password",
+    "new_password": "New password",
+    "state": "State",
+    "district": "District",
+    "identifier": "Email or mobile number",
+    "code": "Reset code",
+    "refresh_token": "Session token",
+    "accept_terms": "Terms of Use",
+    "accept_privacy": "Privacy Policy",
+}
+
+
+def _friendly_message(error: dict) -> str:
+    field = str(error.get("loc", ["", ""])[-1]) if error.get("loc") else ""
+    label = FIELD_LABELS.get(field, "This field")
+    ctx = error.get("ctx", {}) or {}
+    kind = error.get("type", "")
+    if kind == "string_too_short":
+        return f"{label} must be at least {ctx.get('min_length')} characters."
+    if kind == "string_too_long":
+        return f"{label} must be at most {ctx.get('max_length')} characters."
+    if kind == "missing":
+        return f"{label} is required."
+    return str(error.get("msg", "Invalid value.")).removeprefix("Value error, ")
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_handler(_: Request, exc: RequestValidationError) -> JSONResponse:
+    errors = exc.errors()
+    message = _friendly_message(errors[0]) if errors else "Invalid request."
+    fields = {str(e.get("loc", ["", ""])[-1]): _friendly_message(e) for e in errors if e.get("loc")}
+    return JSONResponse(
+        status_code=422,
+        content={"error": {"code": "VALIDATION_ERROR", "message": message, "details": fields}},
+    )
+
+
+@app.get("/health")
+def health() -> dict:
+    return {"status": "ok"}
+
+
+app.include_router(auth.router)
