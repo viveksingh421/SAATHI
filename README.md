@@ -6,6 +6,75 @@ Scheme Saathi is an intelligent mobile application designed to help citizens dis
 
 ---
 
+## 🏠 Phase 4 — Home Dashboard & Scheme Discovery (Implemented)
+
+A curated catalogue of genuine Indian government schemes and scholarships, personalised
+recommendations driven by the portfolio engine, and a fully functional discovery experience.
+
+### Scheme database (`data/schemes.json`)
+- **21 genuine schemes/scholarships across all 13 discovery categories**, each with structured
+  eligibility, benefits, income/education/category/age/disability requirements, documents,
+  application process, deadline, official portal link and last-verified date.
+- Verification status is explicit: `official` (details checked against a government source on
+  `lastVerified`), `unverified` (genuine scheme, details still to be confirmed — 5 records),
+  `demo` (placeholder). The UI always surfaces this distinction.
+- Indicative deadlines are flagged (`deadlineIsIndicative`) and must be re-confirmed on the portal.
+- The same JSON powers the API (`backend/app/schemes/catalogue.py`) and the app
+  (`src/data/schemes.ts`), so both serve identical records.
+
+### Home dashboard
+Personalised greeting, profile completion percentage with a nudge card, recommended schemes,
+scholarship recommendations, upcoming deadlines with countdown badges, application progress,
+recent alerts, document vault and AI assistant shortcuts, and a payments section that only shows
+**verified** events (currently an explicit "no verified payment events" notice — nothing is invented).
+
+### Discovery (`DiscoverScreen`)
+- **Search** across scheme name, department, beneficiary type, education level, state and category.
+- **Filters**: central/state level, scholarships-only, income requirement, education requirement,
+  application availability, beneficiary category and state — combinable, with one-tap clearing.
+- **13 category chips**, sorting (relevance / deadline / A–Z), recently-viewed row, loading,
+  error and empty states.
+
+### Scheme detail
+Description, department, target beneficiaries, eligibility criteria, benefits, income and education
+requirements, age/category/gender/disability conditions, documents, step-by-step application
+process, deadline (with indicative flag), last-verified date and note, bookmark, share, and a
+confirmation dialog before opening the official portal.
+
+### Recommendations (consent-gated, never a guarantee)
+The engine compares the profile facts from Phase 3 against each scheme's structured requirements.
+It returns an indicative score and label ("Strong match" … "Check requirements"), **why** it may
+match, missing portfolio information, documents required, a recommended next action, and explicit
+cautions (e.g. income above the cap, category mismatch, unverified record). Scoring a profile
+version clears the stale flag via `mark_recommendations_computed()`. Every surface repeats that
+eligibility and approval are decided by the government authority — never by Scheme Saathi.
+
+### API (`/v1/schemes`, `/v1/payments`)
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/v1/schemes` | Search + filter catalogue (public): `q`, `category`, `level`, `state`, `beneficiary`, `education`, `income_cap`, `availability`, `scholarships_only`, `sort` |
+| GET | `/v1/schemes/categories` | Filter options (categories, tags, education levels, availability) |
+| GET | `/v1/schemes/deadlines` | Known upcoming deadlines, soonest first |
+| GET | `/v1/schemes/{id}` | Full scheme detail |
+| GET | `/v1/schemes/recommended` | Personalised, explainable recommendations (consent-gated) |
+| GET/POST/DELETE | `/v1/schemes/saved`, `/v1/schemes/{id}/save` | Bookmarks (per user) |
+| GET/POST | `/v1/schemes/recent`, `/v1/schemes/{id}/view` | Recently viewed (per user) |
+| GET | `/v1/payments/events` | Verified payment events (empty until an integration exists) |
+
+### Running the tests
+```bash
+cd backend && pytest -q   # 77 auth, portfolio and scheme tests
+cd .. && npx tsc --noEmit
+```
+
+### Known limitations
+- Recommendations are indicative only; no eligibility or approval is ever asserted.
+- Payments: no DBT integration is connected, so the dashboard shows an explicit empty notice.
+- Portfolio and discovery screens have not been run on a device yet.
+- Database schema changes are applied with `create_all`. Migrations are needed before production.
+
+---
+
 ## 🧾 Phase 3 — Smart Citizen Portfolio (Implemented)
 
 Enter your details once. They are reused across scheme discovery and application workflows.
@@ -37,12 +106,12 @@ Enter your details once. They are reused across scheme discovery and application
 
 ### Running the tests
 ```bash
-cd backend && pytest -q   # 61 portfolio and auth tests
+cd backend && pytest -q   # 61 portfolio and auth tests (77 total with Phase 4 scheme tests)
 cd .. && npx tsc --noEmit
 ```
 
 ### Known limitations
-- The matching engine itself is not built yet. It must call `mark_recommendations_computed()` once it has scored a profile version.
+- Phase 4 implements the matching engine; see the Phase 4 section above.
 - Portfolio screens have not been run on a device yet.
 - Database schema changes are applied with `create_all`. Migrations are needed before production.
 

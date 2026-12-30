@@ -1,38 +1,151 @@
-/** Domain models used by the Phase 1 UI. Shapes align with the planned API contracts. */
+/** Domain models used by the app UI. Shapes align with the FastAPI backend contracts. */
 
+/** The 13 discovery categories mirrored from data/schemes.json and the backend. */
 export type SchemeCategory =
-  | 'Scholarship'
-  | 'Education'
+  | 'Education Scholarships'
+  | 'Student Welfare'
+  | 'Agriculture'
+  | 'Farmer Welfare'
+  | 'Women Empowerment'
   | 'Employment'
+  | 'Skill Development'
   | 'Health'
   | 'Housing'
-  | 'Women & Child'
-  | 'Agriculture'
-  | 'Finance';
+  | 'Financial Assistance'
+  | 'Social Welfare'
+  | 'Disability Assistance'
+  | 'Senior Citizen Welfare';
 
-export type SchemeLevel = 'Central' | 'State' | 'State + Central';
+export type SchemeLevel = 'Central' | 'State';
+
+/**
+ * How trustworthy the directory record is:
+ * - `official`   — details checked against a government portal/source on `lastVerified`.
+ * - `unverified` — a genuine scheme whose details could not yet be confirmed on an official source.
+ * - `demo`       — illustrative placeholder record, not a real scheme.
+ */
+export type VerificationStatus = 'official' | 'unverified' | 'demo';
+
+export type ApplicationAvailability =
+  | 'Open'
+  | 'Rolling'
+  | 'Closed'
+  | 'Survey-based'
+  | 'Upcoming';
+
+export type SchemeIncomeRequirement = {
+  maxAnnualIncomeInr: number | null;
+  label: string;
+  notes?: string | null;
+};
+
+export type SchemeAgeRange = {
+  min: number | null;
+  max: number | null;
+  label: string;
+};
 
 export type Scheme = {
   id: string;
   title: string;
   shortTitle: string;
   ministry: string;
+  department: string;
   level: SchemeLevel;
-  state?: string;
+  state: string | null;
   category: SchemeCategory;
+  isScholarship: boolean;
   tagline: string;
+  description: string;
+  targetBeneficiaries: string[];
+  beneficiaryTags: string[];
+  educationLevels: string[];
+  educationRequirement: string;
+  incomeRequirement: SchemeIncomeRequirement;
+  ageRange: SchemeAgeRange | null;
+  genderRequirement: string;
+  categoryRequirement: string[];
+  disabilityRequirement: string | null;
+  benefits: string[];
   benefitAmount: string;
   benefitLabel: string;
-  matchPercent: number;
-  matchLabel: string;
-  deadline?: string;
-  verifiedOn: string;
-  officialUrl: string;
-  description: string;
   eligibility: string[];
   documents: string[];
+  applicationProcess: string[];
+  applicationDeadline: string;
+  deadlineDate: string | null;
+  deadlineIsIndicative: boolean;
+  applicationAvailability: ApplicationAvailability;
+  officialUrl: string;
+  officialSourceLabel: string;
+  lastVerified: string;
+  verificationStatus: VerificationStatus;
+  verificationNote: string;
   highlights: string[];
   accent: 'emerald' | 'gold' | 'navy' | 'saffron';
+};
+
+/** Explanation returned by the backend for one recommended scheme. */
+export type SchemeRecommendationItem = {
+  schemeId: string;
+  score: number;
+  label: string;
+  reasons: string[];
+  eligibilityInfo: string[];
+  missingInformation: string[];
+  documentsRequired: string[];
+  nextAction: string;
+  cautions: string[];
+  disclaimer: string;
+};
+
+export type SchemeRecommendations = {
+  profileVersion: number;
+  matchingEnabled: boolean;
+  informationComplete: boolean;
+  items: SchemeRecommendationItem[];
+  notice: string | null;
+  disclaimer: string;
+};
+
+export type SchemeQueryParams = {
+  q?: string;
+  category?: string | null;
+  level?: string | null;
+  state?: string | null;
+  beneficiary?: string | null;
+  education?: string | null;
+  incomeCap?: string | null;
+  availability?: string | null;
+  scholarshipsOnly?: boolean;
+  sort?: string;
+};
+
+export type SchemeListResponse = {
+  items: Scheme[];
+  total: number;
+  compiledOn: string;
+  notice: string;
+};
+
+export type SchemeFilterOptions = {
+  categories: SchemeCategory[];
+  beneficiaryTags: string[];
+  educationLevels: string[];
+  availabilities: string[];
+  levels: SchemeLevel[];
+};
+
+export type SavedSchemesResponse = { schemeIds: string[]; items: Scheme[] };
+export type RecentSchemesResponse = SavedSchemesResponse;
+export type ViewResponse = { viewed: boolean; schemeId: string };
+export type SaveResponse = { saved: boolean; schemeId: string };
+
+export type DeadlineItem = Scheme;
+
+export type PaymentEvent = {
+  events: { id: string; label: string; amount: string; date: string; schemeId?: string }[];
+  notice: string;
 };
 
 export type DocumentStatus = 'Verified' | 'Expiring Soon' | 'Action Needed' | 'Pending Review';
