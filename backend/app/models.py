@@ -160,6 +160,68 @@ class SchemeView(Base):
     viewed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
+class VaultDocument(Base):
+    """A user's encrypted document in the vault (Phase 6).
+
+    The file itself lives on disk (see app/documents/storage.py) encrypted with a
+    Fernet key; this row holds only metadata, the SHA-256 of the plaintext, the
+    fields read by OCR, and the latest verification outcome. The raw OCR text is
+    stored encrypted. Sensitive documents are never written anywhere public.
+    """
+
+    __tablename__ = "vault_documents"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(160))
+    category: Mapped[str] = mapped_column(String(32), index=True)
+    original_filename: Mapped[str] = mapped_column(String(255))
+    content_type: Mapped[str] = mapped_column(String(64))
+    file_extension: Mapped[str] = mapped_column(String(8))  # canonical: .pdf | .jpg | .png
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    sha256: Mapped[str] = mapped_column(String(64))
+    storage_path: Mapped[str] = mapped_column(String(255))  # relative to the vault storage dir
+    # Convenience mirrors of the most useful OCR fields, for search/display.
+    document_number_masked: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    issuer: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    user_declared_expiry: Mapped[date | None] = mapped_column(Date, nullable=True)
+    # OCR + verification outcome (JSON stored as text, like assistant messages).
+    extracted_json: Mapped[str] = mapped_column(String(6000), default="{}")
+    ocr_text_encrypted: Mapped[str | None] = mapped_column(String(60000), nullable=True)
+    ocr_status: Mapped[str] = mapped_column(String(16), default="unavailable")  # done|unavailable|failed
+    ocr_engine: Mapped[str] = mapped_column(String(32), default="none")
+    ocr_confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
+    ocr_word_count: Mapped[int] = mapped_column(Integer, default=0)
+    verification_status: Mapped[str] = mapped_column(String(24), index=True, default="unable_to_verify")
+    verification_summary: Mapped[str] = mapped_column(String(300), default="")
+    verification_json: Mapped[str] = mapped_column(String(12000), default="[]")
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Consent captured at upload time (storage is required; AI reading is optional).
+    consent_storage_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    consent_ai_ocr: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+
+
+class DocumentEvent(Base):
+    """Append-only audit trail for vault actions. Holds no file contents.
+
+    `document_id` is set to NULL when the document is deleted so the trail
+    (who did what, when) survives secure deletion of the document itself.
+    """
+
+    __tablename__ = "document_events"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    document_id: Mapped[str | None] = mapped_column(
+        ForeignKey("vault_documents.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    event_type: Mapped[str] = mapped_column(String(24))  # uploaded|downloaded|verified|renamed|recategorised|replaced|deleted
+    detail: Mapped[str] = mapped_column(String(300), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
 class AssistantConversation(Base):
     """A per-user AI assistant conversation (language is the last language used)."""
 

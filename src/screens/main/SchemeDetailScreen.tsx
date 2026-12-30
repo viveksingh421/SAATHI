@@ -515,7 +515,12 @@ export default function SchemeDetailScreen({ route }: { route: RouteProp<RootSta
           ))}
         </View>
         <TextButton
-          title="Check these in your document vault"
+          title="Check my documents for this scheme"
+          icon="clipboard-outline"
+          onPress={() => navigation.navigate('DocumentChecker', { schemeId: scheme.id })}
+        />
+        <TextButton
+          title="Open my document vault"
           icon="folder-outline"
           onPress={() => navigation.navigate('DocumentVault')}
         />

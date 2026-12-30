@@ -1,5 +1,6 @@
 .venv/
 saathi.db
+data/vault/
 .env
 __pycache__/
 .pytest_cache/

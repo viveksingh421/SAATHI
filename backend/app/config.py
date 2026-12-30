@@ -26,6 +26,19 @@ class Settings(BaseSettings):
     expose_reset_code: bool = False
     cors_origins: str = "http://localhost:8081,http://localhost:19006"
 
+    # Document vault (Phase 6). Files are Fernet-encrypted at rest; the raw OCR
+    # text stored in the database is encrypted with the same key.
+    # DOCUMENT_ENCRYPTION_KEY is a Fernet key (generate with:
+    # python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())").
+    # In development (non-production) it falls back to a key derived from JWT_SECRET;
+    # production must set an explicit, stable key or stored files become unreadable.
+    document_storage_dir: str = "data/vault"
+    document_encryption_key: str = ""
+    document_max_file_mb: int = 10
+    document_max_storage_mb_per_user: int = 100
+    # Optional AI-vision OCR fallback (needs GEMINI_API_KEY and per-upload user consent).
+    document_ai_ocr_enabled: bool = False
+
     # AI assistant (server-side only — GEMINI_API_KEY must never reach the mobile client).
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.0-flash"
@@ -53,4 +66,9 @@ def get_settings() -> Settings:
         raise RuntimeError("JWT_SECRET must be at least 32 characters in production")
     if settings.is_production:
         settings.expose_reset_code = False
+        if not settings.document_encryption_key.strip():
+            raise RuntimeError(
+                "DOCUMENT_ENCRYPTION_KEY must be set when APP_ENV=production "
+                "(stored documents are encrypted with it; losing it loses the vault)"
+            )
     return settings

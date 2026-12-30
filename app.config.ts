@@ -36,6 +36,13 @@ const config = ({ config }: ConfigContext): ExpoConfig => ({
   },
   plugins: [
     [
+      'expo-image-picker',
+      {
+        cameraPermission: 'Allow Scheme Saathi to photograph documents for your secure vault.',
+        photosPermission: 'Allow Scheme Saathi to pick document scans and photos from your library.',
+      },
+    ],
+    [
       'expo-speech-recognition',
       {
         microphonePermission: 'Allow Scheme Saathi to use the microphone so you can ask questions by voice.',

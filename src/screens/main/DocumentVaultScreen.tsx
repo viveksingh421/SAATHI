@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
+
 import { Screen } from '../../components/ui/Screen';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { Card } from '../../components/ui/Card';
@@ -8,39 +10,56 @@ import { Button, TextButton } from '../../components/ui/Button';
 import { AppText } from '../../components/ui/Text';
 import { Badge } from '../../components/ui/Badge';
 import { FilterChip } from '../../components/ui/FilterChip';
+import { SearchBar } from '../../components/ui/SearchBar';
 import { DocumentCard } from '../../components/domain/DocumentCard';
-import { EmptyState } from '../../components/ui/States';
-import { Dialog } from '../../components/ui/Dialog';
-import { documentTypes, sampleDocuments } from '../../data/documents';
+import { EmptyState, LoadingState } from '../../components/ui/States';
+import { useDocuments } from '../../hooks/useDocuments';
+import { attentionCount, toVaultDocument } from '../../utils/documentView';
 import type { VaultDocument } from '../../types/models';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 
-/** Document vault: filtering, verification status, upload placeholder and detail navigation. */
+/** Document vault: search, category filters, verification status and upload entry points. */
 export default function DocumentVaultScreen() {
   const navigation = useNavigation<any>();
   const [filter, setFilter] = useState<string>('All');
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
 
-  const filtered = filter === 'All' ? sampleDocuments : sampleDocuments.filter((doc) => doc.documentType === filter);
-  const actionCount = sampleDocuments.filter((doc) => doc.status === 'Action Needed' || doc.status === 'Expiring Soon').length;
+  useEffect(() => {
+    const id = setTimeout(() => setDebouncedQuery(query.trim()), 400);
+    return () => clearTimeout(id);
+  }, [query]);
 
-  const handleAction = (document: VaultDocument) => {
-    if (document.status === 'Action Needed' || document.status === 'Expiring Soon') {
-      setDialogOpen(true);
-    } else {
-      navigation.navigate('DocumentDetail', { documentId: document.id });
-    }
-  };
+  const { items, summary, categories, loading, error, reload } = useDocuments(
+    {
+      category: filter === 'All' ? null : filter,
+      q: debouncedQuery || null,
+    },
+    { reloadOnFocus: true },
+  );
+
+  const viewDocs = useMemo(() => items.map(toVaultDocument), [items]);
+  const attention = attentionCount(summary);
+  const totalDocs = summary?.total ?? items.length;
+  const categoryOptions = useMemo(
+    () => ['All', ...(categories?.categories.map((c) => c.key) ?? [])],
+    [categories],
+  );
+  const labelFor = (key: string) =>
+    key === 'All' ? 'All' : categories?.categories.find((c) => c.key === key)?.label ?? key;
+
+  const openDocument = (document: VaultDocument) =>
+    navigation.navigate('DocumentDetail', { documentId: document.id });
 
   return (
     <Screen scroll contentContainerStyle={styles.content}>
-      <ScreenHeader title="Document Vault" subtitle="Securely stored and verified" />
+      <ScreenHeader title="Document Vault" subtitle="Encrypted storage, only you can open these" />
 
       <View style={styles.summaryRow}>
         <View style={styles.summaryCard}>
           <AppText variant="number" style={styles.summaryValue}>
-            {sampleDocuments.length}
+            {summary?.total ?? '—'}
           </AppText>
           <AppText variant="caption" style={styles.summaryLabel}>
             Documents
@@ -48,15 +67,15 @@ export default function DocumentVaultScreen() {
         </View>
         <View style={styles.summaryCard}>
           <AppText variant="number" style={styles.summaryValue}>
-            {sampleDocuments.filter((d) => d.status === 'Verified').length}
+            {summary?.verified ?? '—'}
           </AppText>
           <AppText variant="caption" style={styles.summaryLabel}>
             Verified
           </AppText>
         </View>
         <View style={styles.summaryCard}>
-          <AppText variant="number" style={styles.summaryValue}>
-            {actionCount}
+          <AppText variant="number" style={[styles.summaryValue, attention > 0 && styles.summaryWarning]}>
+            {summary ? attention : '—'}
           </AppText>
           <AppText variant="caption" style={styles.summaryLabel}>
             Need attention
@@ -64,37 +83,70 @@ export default function DocumentVaultScreen() {
         </View>
       </View>
 
+      <SearchBar
+        value={query}
+        onChangeText={setQuery}
+        placeholder="Search by name, certificate or issuer"
+      />
+
       <View style={styles.filterRow}>
-        {documentTypes.map((item) => (
-          <FilterChip key={item} label={item} selected={filter === item} onPress={() => setFilter(item)} />
+        {categoryOptions.map((key) => (
+          <FilterChip
+            key={key}
+            label={labelFor(key)}
+            selected={filter === key}
+            onPress={() => setFilter(key)}
+          />
         ))}
       </View>
 
-      {actionCount > 0 ? (
+      {attention > 0 ? (
         <Card style={styles.attentionCard}>
-          <Badge label={`${actionCount} need attention`} tone="warning" icon="alert-circle-outline" />
+          <Badge label={`${attention} need${attention === 1 ? 's' : ''} attention`} tone="warning" icon="alert-circle-outline" />
           <AppText variant="caption" style={styles.attentionText}>
-            Some documents are expired, unreadable or missing a signature. Fix these to avoid application rejections.
+            Some documents are expired, unreadable or have details that do not match your profile.
+            Open them to see exactly what to fix.
           </AppText>
         </Card>
       ) : null}
 
-      {filtered.length === 0 ? (
+      {loading && items.length === 0 ? (
+        <LoadingState label="Loading your vault" />
+      ) : error && items.length === 0 ? (
         <EmptyState
-          title="No documents in this category"
-          description="Upload or re-upload a document to see it here."
+          icon="cloud-offline-outline"
+          title="Vault unavailable"
+          description={error}
+          actionLabel="Try again"
+          onAction={reload}
+        />
+      ) : totalDocs === 0 && !debouncedQuery && filter === 'All' ? (
+        <EmptyState
+          title="Your vault is empty"
+          description="Upload your Aadhaar, income certificate, marksheets and other documents once — then reuse them for every scheme. Files are encrypted on the server and only visible to you."
           icon="folder-outline"
-          actionLabel="Upload document"
-          onAction={() => setDialogOpen(true)}
+          actionLabel="Upload your first document"
+          onAction={() => navigation.navigate('DocumentUpload')}
+        />
+      ) : viewDocs.length === 0 ? (
+        <EmptyState
+          title="No documents match"
+          description="Try a different search or category."
+          icon="search-outline"
+          actionLabel="Clear search"
+          onAction={() => {
+            setQuery('');
+            setFilter('All');
+          }}
         />
       ) : (
         <View style={styles.list}>
-          {filtered.map((document) => (
+          {viewDocs.map((document) => (
             <DocumentCard
               key={document.id}
               document={document}
-              onPress={() => navigation.navigate('DocumentDetail', { documentId: document.id })}
-              onAction={handleAction}
+              onPress={() => openDocument(document)}
+              onAction={openDocument}
             />
           ))}
         </View>
@@ -102,23 +154,28 @@ export default function DocumentVaultScreen() {
 
       <Button
         title="Upload new document"
-        onPress={() => setDialogOpen(true)}
+        onPress={() => navigation.navigate('DocumentUpload')}
         variant="secondary"
         fullWidth
         icon="cloud-upload-outline"
       />
-      <TextButton title="Learn how documents are verified" icon="information-circle-outline" onPress={() => navigation.navigate('HelpAndSupport')} />
-
-      <Dialog
-        visible={dialogOpen}
-        onClose={() => setDialogOpen(false)}
-        title="Upload document"
-        description="Document upload, OCR and verification are not connected in this build. They are designed for the verified document vault in a later phase."
-        confirmLabel="Got it"
-        cancelLabel="Cancel"
-        onConfirm={() => setDialogOpen(false)}
-        icon="cloud-upload-outline"
+      <Button
+        title="Check documents for a scheme"
+        onPress={() => navigation.navigate('DocumentChecker')}
+        variant="ghost"
+        fullWidth
+        icon="clipboard-outline"
       />
+
+      <Card style={styles.noteCard}>
+        <Ionicons name="lock-closed-outline" size={16} color={colors.textMuted} />
+        <AppText variant="caption" style={styles.noteText}>
+          {categories?.consent_notice ??
+            'Documents are encrypted on the server and only visible to you. Reading a document (OCR) does not prove it is officially genuine.'}
+        </AppText>
+      </Card>
+
+      <TextButton title="Learn how documents are verified" icon="information-circle-outline" onPress={() => navigation.navigate('HelpAndSupport')} />
     </Screen>
   );
 }
@@ -146,6 +203,9 @@ const styles = StyleSheet.create({
   summaryValue: {
     color: colors.primary,
   },
+  summaryWarning: {
+    color: colors.warning,
+  },
   summaryLabel: {
     color: colors.textMuted,
   },
@@ -168,5 +228,16 @@ const styles = StyleSheet.create({
   },
   list: {
     gap: spacing.md,
+  },
+  noteCard: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+    padding: spacing.lg,
+    backgroundColor: colors.surfaceAlt,
+  },
+  noteText: {
+    color: colors.textSecondary,
+    flex: 1,
   },
 });

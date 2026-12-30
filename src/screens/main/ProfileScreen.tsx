@@ -16,7 +16,8 @@ import { formatINR, toProfileCard } from '../../utils/portfolioView';
 import { usePortfolio } from '../../hooks/usePortfolio';
 import type { PortfolioView } from '../../services/portfolioApi';
 import { LoadingState } from '../../components/ui/States';
-import { sampleDocuments } from '../../data/documents';
+import { useDocuments } from '../../hooks/useDocuments';
+import { attentionCount } from '../../utils/documentView';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/radii';
 import { spacing } from '../../theme/spacing';
@@ -68,7 +69,9 @@ export default function ProfileScreen() {
   const { signOut, user } = useAuth();
 
   const { view, loading, error, reload } = usePortfolio({ reloadOnFocus: true });
-  const verifiedCount = sampleDocuments.filter((doc) => doc.status === 'Verified').length;
+  const { summary: docSummary } = useDocuments({}, { reloadOnFocus: true });
+  const verifiedCount = docSummary?.verified ?? 0;
+  const documentAttention = attentionCount(docSummary);
 
   if (!view) {
     return (
@@ -175,7 +178,7 @@ export default function ProfileScreen() {
           <Badge label={`${verifiedCount} verified`} tone="primary" />
         </View>
         <AppText variant="caption" style={styles.docSummaryHint}>
-          {sampleDocuments.length} documents stored · {sampleDocuments.filter((d) => d.status === 'Action Needed').length} need attention
+          {docSummary ? `${docSummary.total} documents stored · ${documentAttention} need attention` : 'Loading vault summary…'}
         </AppText>
         <Pressable
           onPress={() => navigation.navigate('DocumentVault')}

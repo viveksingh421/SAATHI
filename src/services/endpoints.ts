@@ -36,8 +36,12 @@ export const endpoints = {
   documents: {
     list: '/v1/documents',
     upload: '/v1/documents',
+    categories: '/v1/documents/categories',
     detail: (id: string) => `/v1/documents/${id}`,
+    download: (id: string, inline = false) => `/v1/documents/${id}/download${inline ? '?inline=true' : ''}`,
     verify: (id: string) => `/v1/documents/${id}/verify`,
+    replace: (id: string) => `/v1/documents/${id}/replace`,
+    checklist: '/v1/documents/checklist',
   },
   applications: {
     list: '/v1/applications',
