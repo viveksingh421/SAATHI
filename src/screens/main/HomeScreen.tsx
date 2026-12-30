@@ -11,7 +11,8 @@ import { ProgressIndicator } from '../../components/ui/ProgressIndicator';
 import { ProfileCard } from '../../components/domain/ProfileCard';
 import { SchemeCard } from '../../components/domain/SchemeCard';
 import { NotificationCard } from '../../components/domain/NotificationCard';
-import { sampleProfile } from '../../data/notifications';
+import { toProfileCard } from '../../utils/portfolioView';
+import { usePortfolio } from '../../hooks/usePortfolio';
 import { sampleSchemes } from '../../data/schemes';
 import { sampleNotifications } from '../../data/notifications';
 import { sampleApplications } from '../../data/applications';
@@ -32,6 +33,7 @@ export default function HomeScreen() {
   const navigation = useNavigation<any>();
   const { user } = useAuth();
   const [showAllNotifications, setShowAllNotifications] = useState(false);
+  const { view } = usePortfolio({ reloadOnFocus: true });
 
   const topSchemes = sampleSchemes.slice(0, 2);
   const previewNotifications = showAllNotifications
@@ -64,11 +66,13 @@ export default function HomeScreen() {
         </Pressable>
       </View>
 
-      <ProfileCard
-        profile={sampleProfile}
-        onPress={() => navigation.navigate('Profile')}
-        onEdit={() => navigation.navigate('ProfileEdit')}
-      />
+      {view ? (
+        <ProfileCard
+          profile={toProfileCard(view)}
+          onPress={() => navigation.navigate('Profile')}
+          onEdit={() => navigation.navigate('Portfolio')}
+        />
+      ) : null}
 
       <View style={styles.section}>
         <AppText variant="overline" style={styles.sectionLabel}>

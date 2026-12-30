@@ -6,10 +6,12 @@ import { colors } from '../../theme/colors';
 import { radii } from '../../theme/radii';
 import { spacing } from '../../theme/spacing';
 
+export type SelectOption = string | { value: string; label: string };
+
 export interface SelectFieldProps {
   label: string;
   value: string;
-  options: readonly string[];
+  options: readonly SelectOption[];
   onChange: (value: string) => void;
   placeholder?: string;
   error?: string;
@@ -21,10 +23,16 @@ export function SelectField({ label, value, options, onChange, placeholder, erro
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
 
+  const normalized = useMemo(
+    () => options.map((o) => (typeof o === 'string' ? { value: o, label: o } : o)),
+    [options],
+  );
+  const selectedLabel = normalized.find((o) => o.value === value)?.label ?? value;
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return q ? options.filter((o) => o.toLowerCase().includes(q)) : options;
-  }, [options, query]);
+    return q ? normalized.filter((o) => o.label.toLowerCase().includes(q)) : normalized;
+  }, [normalized, query]);
 
   const close = () => {
     setOpen(false);
@@ -40,11 +48,11 @@ export function SelectField({ label, value, options, onChange, placeholder, erro
         onPress={() => setOpen(true)}
         accessibilityRole="combobox"
         accessibilityLabel={label}
-        accessibilityValue={{ text: value || placeholder }}
+        accessibilityValue={{ text: selectedLabel || placeholder }}
         style={[styles.trigger, error ? styles.triggerError : null]}
       >
         <AppText variant="body" style={[styles.value, !value && styles.placeholder]} numberOfLines={1}>
-          {value || placeholder || 'Select'}
+          {selectedLabel || placeholder || 'Select'}
         </AppText>
         <Ionicons name="chevron-down" size={18} color={colors.textSecondary} />
       </Pressable>
@@ -79,15 +87,15 @@ export function SelectField({ label, value, options, onChange, placeholder, erro
           </View>
           <FlatList
             data={filtered}
-            keyExtractor={(item) => item}
+            keyExtractor={(item) => item.value}
             keyboardShouldPersistTaps="handled"
             style={styles.list}
             renderItem={({ item }) => {
-              const selected = item === value;
+              const selected = item.value === value;
               return (
                 <Pressable
                   onPress={() => {
-                    onChange(item);
+                    onChange(item.value);
                     close();
                   }}
                   accessibilityRole="button"
@@ -95,7 +103,7 @@ export function SelectField({ label, value, options, onChange, placeholder, erro
                   style={({ pressed }) => [styles.option, pressed && { opacity: 0.6 }]}
                 >
                   <AppText variant="bodyMedium" style={[styles.optionText, selected && { color: colors.primary }]}>
-                    {item}
+                    {item.label}
                   </AppText>
                   {selected ? <Ionicons name="checkmark" size={18} color={colors.primary} /> : null}
                 </Pressable>

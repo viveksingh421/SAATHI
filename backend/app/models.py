@@ -1,7 +1,7 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String
+from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -64,3 +64,77 @@ class PasswordResetCode(Base):
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     user: Mapped[User] = relationship(back_populates="reset_codes")
+
+
+class Portfolio(Base):
+    """One citizen portfolio per user. Sensitive columns are only written with `sensitive_data` consent."""
+
+    __tablename__ = "portfolios"
+
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    # Personal
+    date_of_birth: Mapped[date | None] = mapped_column(Date, nullable=True)
+    gender: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    address: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    # Education
+    education_level: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    course: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    institution: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    university_board: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    academic_year: Mapped[str | None] = mapped_column(String(9), nullable=True)
+    previous_exam: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    previous_score_percent: Mapped[float | None] = mapped_column(Float, nullable=True)
+    admission_year: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Financial
+    annual_family_income: Mapped[int | None] = mapped_column(Integer, nullable=True)  # INR per year
+    income_certificate_status: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    income_category: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    # Family
+    parents_occupation: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    other_dependents_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Sensitive (requires sensitive_data consent)
+    category: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    occupation: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    disability_status: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    disability_type: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    special_beneficiary: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    # Recommendation tracking
+    profile_version: Mapped[int] = mapped_column(Integer, default=1)
+    recommendations_version: Mapped[int] = mapped_column(Integer, default=0)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+
+
+class FamilyMember(Base):
+    __tablename__ = "family_members"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    relation: Mapped[str] = mapped_column(String(24))
+    age: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    is_dependent: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class ConsentRecord(Base):
+    """Append-only consent log. The current state of a purpose is its most recent record."""
+
+    __tablename__ = "consent_records"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    purpose: Mapped[str] = mapped_column(String(32))
+    granted: Mapped[bool] = mapped_column(Boolean)
+    policy_version: Mapped[str] = mapped_column(String(32))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class ProfileChange(Base):
+    """Which portfolio fields changed, and whether that affects scheme recommendations. Field names only, no values."""
+
+    __tablename__ = "profile_changes"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    fields: Mapped[str] = mapped_column(String(600))
+    affects_matching: Mapped[bool] = mapped_column(Boolean)
+    profile_version: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
