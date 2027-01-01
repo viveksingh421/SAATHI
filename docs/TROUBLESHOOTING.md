@@ -59,6 +59,44 @@ Nothing in this app requires a dev build: reminders use **local** notifications 
 Go), and OCR, speech and document picking all work in Expo Go. Remote push is intentionally not
 implemented.
 
+## `[runtime not ready]: Error: Cannot find native module 'ExpoSpeechRecognition'`
+
+**Cause (fixed in this repository).** `src/services/useSpeech.ts` used to import
+`expo-speech-recognition` at the top of the file. That package is a **third-party native module
+Expo Go does not bundle**, so the import ran `requireNativeModule('ExpoSpeechRecognition')` while the
+app was still starting and killed it before the first screen — even though the hook's `try/catch`
+guards looked correct (they never got to run).
+
+**Fix.** The module is now loaded lazily through `src/services/speechRecognition.ts`:
+
+```ts
+export function getSpeechRecognition(): SpeechRecognitionModule | null {
+  if (cached !== undefined) return cached;
+  try { cached = require('expo-speech-recognition')?.ExpoSpeechRecognitionModule ?? null; }
+  catch { cached = null; }
+  return cached;
+}
+```
+
+`useSpeech` subscribes to `result`/`error` events manually (the package's
+`useSpeechRecognitionEvent` hook touches the native module during render and cannot be called
+conditionally). When the module is absent, the assistant shows
+*"Voice input needs a development build…"* and the microphone is disabled — text input, spoken
+replies (`expo-speech` **is** in Expo Go) and every other feature keep working.
+
+Guards: `src/services/__tests__/speechRecognition.test.ts` (loader returns `null` instead of
+throwing) and `src/__tests__/noEagerNativeModuleImports.test.ts` (no file may statically import an
+Expo-Go-incompatible native module).
+
+**To actually use voice input**, run a development build — that bundles the module (and clears the
+"Development build: Unable to determine the default URI scheme" warning too):
+
+```bash
+npx expo install expo-dev-client
+npx expo run:android      # or: npx expo run:ios
+npx expo start --dev-client
+```
+
 ## `Cannot find module 'dotenv/config'` when reading the Expo config
 
 `app.config.ts` no longer hard-imports `dotenv`. Expo CLI loads `.env` files by itself, so the

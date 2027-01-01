@@ -723,6 +723,12 @@ The repo ships no `android/`/`ios/` folders and no `expo-dev-client`, so it runs
 `npx expo start --dev-client` will warn that no development build is available (see
 `docs/TROUBLESHOOTING.md`, including the SVG host-component crash fixed in `CircleProgress`).
 
+**Voice input needs a development build.** `expo-speech-recognition` is a native module that Expo Go
+does not bundle, so the app loads it lazily and falls back to text input (`npm run start:go` shows
+"Voice input needs a development build…"). Everything else — including spoken replies via
+`expo-speech` — works in Expo Go. For the microphone: `npx expo install expo-dev-client`,
+`npx expo run:android`, `npx expo start --dev-client`.
+
 **No `.env` is required for development.** `EXPO_PUBLIC_API_BASE_URL` always wins when set; otherwise
 the app derives the backend from the Expo dev-server host (`http://<LAN-IP>:8000`), the browser origin
 or the platform default (`10.0.2.2` on an Android emulator, `localhost` on the iOS simulator) — see
