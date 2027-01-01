@@ -27,15 +27,16 @@ import {
   locationText,
   verificationBadge,
 } from '../../utils/schemeView';
-import { colors } from '../../theme/colors';
+import { LinearGradient } from 'expo-linear-gradient';
+import { colors, gradients } from '../../theme/colors';
 import { radii } from '../../theme/radii';
 import { spacing } from '../../theme/spacing';
 
-const accentColor = {
-  emerald: colors.primary,
-  gold: colors.accentDark,
-  navy: colors.secondary,
-  saffron: colors.saffronDark,
+const accentGradient = {
+  emerald: gradients.emeraldDusk,
+  gold: ['#8A6A16', '#C6A24A'] as const,
+  navy: ['#172B3A', '#2C4A5E'] as const,
+  saffron: ['#B4741F', '#E9A64B'] as const,
 } as const;
 
 /** Scheme detail: structured criteria, documents, process, official link, bookmark, share and match breakdown. */
@@ -145,7 +146,6 @@ export default function SchemeDetailScreen({ route }: { route: RouteProp<RootSta
     );
   }
 
-  const accent = accentColor[scheme.accent];
   const verification = verificationBadge[scheme.verificationStatus];
   const availability = availabilityMeta[scheme.applicationAvailability];
   const countdown = deadlineBadgeText(scheme);
@@ -184,7 +184,12 @@ export default function SchemeDetailScreen({ route }: { route: RouteProp<RootSta
         }
       />
 
-      <View style={[styles.hero, { backgroundColor: accent }]}>
+      <LinearGradient
+        colors={accentGradient[scheme.accent]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.hero}
+      >
         <View style={styles.heroBadges}>
           <Badge label={scheme.level} tone="neutral" />
           <Badge label={scheme.category} tone="neutral" />
@@ -197,35 +202,45 @@ export default function SchemeDetailScreen({ route }: { route: RouteProp<RootSta
           {scheme.tagline}
         </AppText>
         <View style={styles.heroMeta}>
-          <View style={styles.heroMetaItem}>
+          <View style={styles.heroMetaRow}>
             <AppText variant="caption" style={styles.heroMetaLabel}>
               Department
             </AppText>
-            <AppText variant="smallMedium" style={styles.heroMetaValue}>
+            <AppText variant="smallMedium" style={styles.heroMetaValue} numberOfLines={2}>
               {scheme.department || scheme.ministry}
             </AppText>
           </View>
-          <View style={styles.heroMetaItem}>
+          <View style={styles.heroMetaRow}>
             <AppText variant="caption" style={styles.heroMetaLabel}>
               Benefit
             </AppText>
-            <AppText variant="smallBold" style={styles.heroMetaValue}>
-              {scheme.benefitAmount}
-            </AppText>
-            <AppText variant="caption" style={styles.heroMetaSub}>
-              {scheme.benefitLabel}
-            </AppText>
+            <View style={styles.heroMetaValueWrap}>
+              <AppText variant="smallBold" style={styles.heroMetaValue} numberOfLines={2}>
+                {scheme.benefitAmount}
+              </AppText>
+              <AppText variant="caption" style={styles.heroMetaSub} numberOfLines={1}>
+                {scheme.benefitLabel}
+              </AppText>
+            </View>
           </View>
-          <View style={styles.heroMetaItem}>
+          <View style={styles.heroMetaRow}>
             <AppText variant="caption" style={styles.heroMetaLabel}>
               Applies to
             </AppText>
-            <AppText variant="smallMedium" style={styles.heroMetaValue}>
+            <AppText variant="smallMedium" style={styles.heroMetaValue} numberOfLines={2}>
               {locationText(scheme)}
             </AppText>
           </View>
+          <View style={styles.heroMetaRow}>
+            <AppText variant="caption" style={styles.heroMetaLabel}>
+              Deadline
+            </AppText>
+            <AppText variant="smallMedium" style={styles.heroMetaValue} numberOfLines={2}>
+              {scheme.deadlineDate ? formatDeadlineDate(scheme.deadlineDate) : scheme.applicationDeadline}
+            </AppText>
+          </View>
         </View>
-      </View>
+      </LinearGradient>
 
       {scheme.verificationStatus !== 'official' ? (
         <Card style={styles.cautionCard}>
@@ -697,22 +712,29 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   heroMeta: {
-    flexDirection: 'row',
     marginTop: spacing.lg,
-    paddingTop: spacing.lg,
+    paddingTop: spacing.sm,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: 'rgba(255,255,255,0.25)',
-    gap: spacing.lg,
+    gap: 2,
   },
-  heroMetaItem: {
-    flex: 1,
+  heroMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+    paddingVertical: 5,
   },
+  heroMetaValueWrap: { flex: 1, minWidth: 0, alignItems: 'flex-end' },
   heroMetaLabel: {
     color: colors.textOnDarkMuted,
+    flexShrink: 0,
   },
   heroMetaValue: {
     color: colors.textOnDark,
-    marginTop: 2,
+    flex: 1,
+    minWidth: 0,
+    textAlign: 'right',
   },
   heroMetaSub: {
     color: colors.textOnDarkMuted,

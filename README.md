@@ -6,6 +6,48 @@ Scheme Saathi is an intelligent mobile application designed to help citizens dis
 
 ---
 
+## 🎨 Phase 15 — Premium UI/UX Redesign: Modern Bharat × Premium Technology (Implemented)
+
+A complete visual redesign of every screen — no new product claims, no removed features, no new
+dependencies. The palette, type scale, heritage artwork and all primitives are documented in
+[`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md).
+
+- **Design tokens** (`src/theme/`): emerald `#08785B`, royal green `#159B72`, royal gold `#C6A24A`,
+  warm ivory `#FAF9F4`, deep navy `#172B3A`, saffron `#E9A64B`, hairline `#E8EAE6`, plus gradient
+  presets (`brand`, `gold`, `goldenHour`, `emeraldDusk`, `mint`). Plus Jakarta Sans titles / DM Sans
+  body, remapped to the 11–30 pt scale.
+- **Heritage, drawn not bought**: `components/visuals/HeritageHero.tsx` is a hand-authored
+  `react-native-svg` India Gate at golden hour with a jali pattern and scrim. No stock or
+  AI-generated monument photography is bundled — used on splash, welcome/auth, home greeting,
+  discover and profile headers only.
+- **New primitives**: `SectionHeader`, `StatTile` (gradient fintech tiles), `Timeline` (vertical
+  six-stage tracker), `ExpandablePanel`, `Skeleton`/`SkeletonCard`, `CircleProgress` sizing, gradient
+  buttons, heritage auth header.
+- **Screens redesigned**: splash, welcome, onboarding, login/register/reset, home dashboard
+  (greeting + completion ring + quick actions + recommendations + deadlines + tracker + alerts),
+  discover (heritage header, category scroller, richer scheme cards with department, benefit,
+  eligibility line, deadline and "View details"), AI assistant (layered header, restyled bubbles,
+  animated typing dots, premium composer), applications (stat tiles + inline six-stage timelines,
+  demo-seeding button removed), payment history (fintech summary tiles, All/Successful/Pending/Failed
+  filters, readable transaction rows with amount and status on their own lines), profile portfolio
+  (identity hero, completion checklist, expandable detail groups, vault summary), document vault,
+  notifications, scheme detail (gradient hero with stacked meta rows), application detail timeline,
+  rejection analysis and grievance assistance.
+- **Navigation**: animated bottom tab bar — emerald selected icon in a mint pill, muted grey inactive,
+  labels sized so "Assistant"/"Applications" never clip; stack transitions set to a 220 ms slide.
+- **Responsiveness**: every screen honours safe-area top/bottom insets, scroll screens clear the tab
+  bar, keyboard-aware shells keep inputs visible, and flexible `flex: 1 / minWidth: 0` wrappers plus
+  `adjustsFontSizeToFit` on figures prevent the narrow-column / vertical-letter-wrap defect.
+- **Honesty preserved**: `SIMULATED` / `DEMO` / `INDICATIVE` / `UNVERIFIED DEMO` labels stay on every
+  mock surface; payment statuses are derived from the local demo ledger and the UI says so.
+
+```bash
+npm run typecheck && npm test      # 45 mobile tests, 7 suites
+npx expo export --platform web     # production web bundle
+```
+
+---
+
 ## 🧱 Phase 14 — Migrations, Tests, Lint & Device Alerts (Implemented)
 
 Engineering hardening so the project is deployable and regression-tested — no new product claims.
@@ -27,7 +69,7 @@ Engineering hardening so the project is deployable and regression-tested — no 
 
 ```bash
 cd backend && python -m ruff check . && python -m pytest -q   # 171 backend tests
-cd .. && npm run typecheck && npm test    # 27 mobile tests
+cd .. && npm run typecheck && npm test    # 45 mobile tests
 ```
 See `docs/PHASE14_ENGINEERING.md`.
 

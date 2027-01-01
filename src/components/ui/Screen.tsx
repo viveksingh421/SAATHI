@@ -1,5 +1,14 @@
 import React from 'react';
-import { ScrollView, ScrollViewProps, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  ScrollViewProps,
+  StyleProp,
+  StyleSheet,
+  View,
+  ViewStyle,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
@@ -18,13 +27,18 @@ export function Screen({ children, scroll = true, contentContainerStyle, scrollP
 
   if (!scroll) {
     return (
-      <View style={[styles.base, { paddingTop: insets.top }, style]}>{children}</View>
+      <KeyboardAvoidingView
+        style={[styles.base, { paddingTop: insets.top }, style]}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        {children}
+      </KeyboardAvoidingView>
     );
   }
 
   return (
     <ScrollView
-      contentContainerStyle={[styles.content, contentContainerStyle]}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.md }, contentContainerStyle]}
       scrollEventThrottle={16}
       showsVerticalScrollIndicator={false}
       {...scrollProps}

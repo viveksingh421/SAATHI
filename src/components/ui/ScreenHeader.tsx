@@ -36,7 +36,7 @@ export function ScreenHeader({ title, subtitle, back = true, onBack, rightAccess
           hitSlop={12}
           style={styles.back}
         >
-          <Ionicons name="chevron-back" size={26} color={colors.secondary} />
+          <Ionicons name="chevron-back" size={20} color={colors.primaryDeep} />
         </Pressable>
       ) : (
         <View style={{ width: 40 }} />
@@ -63,18 +63,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
   },
   back: {
-    width: 40,
-    height: 40,
+    width: 38,
+    height: 38,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 12,
+    borderRadius: 19,
+    backgroundColor: colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
   },
   titleWrap: {
     flex: 1,
     marginLeft: spacing.sm,
   },
   title: {
-    color: colors.secondary,
+    color: colors.primaryDeep,
   },
   subtitle: {
     color: colors.textMuted,

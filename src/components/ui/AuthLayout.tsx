@@ -1,13 +1,18 @@
 import React from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ScreenHeader } from './ScreenHeader';
+
+import { AppText } from './Text';
+import { Logo } from '../brand/Logo';
+import { HeritageHero } from '../visuals/HeritageHero';
 import { colors } from '../../theme/colors';
+import { radii } from '../../theme/radii';
 import { spacing } from '../../theme/spacing';
 
 /**
- * Shared shell for authentication screens: safe-area aware, keyboard-aware scrolling,
- * taps dismiss the keyboard, and a back button in the header.
+ * Shared shell for authentication screens: heritage header with the brand mark and back action,
+ * safe-area aware, keyboard-aware scrolling, and taps dismiss the keyboard.
  */
 export function AuthLayout({
   title,
@@ -27,8 +32,41 @@ export function AuthLayout({
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top : 0}
     >
-      <View style={[styles.flex, { paddingTop: insets.top + spacing.sm }]}>
-        <ScreenHeader title={title} subtitle={subtitle} onBack={onBack} />
+      <View style={[styles.flex, { paddingTop: insets.top }]}>
+        <HeritageHero tone="ivory" height={onBack ? 158 : 142} pattern>
+          <View style={styles.headerContent}>
+            <View style={styles.topRow}>
+              {onBack ? (
+                <Pressable
+                  onPress={onBack}
+                  accessibilityRole="button"
+                  accessibilityLabel="Go back"
+                  hitSlop={10}
+                  style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
+                >
+                  <Ionicons name="arrow-back" size={18} color={colors.primaryDeep} />
+                </Pressable>
+              ) : (
+                <View style={styles.backButtonSpacer} />
+              )}
+              <View style={styles.logoShell}>
+                <Logo size={30} variant="mark" />
+              </View>
+            </View>
+
+            <View style={styles.titleBlock}>
+              <AppText variant="title" style={styles.title} numberOfLines={2}>
+                {title}
+              </AppText>
+              {subtitle ? (
+                <AppText variant="caption" style={styles.subtitle} numberOfLines={2}>
+                  {subtitle}
+                </AppText>
+              ) : null}
+            </View>
+          </View>
+        </HeritageHero>
+
         <ScrollView
           style={styles.flex}
           contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xxxl }]}
@@ -45,10 +83,46 @@ export function AuthLayout({
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.background },
+  headerContent: {
+    flex: 1,
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+  },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  backButton: {
+    width: 34,
+    height: 34,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+  },
+  backButtonSpacer: { width: 34, height: 34 },
+  pressed: { opacity: 0.6 },
+  logoShell: {
+    width: 38,
+    height: 38,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.accentBorder,
+  },
+  titleBlock: { gap: 2 },
+  title: { color: colors.primaryDeep },
+  subtitle: { color: colors.textSecondary },
   content: {
     paddingHorizontal: spacing.xl,
-    paddingTop: spacing.lg,
-    gap: spacing.xl,
+    paddingTop: spacing.xl,
+    gap: spacing.lg,
     flexGrow: 1,
   },
 });

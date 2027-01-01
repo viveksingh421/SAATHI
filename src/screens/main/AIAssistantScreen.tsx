@@ -5,6 +5,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Animated,
   FlatList,
   Pressable,
   ScrollView,
@@ -12,6 +13,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen } from '../../components/ui/Screen';
 import { AppText } from '../../components/ui/Text';
@@ -213,6 +215,12 @@ export default function AIAssistantScreen() {
 
   return (
     <Screen scroll={false} style={styles.container}>
+      <LinearGradient
+        colors={[colors.primarySoft, colors.background]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.headerSheet}
+      >
       <View style={styles.header}>
         <View style={styles.headerText}>
           <AppText variant="overline" style={styles.headerLabel}>AI ASSISTANT</AppText>
@@ -246,6 +254,7 @@ export default function AIAssistantScreen() {
           </Pressable>
         </View>
       </View>
+      </LinearGradient>
 
       {languageMenu ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.languageBar} contentContainerStyle={styles.languageBarContent}>
@@ -331,7 +340,7 @@ export default function AIAssistantScreen() {
               sending ? (
                 <View style={styles.typingWrap}>
                   <View style={[styles.bubble, styles.bubbleAssistant, styles.typing]}>
-                    <ActivityIndicator size="small" color={colors.primary} />
+                    <TypingDots />
                     <AppText variant="caption" style={styles.typingText}>{label('typing')}…</AppText>
                   </View>
                 </View>
@@ -426,6 +435,34 @@ export default function AIAssistantScreen() {
         onConfirm={() => void clear()}
       />
     </Screen>
+  );
+}
+
+/** Three-dot typing indicator (opacity animation only — no layout thrash). */
+function TypingDots() {
+  const values = [useRef(new Animated.Value(0.3)).current, useRef(new Animated.Value(0.3)).current, useRef(new Animated.Value(0.3)).current];
+
+  useEffect(() => {
+    const loops = values.map((value, index) =>
+      Animated.loop(
+        Animated.sequence([
+          Animated.delay(index * 140),
+          Animated.timing(value, { toValue: 1, duration: 320, useNativeDriver: true }),
+          Animated.timing(value, { toValue: 0.3, duration: 320, useNativeDriver: true }),
+        ]),
+      ),
+    );
+    loops.forEach((loop) => loop.start());
+    return () => loops.forEach((loop) => loop.stop());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <View style={styles.dotsRow}>
+      {values.map((value, index) => (
+        <Animated.View key={index} style={[styles.dot, { opacity: value }]} />
+      ))}
+    </View>
   );
 }
 
@@ -536,22 +573,30 @@ function MessageBubble({
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
+  headerSheet: {
+    borderBottomLeftRadius: radii.xxl,
+    borderBottomRightRadius: radii.xxl,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+  },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.md,
+    paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.md, gap: spacing.sm,
   },
-  headerText: { flex: 1 },
-  headerLabel: { color: colors.accent },
-  headerTitle: { color: colors.secondary },
-  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  headerText: { flex: 1, minWidth: 0, gap: 2 },
+  headerLabel: { color: colors.accentDark },
+  headerTitle: { color: colors.primaryDeep },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 0 },
   langButton: {
-    flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.primarySoft,
+    flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.surface,
     borderRadius: radii.pill, paddingHorizontal: 10, paddingVertical: 7,
+    borderWidth: StyleSheet.hairlineWidth, borderColor: colors.primaryBorder,
   },
   langText: { color: colors.primary },
   iconButton: {
-    width: 34, height: 34, borderRadius: radii.sm, backgroundColor: colors.primarySoft,
-    alignItems: 'center', justifyContent: 'center',
+    width: 34, height: 34, borderRadius: radii.pill, backgroundColor: colors.surface,
+    alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.primaryBorder,
   },
   languageBar: { maxHeight: 48, paddingHorizontal: spacing.lg },
   languageBarContent: { gap: 8, alignItems: 'center' },
@@ -569,8 +614,8 @@ const styles = StyleSheet.create({
   },
   tab: {
     flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, justifyContent: 'center',
-    paddingVertical: 10, borderRadius: radii.md, backgroundColor: colors.surface,
-    borderWidth: 1, borderColor: colors.primaryBorder,
+    paddingVertical: 11, borderRadius: radii.pill, backgroundColor: colors.surface,
+    borderWidth: StyleSheet.hairlineWidth, borderColor: colors.primaryBorder,
   },
   tabActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   tabText: { color: colors.primary },
@@ -586,12 +631,15 @@ const styles = StyleSheet.create({
   bubbleWrap: { alignItems: 'flex-start' },
   bubbleWrapUser: { alignItems: 'flex-end' },
   bubbleWrapAssistant: { alignItems: 'flex-start' },
-  bubble: { maxWidth: '94%', borderRadius: radii.lg, paddingVertical: 12, paddingHorizontal: 14, gap: 8 },
+  bubble: { maxWidth: '92%', borderRadius: radii.lg, paddingVertical: 12, paddingHorizontal: 14, gap: 8 },
   bubbleAssistant: {
     backgroundColor: colors.surface, borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth,
     borderTopLeftRadius: 6,
+    shadowColor: colors.secondary, shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 2,
   },
   bubbleUser: { backgroundColor: colors.primary, borderTopRightRadius: 6 },
+  dotsRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary },
   bubbleText: { color: colors.text },
   bubbleTextUser: { color: colors.textOnDark },
   bubbleTime: { color: colors.textMuted },
@@ -624,28 +672,31 @@ const styles = StyleSheet.create({
   suggestionsLabel: { color: colors.textMuted, paddingHorizontal: spacing.lg },
   suggestions: { gap: spacing.sm, paddingHorizontal: spacing.lg },
   pill: {
-    backgroundColor: colors.surface, borderColor: colors.primaryBorder, borderWidth: 1.5,
-    borderRadius: radii.pill, paddingVertical: 8, paddingHorizontal: 14, maxWidth: 260,
+    backgroundColor: colors.surface, borderColor: colors.accentBorder, borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radii.pill, paddingVertical: 9, paddingHorizontal: 14, maxWidth: 260,
   },
-  pillText: { color: colors.primary },
+  pillText: { color: colors.primaryDark },
   controls: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.md, gap: 6 },
   voiceError: { color: colors.danger },
   transcript: { color: colors.primary },
   inputBar: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },
   mic: {
-    width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primarySoft,
-    alignItems: 'center', justifyContent: 'center',
+    width: 46, height: 46, borderRadius: 23, backgroundColor: colors.primarySoft,
+    alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.primaryBorder,
   },
   micActive: { backgroundColor: colors.dangerSoft },
   input: {
-    flex: 1, minHeight: 44, maxHeight: 110, backgroundColor: colors.surface,
+    flex: 1, minWidth: 0, minHeight: 46, maxHeight: 110, backgroundColor: colors.surface,
     borderColor: colors.border, borderWidth: StyleSheet.hairlineWidth, borderRadius: radii.lg,
-    paddingHorizontal: spacing.md, paddingVertical: 10, color: colors.text,
-    fontSize: 14, fontFamily: 'DMSans_400Regular',
+    paddingHorizontal: spacing.md, paddingVertical: 12, color: colors.text,
+    fontSize: 15, fontFamily: 'DMSans_400Regular',
+    shadowColor: colors.secondary, shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 1,
   },
   send: {
-    width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primary,
+    width: 46, height: 46, borderRadius: 23, backgroundColor: colors.primary,
     alignItems: 'center', justifyContent: 'center',
+    shadowColor: colors.primary, shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4,
   },
   sendDisabled: { backgroundColor: colors.borderStrong },
   bottomRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

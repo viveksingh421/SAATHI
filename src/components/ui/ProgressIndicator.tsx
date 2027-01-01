@@ -109,7 +109,17 @@ export function CircleProgress({
           originY={size / 2}
         />
       </Svg>
-      <AppText variant="number" style={styles.percent}>
+      <AppText
+        variant="number"
+        style={[
+          styles.percent,
+          {
+            fontSize: Math.round(size * 0.29),
+            lineHeight: Math.round(size * 0.34),
+          },
+        ]}
+        numberOfLines={1}
+      >
         {clamped}%
       </AppText>
       {label ? <AppText variant="caption" style={styles.percentLabel}>{label}</AppText> : null}

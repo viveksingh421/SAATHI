@@ -2,32 +2,38 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+
 import { Screen } from '../../components/ui/Screen';
-import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { Card } from '../../components/ui/Card';
 import { AppText } from '../../components/ui/Text';
 import { Badge } from '../../components/ui/Badge';
-import { EmptyState } from '../../components/ui/States';
+import { EmptyState, LoadingState } from '../../components/ui/States';
+import { ProgressIndicator, CircleProgress } from '../../components/ui/ProgressIndicator';
+import { SectionHeader } from '../../components/ui/SectionHeader';
+import { ExpandablePanel } from '../../components/ui/ExpandablePanel';
+import { HeritageHero } from '../../components/visuals/HeritageHero';
 import { ProfileCard } from '../../components/domain/ProfileCard';
-import { ProgressIndicator } from '../../components/ui/ProgressIndicator';
 import { useAuth } from '../../hooks/useAuth';
 import { INCOME_CERTIFICATE_OPTIONS } from '../../data/portfolioSchema';
 import { formatINR, toProfileCard } from '../../utils/portfolioView';
 import { usePortfolio } from '../../hooks/usePortfolio';
 import type { PortfolioView } from '../../services/portfolioApi';
-import { LoadingState } from '../../components/ui/States';
 import { useDocuments } from '../../hooks/useDocuments';
 import { attentionCount } from '../../utils/documentView';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/radii';
+import { shadows } from '../../theme/shadows';
 import { spacing } from '../../theme/spacing';
 
 /** Real portfolio values; anything not entered yet shows as "Not added". */
 function fieldGroupsFor(view: PortfolioView) {
-  const v = (value: string | number | null | undefined) => (value === null || value === undefined || value === '' ? 'Not added' : String(value));
+  const v = (value: string | number | null | undefined) =>
+    value === null || value === undefined || value === '' ? 'Not added' : String(value);
   return [
     {
-      label: 'PERSONAL',
+      key: 'personal',
+      label: 'Personal details',
+      icon: 'person-outline' as const,
       fields: [
         ['Date of birth', v(view.personal.date_of_birth)],
         ['Gender', v(view.personal.gender)],
@@ -36,7 +42,9 @@ function fieldGroupsFor(view: PortfolioView) {
       ],
     },
     {
-      label: 'ADDRESS',
+      key: 'address',
+      label: 'Address',
+      icon: 'location-outline' as const,
       fields: [
         ['State', view.personal.state],
         ['District', view.personal.district],
@@ -44,27 +52,41 @@ function fieldGroupsFor(view: PortfolioView) {
       ],
     },
     {
-      label: 'EDUCATION & INCOME',
+      key: 'education',
+      label: 'Education & income',
+      icon: 'school-outline' as const,
       fields: [
         ['Education', v(view.education.education_level)],
         ['Course', v(view.education.course)],
-        ['Annual family income', view.financial.annual_family_income == null ? 'Not added' : formatINR(view.financial.annual_family_income)],
-        ['Income certificate', v(INCOME_CERTIFICATE_OPTIONS.find((o) => o.value === view.financial.income_certificate_status)?.label)],
+        [
+          'Annual family income',
+          view.financial.annual_family_income == null ? 'Not added' : formatINR(view.financial.annual_family_income),
+        ],
+        [
+          'Income certificate',
+          v(INCOME_CERTIFICATE_OPTIONS.find((o) => o.value === view.financial.income_certificate_status)?.label),
+        ],
       ],
     },
-  ] as const;
+  ];
 }
 
 const menuItems = [
-  { key: 'portfolio', title: 'Manage portfolio & consent', icon: 'person-circle-outline', screen: 'Portfolio' },
-  { key: 'notifications', title: 'Notifications', icon: 'notifications-outline', screen: 'Notifications' },
-  { key: 'changes', title: 'Scheme change alerts', icon: 'refresh-circle-outline', screen: 'SchemeChanges' },
-  { key: 'vault', title: 'Document vault', icon: 'folder-outline', screen: 'DocumentVault' },
-  { key: 'help', title: 'Help & support', icon: 'help-circle-outline', screen: 'HelpAndSupport' },
-  { key: 'settings', title: 'Settings', icon: 'settings-outline', screen: 'Settings' },
-] as const;
+  { key: 'portfolio', title: 'Manage portfolio & consent', caption: 'Details, consent and data use', icon: 'person-circle-outline' as const, screen: 'Portfolio' },
+  { key: 'notifications', title: 'Notifications', caption: 'Deadlines, documents and updates', icon: 'notifications-outline' as const, screen: 'Notifications' },
+  { key: 'changes', title: 'Scheme change alerts', caption: 'What changed and what to do next', icon: 'refresh-circle-outline' as const, screen: 'SchemeChanges' },
+  { key: 'vault', title: 'Document vault', caption: 'Uploads, verification and expiry', icon: 'folder-open-outline' as const, screen: 'DocumentVault' },
+  { key: 'help', title: 'Help & support', caption: 'FAQs and official channels', icon: 'help-circle-outline' as const, screen: 'HelpAndSupport' },
+  { key: 'settings', title: 'Settings', caption: 'Language, speech and privacy', icon: 'settings-outline' as const, screen: 'Settings' },
+];
 
-/** Profile screen: verified details, profile completion and app menu. */
+function initials(name: string | null | undefined): string {
+  if (!name) return 'SS';
+  const parts = name.trim().split(/\s+/).slice(0, 2);
+  return parts.map((part) => part[0]?.toUpperCase() ?? '').join('') || 'SS';
+}
+
+/** Profile screen: identity, completion checklist, expandable portfolio groups and the app menu. */
 export default function ProfileScreen() {
   const navigation = useNavigation<any>();
   const { signOut, user } = useAuth();
@@ -77,7 +99,9 @@ export default function ProfileScreen() {
   if (!view) {
     return (
       <Screen scroll contentContainerStyle={styles.content}>
-        <ScreenHeader title="Profile" subtitle="Your one profile" back={false} />
+        <AppText variant="title" style={styles.pageTitle}>
+          Profile
+        </AppText>
         {loading ? (
           <LoadingState label="Loading your profile" />
         ) : (
@@ -94,10 +118,99 @@ export default function ProfileScreen() {
   }
 
   const groups = fieldGroupsFor(view);
+  const completion = view.completion;
+  const missing = completion.missing;
+  const displayName = user?.fullName ?? view.personal.full_name ?? 'Scheme Saathi user';
 
   return (
     <Screen scroll contentContainerStyle={styles.content}>
-      <ScreenHeader title="Profile" subtitle="One profile. Many opportunities." back={false} />
+      {/* Identity hero with heritage pattern */}
+      <HeritageHero tone="ivory" height={196} pattern>
+        <View style={styles.heroContent}>
+          <View style={styles.identityRow}>
+            <View style={styles.avatar}>
+              <AppText variant="heading" style={styles.avatarText}>
+                {initials(displayName)}
+              </AppText>
+            </View>
+            <View style={styles.identityText}>
+              <AppText variant="title" style={styles.name} numberOfLines={2}>
+                {displayName}
+              </AppText>
+              <AppText variant="caption" style={styles.email} numberOfLines={1}>
+                {user?.email ?? view.personal.email}
+              </AppText>
+              <View style={styles.identityBadges}>
+                <Badge label={`${completion.percent}% complete`} tone="primary" icon="checkmark-circle-outline" />
+                <Badge label={`${verifiedCount} docs verified`} tone="gold" icon="shield-checkmark-outline" />
+              </View>
+            </View>
+          </View>
+
+          <Pressable
+            onPress={() => navigation.navigate('Portfolio')}
+            accessibilityRole="button"
+            accessibilityLabel="Edit profile"
+            style={({ pressed }) => [styles.editButton, pressed && styles.pressed]}
+          >
+            <Ionicons name="create-outline" size={16} color={colors.primary} />
+            <AppText variant="smallBold" style={styles.editLabel}>
+              Edit profile
+            </AppText>
+          </Pressable>
+        </View>
+      </HeritageHero>
+
+      {/* Completion checklist */}
+      <Card style={styles.completionCard}>
+        <View style={styles.completionTop}>
+          <CircleProgress value={completion.percent} size={64} stroke={7} />
+          <View style={styles.completionText}>
+            <AppText variant="cardTitle" style={styles.completionTitle}>
+              {missing.length === 0 ? 'Profile complete' : 'Finish these to unlock better matches'}
+            </AppText>
+            <AppText variant="caption" style={styles.completionHint}>
+              {completion.required_filled} of {completion.required_total} required details added
+            </AppText>
+            <Pressable
+              onPress={() => navigation.navigate('Portfolio')}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.linkRow, pressed && styles.pressed]}
+            >
+              <AppText variant="smallBold" style={styles.linkText}>
+                {missing.length === 0 ? 'Review your details' : 'Add missing details'}
+              </AppText>
+              <Ionicons name="arrow-forward" size={13} color={colors.primary} />
+            </Pressable>
+          </View>
+        </View>
+
+        <View style={styles.checklist}>
+          {missing.length === 0 ? (
+            <View style={styles.checkRow}>
+              <Ionicons name="checkmark-circle" size={16} color={colors.primary} />
+              <AppText variant="small" style={styles.checkText}>
+                Every required detail is added — keep them current so reminders stay accurate.
+              </AppText>
+            </View>
+          ) : (
+            missing.map((item) => (
+              <Pressable
+                key={item.field}
+                onPress={() => navigation.navigate('Portfolio')}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.checkRow, pressed && styles.pressed]}
+              >
+                <Ionicons name="ellipse-outline" size={16} color={colors.saffron} />
+                <AppText variant="small" style={styles.checkText} numberOfLines={2}>
+                  Add {item.label.toLowerCase()}
+                </AppText>
+                <Ionicons name="chevron-forward" size={13} color={colors.textMuted} />
+              </Pressable>
+            ))
+          )}
+        </View>
+      </Card>
 
       <ProfileCard
         profile={toProfileCard(view)}
@@ -105,105 +218,134 @@ export default function ProfileScreen() {
         onEdit={() => navigation.navigate('Portfolio')}
       />
 
-      <Card style={styles.completionCard}>
-        <View style={styles.completionHead}>
-          <AppText variant="overline" style={styles.cardLabel}>
-            PROFILE COMPLETION
-          </AppText>
-          <Badge label={`${view.completion.required_filled} of ${view.completion.required_total}`} tone="success" icon="checkmark-circle" />
-        </View>
-        <ProgressIndicator
-          value={view.completion.percent}
-          label="Profile completion"
-          display={`${view.completion.percent}% complete`}
-          height={10}
+      {/* Expandable portfolio groups */}
+      <View style={styles.section}>
+        <SectionHeader
+          title="Your details"
+          hint="Expand to review what schemes can see"
+          actionLabel="Edit"
+          onAction={() => navigation.navigate('Portfolio')}
+          icon="id-card-outline"
         />
-        <AppText variant="caption" style={styles.completionHint}>
-          {view.completion.missing.length === 0
-            ? 'All required details are added.'
-            : `${view.completion.missing.length} required detail${view.completion.missing.length === 1 ? '' : 's'} still needed. Add them in My Portfolio.`}
-        </AppText>
-      </Card>
-
-      <View style={styles.groups}>
-        {groups.map((group) => (
-          <Card key={group.label} style={styles.groupCard}>
-            <AppText variant="overline" style={styles.cardLabel}>
-              {group.label}
-            </AppText>
-            <View style={styles.rows}>
-              {group.fields.map(([label, value]) => (
-                <View key={label} style={styles.row}>
-                  <AppText variant="small" style={styles.rowLabel}>
-                    {label}
-                  </AppText>
-                  <AppText variant="smallMedium" style={styles.rowValue}>
-                    {value}
-                  </AppText>
-                </View>
-              ))}
-            </View>
-          </Card>
-        ))}
-      </View>
-
-      <Card style={styles.menuCard}>
-        {menuItems.map((item, index) => (
-          <Pressable
-            key={item.key}
-            onPress={() => navigation.navigate(item.screen)}
-            accessibilityRole="button"
-            style={({ pressed }) => [
-              styles.menuItem,
-              index < menuItems.length - 1 && styles.menuDivider,
-              pressed && { opacity: 0.6 },
-            ]}
+        {groups.map((group, index) => (
+          <ExpandablePanel
+            key={group.key}
+            title={group.label}
+            subtitle={`${group.fields.length} fields`}
+            icon={group.icon}
+            defaultOpen={index === 0}
           >
-            <View style={styles.menuIcon}>
-              <Ionicons name={item.icon} size={18} color={colors.primary} />
-            </View>
-            <AppText variant="bodyMedium" style={styles.menuLabel}>
-              {item.title}
-            </AppText>
-            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-          </Pressable>
+            {group.fields.map(([label, value]) => (
+              <View key={label} style={styles.fieldRow}>
+                <AppText variant="small" style={styles.fieldLabel} numberOfLines={2}>
+                  {label}
+                </AppText>
+                <AppText
+                  variant={value === 'Not added' ? 'small' : 'smallMedium'}
+                  style={[styles.fieldValue, value === 'Not added' && styles.fieldValueEmpty]}
+                >
+                  {value}
+                </AppText>
+              </View>
+            ))}
+          </ExpandablePanel>
         ))}
-      </Card>
-
-      <Card style={styles.docSummary}>
-        <View style={styles.docSummaryHead}>
-          <Ionicons name="folder-outline" size={18} color={colors.primary} />
-          <AppText variant="heading" style={styles.docSummaryTitle}>
-            Document vault
-          </AppText>
-          <Badge label={`${verifiedCount} verified`} tone="primary" />
-        </View>
-        <AppText variant="caption" style={styles.docSummaryHint}>
-          {docSummary ? `${docSummary.total} documents stored · ${documentAttention} need attention` : 'Loading vault summary…'}
-        </AppText>
-        <Pressable
-          onPress={() => navigation.navigate('DocumentVault')}
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.docAction, pressed && { opacity: 0.7 }]}
-        >
-          <AppText variant="bodyBold" style={styles.docActionText}>
-            Review documents
-          </AppText>
-        </Pressable>
-      </Card>
-
-      <View style={styles.signOutRow}>
-        <Pressable
-          onPress={signOut}
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.signOut, pressed && { opacity: 0.7 }]}
-        >
-          <Ionicons name="log-out-outline" size={16} color={colors.saffronDark} />
-          <AppText variant="bodyBold" style={styles.signOutText}>
-            Sign out{user ? ` · ${user.email}` : ''}
-          </AppText>
-        </Pressable>
       </View>
+
+      {/* Document vault summary */}
+      <View style={styles.section}>
+        <SectionHeader
+          title="Document vault"
+          hint={docSummary ? `${docSummary.total} stored · ${documentAttention} need attention` : 'Loading summary…'}
+          actionLabel="Review"
+          onAction={() => navigation.navigate('DocumentVault')}
+          icon="folder-open-outline"
+        />
+        <Card style={styles.vaultCard}>
+          <View style={styles.vaultStats}>
+            <View style={styles.vaultStat}>
+              <AppText variant="numberSmall" style={styles.vaultValue}>
+                {verifiedCount}
+              </AppText>
+              <AppText variant="caption" style={styles.vaultLabel}>
+                Verified
+              </AppText>
+            </View>
+            <View style={styles.vaultDivider} />
+            <View style={styles.vaultStat}>
+              <AppText variant="numberSmall" style={styles.vaultValue}>
+                {docSummary?.needs_attention ?? 0}
+              </AppText>
+              <AppText variant="caption" style={styles.vaultLabel}>
+                To fix
+              </AppText>
+            </View>
+            <View style={styles.vaultDivider} />
+            <View style={styles.vaultStat}>
+              <AppText variant="numberSmall" style={[styles.vaultValue, documentAttention > 0 && styles.vaultWarn]}>
+                {documentAttention}
+              </AppText>
+              <AppText variant="caption" style={styles.vaultLabel}>
+                Attention
+              </AppText>
+            </View>
+          </View>
+          <ProgressIndicator
+            value={docSummary && docSummary.total > 0 ? Math.round((verifiedCount / docSummary.total) * 100) : 0}
+            label="Vault verification"
+            display={`${docSummary && docSummary.total > 0 ? Math.round((verifiedCount / docSummary.total) * 100) : 0}%`}
+            height={7}
+          />
+        </Card>
+      </View>
+
+      {/* Menu */}
+      <View style={styles.section}>
+        <SectionHeader title="Account & tools" icon="grid-outline" />
+        <Card style={styles.menuCard}>
+          {menuItems.map((item, index) => (
+            <Pressable
+              key={item.key}
+              onPress={() => navigation.navigate(item.screen)}
+              accessibilityRole="button"
+              accessibilityLabel={item.title}
+              style={({ pressed }) => [
+                styles.menuItem,
+                index < menuItems.length - 1 && styles.menuDivider,
+                pressed && styles.menuPressed,
+              ]}
+            >
+              <View style={styles.menuIcon}>
+                <Ionicons name={item.icon} size={18} color={colors.primary} />
+              </View>
+              <View style={styles.menuText}>
+                <AppText variant="smallBold" style={styles.menuLabel} numberOfLines={1}>
+                  {item.title}
+                </AppText>
+                <AppText variant="caption" style={styles.menuCaption} numberOfLines={1}>
+                  {item.caption}
+                </AppText>
+              </View>
+              <Ionicons name="chevron-forward" size={17} color={colors.textMuted} />
+            </Pressable>
+          ))}
+        </Card>
+      </View>
+
+      <Pressable
+        onPress={signOut}
+        accessibilityRole="button"
+        style={({ pressed }) => [styles.signOut, pressed && styles.pressed]}
+      >
+        <Ionicons name="log-out-outline" size={16} color={colors.danger} />
+        <AppText variant="smallBold" style={styles.signOutText} numberOfLines={1}>
+          Sign out{user?.email ? ` · ${user.email}` : ''}
+        </AppText>
+      </Pressable>
+
+      <AppText variant="caption" style={styles.footnote}>
+        One profile. Many opportunities. Your details are shared with a scheme only when you consent.
+      </AppText>
     </Screen>
   );
 }
@@ -214,59 +356,99 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xxxxl,
     gap: spacing.lg,
   },
-  completionCard: {
-    padding: spacing.lg,
-    gap: spacing.md,
-  },
-  completionHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  cardLabel: {
-    color: colors.textMuted,
-  },
-  completionHint: {
-    color: colors.textMuted,
-  },
-  groups: {
-    gap: spacing.md,
-  },
-  groupCard: {
-    padding: spacing.lg,
-    gap: spacing.md,
-  },
-  rows: {
-    gap: spacing.md,
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  rowLabel: {
-    color: colors.textMuted,
-  },
-  rowValue: {
-    color: colors.text,
-    textAlign: 'right',
+  pageTitle: { color: colors.primaryDeep },
+  pressed: { opacity: 0.65 },
+  section: { gap: spacing.sm },
+
+  heroContent: {
     flex: 1,
-    marginLeft: spacing.md,
+    justifyContent: 'space-between',
+    padding: spacing.lg,
+    gap: spacing.sm,
   },
-  menuCard: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.xs,
+  identityRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  avatar: {
+    width: 62,
+    height: 62,
+    borderRadius: 31,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 3,
+    borderColor: 'rgba(255,255,255,0.9)',
+    ...shadows.sm,
+    flexShrink: 0,
   },
+  avatarText: { color: colors.textOnDark },
+  identityText: { flex: 1, minWidth: 0, gap: 2 },
+  name: { color: colors.primaryDeep },
+  email: { color: colors.textSecondary },
+  identityBadges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
+  editButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    alignSelf: 'flex-start',
+    paddingHorizontal: spacing.md,
+    paddingVertical: 8,
+    borderRadius: radii.pill,
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.primaryBorder,
+  },
+  editLabel: { color: colors.primary },
+
+  completionCard: { padding: spacing.lg, gap: spacing.md },
+  completionTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  completionText: { flex: 1, minWidth: 0, gap: 2 },
+  completionTitle: { color: colors.text },
+  completionHint: { color: colors.textMuted },
+  linkRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
+  linkText: { color: colors.primary },
+  checklist: {
+    gap: spacing.xs,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+    paddingTop: spacing.sm,
+  },
+  checkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: 6,
+  },
+  checkText: { flex: 1, minWidth: 0, color: colors.textSecondary },
+
+  fieldRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
+  fieldLabel: { color: colors.textMuted, flexShrink: 0, maxWidth: '50%' },
+  fieldValue: { color: colors.text, flex: 1, minWidth: 0, textAlign: 'right' },
+  fieldValueEmpty: { color: colors.textMuted, fontStyle: 'italic' },
+
+  vaultCard: { padding: spacing.lg, gap: spacing.md },
+  vaultStats: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+  vaultStat: { flex: 1, minWidth: 0, alignItems: 'center', gap: 2 },
+  vaultValue: { color: colors.primary },
+  vaultWarn: { color: colors.saffronDark },
+  vaultLabel: { color: colors.textMuted },
+  vaultDivider: { width: StyleSheet.hairlineWidth, height: 28, backgroundColor: colors.border },
+
+  menuCard: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
   menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 14,
+    paddingVertical: 12,
     gap: spacing.md,
   },
   menuDivider: {
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
   },
+  menuPressed: { opacity: 0.6 },
   menuIcon: {
     width: 34,
     height: 34,
@@ -274,52 +456,24 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
-  menuLabel: {
-    color: colors.text,
-    flex: 1,
-  },
-  docSummary: {
-    padding: spacing.lg,
-    gap: spacing.md,
-  },
-  docSummaryHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  docSummaryTitle: {
-    color: colors.text,
-    flex: 1,
-  },
-  docSummaryHint: {
-    color: colors.textMuted,
-  },
-  docAction: {
-    alignSelf: 'flex-start',
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: radii.md,
-    backgroundColor: colors.primarySoft,
-  },
-  docActionText: {
-    color: colors.primary,
-  },
-  signOutRow: {
-    alignItems: 'center',
-  },
+  menuText: { flex: 1, minWidth: 0, gap: 1 },
+  menuLabel: { color: colors.text },
+  menuCaption: { color: colors.textMuted },
+
   signOut: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 20,
+    paddingVertical: 13,
+    paddingHorizontal: spacing.lg,
     borderRadius: radii.lg,
-    backgroundColor: colors.saffronSoft,
-    borderWidth: 1.5,
-    borderColor: colors.saffronSoft,
+    backgroundColor: colors.dangerSoft,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.dangerSoft,
   },
-  signOutText: {
-    color: colors.saffronDark,
-  },
+  signOutText: { color: colors.danger, flexShrink: 1 },
+  footnote: { color: colors.textMuted, textAlign: 'center' },
 });

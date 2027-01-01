@@ -9,31 +9,17 @@ import { Card } from '../../components/ui/Card';
 import { Button, TextButton } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { FilterChip } from '../../components/ui/FilterChip';
-import { ProgressIndicator } from '../../components/ui/ProgressIndicator';
+import { Timeline, trackerSteps } from '../../components/ui/Timeline';
+import { SectionHeader } from '../../components/ui/SectionHeader';
+import { StatTile } from '../../components/ui/StatTile';
 import { EmptyState, LoadingState } from '../../components/ui/States';
 import { StatusBanner } from '../../components/ui/StatusBanner';
-import { sampleApplications } from '../../data/applications';
 import { trackingApi, type TrackedApplication } from '../../services/trackingApi';
 import { ledgerApi } from '../../services/ledgerApi';
-import type { GrievanceStage } from '../../services/grievanceApi';
 import { errorMessage } from '../../hooks/usePortfolio';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/radii';
 import { spacing } from '../../theme/spacing';
-
-const demoStatusToStage: Record<string, GrievanceStage> = {
-  Submitted: 'submitted',
-  'Under Review': 'under_review',
-  'Documents Required': 'documents_required',
-  Approved: 'approved',
-  'Payment Initiated': 'payment_processing',
-};
-
-function toIsoDate(value: string): string {
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return new Date().toISOString().slice(0, 10);
-  return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
-}
 
 const filters = ['All', 'Active', 'Approved'] as const;
 
@@ -44,7 +30,6 @@ export default function ApplicationsScreen() {
   const [items, setItems] = useState<TrackedApplication[]>([]);
   const [chainLength, setChainLength] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [seeding, setSeeding] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -63,28 +48,6 @@ export default function ApplicationsScreen() {
 
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
-  const seedDemo = async () => {
-    setSeeding(true);
-    setError(null);
-    try {
-      for (const sample of sampleApplications) {
-        await trackingApi.createApplication({
-          scheme_id: sample.schemeId,
-          application_reference: sample.reference,
-          submitted_on: toIsoDate(sample.submittedOn),
-          stage: demoStatusToStage[sample.status] ?? 'under_review',
-          benefit_amount: sample.benefitAmount,
-          notes: 'Illustrative demo record — not a live government portal status.',
-        });
-      }
-      await load();
-    } catch (e) {
-      setError(errorMessage(e, 'Could not load the demo applications.'));
-    } finally {
-      setSeeding(false);
-    }
-  };
-
   const activeCount = items.filter((i) => !['approved', 'payment_completed', 'rejected'].includes(i.stage)).length;
   const approvedCount = items.filter((i) => ['approved', 'payment_completed'].includes(i.stage)).length;
   const filtered = filter === 'All'
@@ -97,54 +60,42 @@ export default function ApplicationsScreen() {
     <Screen scroll contentContainerStyle={styles.content}>
       <ScreenHeader title="My Applications" subtitle="Citizen-entered demo tracker" back={false} />
 
+      {/* Summary */}
       <View style={styles.summaryRow}>
-        <View style={styles.summaryCard}>
-          <AppText variant="number" style={styles.summaryValue}>{activeCount}</AppText>
-          <AppText variant="caption" style={styles.summaryLabel}>Active</AppText>
-        </View>
-        <View style={styles.summaryCard}>
-          <AppText variant="number" style={styles.summaryValue}>{approvedCount}</AppText>
-          <AppText variant="caption" style={styles.summaryLabel}>Approved</AppText>
-        </View>
-        <View style={styles.summaryCard}>
-          <AppText variant="number" style={styles.summaryValue}>{chainLength}</AppText>
-          <AppText variant="caption" style={styles.summaryLabel}>Chain events</AppText>
-        </View>
+        <StatTile label="Active" value={String(activeCount)} tone="emerald" icon="pulse-outline" caption="In progress" />
+        <StatTile label="Approved" value={String(approvedCount)} tone="mint" icon="checkmark-done-outline" caption="Sanctioned" />
+        <StatTile label="Ledger events" value={String(chainLength)} tone="plain" icon="link-outline" caption="Simulated chain" />
       </View>
 
       <Card style={styles.notice}>
-        <Badge label="SIMULATED" tone="warning" icon="time-outline" />
-        <AppText variant="caption" style={styles.noticeText}>
-          These records are entered by you, not fetched from government portals. Live tracking needs authorised API integration.
-        </AppText>
-        <TextButton
-          title="Check delay & prepare a draft"
-          icon="time-outline"
-          onPress={() => navigation.navigate('GrievanceAssistance')}
-        />
-        <TextButton
-          title="Analyse a rejection notice"
-          icon="alert-circle-outline"
-          onPress={() => navigation.navigate('RejectionAnalysis')}
-        />
+        <View style={styles.noticeHead}>
+          <Badge label="SIMULATED" tone="warning" icon="time-outline" />
+          <AppText variant="caption" style={styles.noticeText}>
+            These records are entered by you, not fetched from government portals. Live tracking needs
+            authorised API integration.
+          </AppText>
+        </View>
+        <View style={styles.noticeLinks}>
+          <TextButton
+            title="Check delay & prepare a draft"
+            icon="time-outline"
+            onPress={() => navigation.navigate('GrievanceAssistance')}
+          />
+          <TextButton
+            title="Analyse a rejection notice"
+            icon="alert-circle-outline"
+            onPress={() => navigation.navigate('RejectionAnalysis')}
+          />
+        </View>
       </Card>
 
-      <View style={styles.actionRow}>
-        <Button
-          title="Add application"
-          icon="add-circle-outline"
-          onPress={() => navigation.navigate('TrackedApplicationForm')}
-          style={styles.action}
-        />
-        <Button
-          title="Load 3 demo entries"
-          icon="sparkles-outline"
-          variant="secondary"
-          onPress={() => void seedDemo()}
-          loading={seeding}
-          style={styles.action}
-        />
-      </View>
+      <Button
+        title="Add application"
+        icon="add-circle-outline"
+        onPress={() => navigation.navigate('TrackedApplicationForm')}
+        fullWidth
+        size="large"
+      />
 
       {error ? <StatusBanner tone="error" message={error} /> : null}
 
@@ -159,12 +110,16 @@ export default function ApplicationsScreen() {
       ) : filtered.length === 0 ? (
         <EmptyState
           title={items.length === 0 ? 'No applications tracked' : 'No applications in this view'}
-          description={items.length === 0
-            ? 'Add your own application details, or load three clearly-labelled illustrative demo entries to explore the tracker.'
-            : `Nothing matches the “${filter}” filter right now.`}
+          description={
+            items.length === 0
+              ? 'Add your own application details — reference number, submission date and current stage — to follow it here.'
+              : `Nothing matches the “${filter}” filter right now.`
+          }
           icon="document-text-outline"
-          actionLabel={items.length === 0 ? 'Load demo entries' : 'Add application'}
-          onAction={items.length === 0 ? () => void seedDemo() : () => navigation.navigate('TrackedApplicationForm')}
+          actionLabel={items.length === 0 ? 'Add application' : 'Show all'}
+          onAction={
+            items.length === 0 ? () => navigation.navigate('TrackedApplicationForm') : () => setFilter('All')
+          }
         />
       ) : (
         <View style={styles.list}>
@@ -173,7 +128,8 @@ export default function ApplicationsScreen() {
               key={item.id}
               onPress={() => navigation.navigate('ApplicationDetail', { applicationId: item.id })}
               accessibilityRole="button"
-              style={({ pressed }) => [pressed && { opacity: 0.8 }]}
+              accessibilityLabel={`${item.schemeTitle}, ${item.stageLabel}`}
+              style={({ pressed }) => [pressed && styles.cardPressed]}
             >
               <Card style={styles.appCard}>
                 <View style={styles.appHead}>
@@ -181,49 +137,82 @@ export default function ApplicationsScreen() {
                     <Ionicons name="document-text-outline" size={18} color={colors.primary} />
                   </View>
                   <View style={styles.appText}>
-                    <AppText variant="smallBold" style={styles.appTitle} numberOfLines={1}>
+                    <AppText variant="cardTitle" style={styles.appTitle} numberOfLines={2}>
                       {item.schemeTitle}
                     </AppText>
                     <AppText variant="caption" style={styles.appRef} numberOfLines={1}>
-                      {item.applicationReference} · Submitted {item.submittedOn}
+                      {item.applicationReference}
                     </AppText>
                   </View>
-                  <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-                </View>
-                <View style={styles.appMeta}>
                   <Badge label={item.stageLabel} tone="warning" icon="time-outline" />
-                  <Badge label="SIMULATED" tone="neutral" />
                 </View>
-                <ProgressIndicator value={item.progress} label="Tracked progress" height={6} />
+
+                <View style={styles.appMetaRow}>
+                  <AppText variant="caption" style={styles.appMeta}>
+                    Submitted {item.submittedOn}
+                  </AppText>
+                  <AppText variant="caption" style={styles.appMeta}>
+                    {item.progress}% tracked
+                  </AppText>
+                </View>
+
+                <View style={styles.appProgressTrack}>
+                  <View style={[styles.appProgressFill, { width: `${Math.max(2, Math.min(100, item.progress))}%` }]} />
+                </View>
+
+                <Timeline
+                  compact
+                  steps={trackerSteps({
+                    stage: item.stage,
+                    stageLabel: item.stageLabel,
+                    submittedOn: item.submittedOn,
+                    progress: item.progress,
+                    applicationReference: item.applicationReference,
+                    benefitAmount: null,
+                  })}
+                />
+
+                <View style={styles.appFooter}>
+                  <Badge label="SIMULATED" tone="neutral" />
+                  <TextButton
+                    title="Open timeline"
+                    icon="chevron-forward"
+                    onPress={() => navigation.navigate('ApplicationDetail', { applicationId: item.id })}
+                  />
+                </View>
               </Card>
             </Pressable>
           ))}
         </View>
       )}
 
-      <Card style={styles.paymentCard}>
-        <View style={styles.paymentHead}>
-          <View style={styles.paymentIcon}>
-            <Ionicons name="wallet-outline" size={20} color={colors.primary} />
+      <View style={styles.section}>
+        <SectionHeader title="Payments" hint="Simulated ledger & self-reported entries" icon="wallet-outline" />
+        <Card style={styles.paymentCard}>
+          <View style={styles.paymentHead}>
+            <View style={styles.paymentIcon}>
+              <Ionicons name="wallet-outline" size={19} color={colors.accentDark} />
+            </View>
+            <View style={styles.paymentText}>
+              <AppText variant="cardTitle" style={styles.paymentTitle}>
+                Payment history
+              </AppText>
+              <AppText variant="caption" style={styles.paymentSub} numberOfLines={3}>
+                Local hash-chained ledger and self-reported entries — not a public blockchain or
+                verified bank credit.
+              </AppText>
+            </View>
+            <Badge label="LOCAL DEMO" tone="gold" />
           </View>
-          <View style={styles.paymentText}>
-            <AppText variant="heading" style={styles.paymentTitle}>
-              Payment history demo
-            </AppText>
-            <AppText variant="caption" style={styles.paymentSub}>
-              Local hash-chained ledger and self-reported entries — not a public blockchain or verified bank credit.
-            </AppText>
-          </View>
-          <Badge label="LOCAL DEMO" tone="gold" />
-        </View>
-        <Button
-          title="Open payment history"
-          icon="link-outline"
-          variant="secondary"
-          onPress={() => navigation.navigate('PaymentLedger')}
-          fullWidth
-        />
-      </Card>
+          <Button
+            title="Open payment history"
+            icon="link-outline"
+            variant="secondary"
+            onPress={() => navigation.navigate('PaymentLedger')}
+            fullWidth
+          />
+        </Card>
+      </View>
 
       <Button
         title="Discover new schemes"
@@ -242,29 +231,23 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xxxxl,
     gap: spacing.lg,
   },
+  section: { gap: spacing.sm },
   summaryRow: {
     flexDirection: 'row',
-    gap: spacing.md,
+    flexWrap: 'wrap',
+    gap: spacing.sm,
   },
-  summaryCard: {
-    flex: 1,
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radii.lg,
-    paddingVertical: spacing.md,
-    alignItems: 'center',
-    gap: 2,
-  },
-  summaryValue: { color: colors.primary },
-  summaryLabel: { color: colors.textMuted },
   notice: {
     padding: spacing.md,
     gap: spacing.sm,
   },
+  noticeHead: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   noticeText: {
+    flex: 1,
+    minWidth: 0,
     color: colors.textSecondary,
   },
+  noticeLinks: { gap: 2 },
   actionRow: {
     flexDirection: 'row',
     gap: spacing.md,
@@ -278,31 +261,57 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   list: { gap: spacing.md },
+  cardPressed: { opacity: 0.9 },
   appCard: { padding: spacing.md, gap: spacing.sm },
   appHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   appIcon: {
     width: 36,
     height: 36,
-    borderRadius: radii.sm,
+    borderRadius: radii.md,
     backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
-  appText: { flex: 1, gap: 2 },
+  appText: { flex: 1, minWidth: 0, gap: 1 },
   appTitle: { color: colors.text },
   appRef: { color: colors.textMuted },
-  appMeta: { flexDirection: 'row', gap: spacing.xs, flexWrap: 'wrap' },
+  appMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  appMeta: { color: colors.textMuted, flexShrink: 1 },
+  appProgressTrack: {
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.surfaceAlt,
+    overflow: 'hidden',
+  },
+  appProgressFill: {
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.primary,
+  },
+  appFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
   paymentCard: { padding: spacing.lg, gap: spacing.md },
   paymentHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   paymentIcon: {
     width: 40,
     height: 40,
     borderRadius: radii.md,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
-  paymentText: { flex: 1 },
+  paymentText: { flex: 1, minWidth: 0 },
   paymentTitle: { color: colors.text },
   paymentSub: { color: colors.textMuted, marginTop: 2 },
 });

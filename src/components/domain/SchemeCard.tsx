@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+
 import { AppText } from '../ui/Text';
 import { Badge } from '../ui/Badge';
 import { ProgressIndicator } from '../ui/ProgressIndicator';
@@ -9,7 +10,7 @@ import { colors } from '../../theme/colors';
 import { radii } from '../../theme/radii';
 import { spacing } from '../../theme/spacing';
 import type { Scheme } from '../../types/models';
-import { availabilityMeta, deadlineBadgeText, verificationBadge } from '../../utils/schemeView';
+import { availabilityMeta, deadlineBadgeText, formatDeadlineDate, verificationBadge } from '../../utils/schemeView';
 
 const accentMap = {
   emerald: { fg: colors.primary, bg: colors.primarySoft, ring: colors.primaryBorder },
@@ -31,7 +32,10 @@ export interface SchemeCardProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** Scheme listing card: benefit, verification, availability and optional profile match at a glance. */
+/**
+ * Scheme listing card: department, benefit, eligibility signal, deadline, verification and a clear
+ * "View details" affordance. Long values wrap instead of squeezing into narrow columns.
+ */
 export function SchemeCard({
   scheme,
   onPress,
@@ -46,20 +50,27 @@ export function SchemeCard({
   const verification = verificationBadge[scheme.verificationStatus];
   const availability = availabilityMeta[scheme.applicationAvailability];
   const countdown = deadlineBadgeText(scheme);
+  const deadlineText = scheme.deadlineDate
+    ? formatDeadlineDate(scheme.deadlineDate)
+    : scheme.applicationDeadline;
+  const eligibilityLine = scheme.eligibility[0];
 
   return (
-    <Card onPress={onPress} style={style}>
+    <Card onPress={onPress} style={[styles.card, style]}>
       <View style={styles.header}>
         <View style={[styles.iconWrap, { backgroundColor: accent.bg, borderColor: accent.ring }]}>
-          <Ionicons name="ribbon-outline" size={18} color={accent.fg} />
+          <Ionicons name={scheme.isScholarship ? 'school-outline' : 'ribbon-outline'} size={18} color={accent.fg} />
         </View>
         <View style={styles.headline}>
-          <AppText variant="heading" style={styles.title} numberOfLines={2}>
+          <AppText variant="cardTitle" style={styles.title} numberOfLines={2}>
             {scheme.title}
           </AppText>
-          <AppText variant="caption" style={styles.ministry} numberOfLines={1}>
-            {scheme.ministry}
-          </AppText>
+          <View style={styles.departmentRow}>
+            <Ionicons name="business-outline" size={11} color={colors.textMuted} />
+            <AppText variant="caption" style={styles.ministry} numberOfLines={1}>
+              {scheme.department || scheme.ministry}
+            </AppText>
+          </View>
         </View>
         {onToggleSave ? (
           <Pressable
@@ -67,113 +78,147 @@ export function SchemeCard({
             accessibilityRole="button"
             accessibilityLabel={saved ? `Remove ${scheme.shortTitle} from saved` : `Save ${scheme.shortTitle}`}
             hitSlop={10}
-            style={({ pressed }) => [styles.saveButton, pressed && { opacity: 0.6 }]}
+            style={({ pressed }) => [styles.saveButton, pressed && styles.pressed]}
           >
             <Ionicons
               name={saved ? 'bookmark' : 'bookmark-outline'}
-              size={22}
+              size={20}
               color={saved ? colors.accentDark : colors.textMuted}
             />
           </Pressable>
         ) : null}
       </View>
 
-      <AppText variant="caption" style={styles.tagline} numberOfLines={2}>
-        {scheme.tagline}
-      </AppText>
+      {!compact ? (
+        <AppText variant="caption" style={styles.tagline} numberOfLines={2}>
+          {scheme.tagline}
+        </AppText>
+      ) : null}
 
       <View style={styles.benefitRow}>
         <View style={styles.benefit}>
           <AppText variant="caption" style={styles.benefitLabel}>
-            Benefit
+            {scheme.benefitLabel || 'Benefit'}
           </AppText>
-          <AppText variant="smallBold" style={styles.benefitValue} numberOfLines={1}>
+          <AppText variant="smallBold" style={styles.benefitValue} numberOfLines={2}>
             {scheme.benefitAmount}
           </AppText>
         </View>
-        {typeof matchPercent === 'number' ? (
-          <View style={styles.match}>
-            <AppText variant="caption" style={styles.matchLabel}>
-              {matchLabel ?? 'Profile match'}
-            </AppText>
-            <ProgressIndicator value={matchPercent} height={6} />
-          </View>
-        ) : (
-          <View style={styles.match}>
-            <AppText variant="caption" style={styles.matchLabel}>
-              Availability
-            </AppText>
-            <AppText variant="smallBold" style={styles.availabilityValue} numberOfLines={1}>
-              {availability.label}
-            </AppText>
-          </View>
-        )}
+        <View style={styles.match}>
+          {typeof matchPercent === 'number' ? (
+            <>
+              <View style={styles.matchHead}>
+                <AppText variant="caption" style={styles.matchLabel} numberOfLines={1}>
+                  {matchLabel ?? 'Profile match'}
+                </AppText>
+                <AppText variant="caption" style={styles.matchValue}>
+                  {matchPercent}%
+                </AppText>
+              </View>
+              <ProgressIndicator value={matchPercent} height={6} />
+            </>
+          ) : (
+            <>
+              <AppText variant="caption" style={styles.matchLabel}>
+                Application
+              </AppText>
+              <AppText variant="smallBold" style={styles.availabilityValue} numberOfLines={1}>
+                {availability.label}
+              </AppText>
+            </>
+          )}
+        </View>
       </View>
 
-      {!compact ? (
-        <View style={styles.footer}>
-          <Badge label={scheme.category} tone="primary" icon="pricetag-outline" />
-          <Badge label={scheme.level} tone="neutral" icon="flag-outline" />
-          <Badge label={verification.label} tone={verification.tone} icon={scheme.verificationStatus === 'official' ? 'checkmark-circle-outline' : 'alert-circle-outline'} />
-          {countdown ? <Badge label={countdown} tone="warning" icon="time-outline" /> : null}
+      <View style={styles.metaRow}>
+        <View style={styles.metaItem}>
+          <Ionicons name="calendar-clear-outline" size={13} color={colors.saffronDark} />
+          <AppText variant="caption" style={styles.metaText} numberOfLines={1}>
+            {deadlineText}
+          </AppText>
         </View>
-      ) : (
-        <View style={styles.footer}>
-          <Badge label={scheme.level} tone="neutral" icon="flag-outline" />
-          <Badge label={verification.label} tone={verification.tone} icon={scheme.verificationStatus === 'official' ? 'checkmark-circle-outline' : 'alert-circle-outline'} />
+        {countdown ? <Badge label={countdown} tone="warning" /> : null}
+      </View>
+
+      {!compact && eligibilityLine ? (
+        <View style={styles.eligibility}>
+          <Ionicons name="shield-checkmark-outline" size={13} color={colors.primary} />
+          <AppText variant="caption" style={styles.eligibilityText} numberOfLines={2}>
+            {eligibilityLine}
+          </AppText>
         </View>
-      )}
+      ) : null}
+
+      <View style={styles.footer}>
+        <View style={styles.badges}>
+          {!compact ? <Badge label={scheme.category} tone="primary" icon="pricetag-outline" /> : null}
+          <Badge label={scheme.level} tone="neutral" icon="flag-outline" />
+          <Badge
+            label={verification.label}
+            tone={verification.tone}
+            icon={scheme.verificationStatus === 'official' ? 'checkmark-circle-outline' : 'alert-circle-outline'}
+          />
+        </View>
+        <View style={styles.viewRow}>
+          <AppText variant="caption" style={styles.viewText}>
+            View details
+          </AppText>
+          <Ionicons name="arrow-forward" size={13} color={colors.primary} />
+        </View>
+      </View>
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
+  card: {
+    padding: spacing.md,
+    gap: spacing.sm,
+  },
   header: {
     flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
+    alignItems: 'flex-start',
+    gap: spacing.sm,
   },
   iconWrap: {
     width: 40,
     height: 40,
-    borderRadius: radii.sm,
+    borderRadius: radii.md,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    marginRight: spacing.md,
+    borderWidth: StyleSheet.hairlineWidth,
     flexShrink: 0,
   },
   headline: {
     flex: 1,
+    minWidth: 0,
+    gap: 2,
   },
   title: {
     color: colors.text,
-    flex: 1,
   },
+  departmentRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   ministry: {
     color: colors.textMuted,
-    marginTop: 2,
+    flexShrink: 1,
   },
   saveButton: {
-    marginLeft: spacing.sm,
-    padding: spacing.xs,
+    padding: 2,
+    flexShrink: 0,
   },
+  pressed: { opacity: 0.6 },
   tagline: {
     color: colors.textSecondary,
-    marginTop: spacing.md,
-    marginHorizontal: spacing.lg,
   },
   benefitRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
-    marginTop: spacing.md,
-    marginHorizontal: spacing.lg,
-    gap: spacing.lg,
+    gap: spacing.md,
   },
   benefit: {
     flex: 1,
+    minWidth: 0,
   },
   benefitLabel: {
     color: colors.textMuted,
@@ -181,27 +226,67 @@ const styles = StyleSheet.create({
   benefitValue: {
     color: colors.primary,
     marginTop: 2,
-    fontSize: 14,
   },
   match: {
-    width: '44%',
+    flex: 1,
+    minWidth: 0,
+    maxWidth: '46%',
   },
+  matchHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4 },
   matchLabel: {
     color: colors.textMuted,
-    marginBottom: 4,
+    marginBottom: 2,
+    flexShrink: 1,
   },
+  matchValue: { color: colors.primary },
   availabilityValue: {
     color: colors.text,
     marginTop: 2,
-    fontSize: 13,
   },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    backgroundColor: colors.surfaceAlt,
+    borderRadius: radii.sm,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 6,
+  },
+  metaItem: { flexDirection: 'row', alignItems: 'center', gap: 5, flex: 1, minWidth: 0 },
+  metaText: { color: colors.textSecondary, flexShrink: 1 },
+  eligibility: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 5,
+  },
+  eligibilityText: { color: colors.textSecondary, flex: 1, minWidth: 0 },
   footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+    paddingTop: spacing.sm,
+  },
+  badges: {
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: spacing.xs,
-    marginHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    marginBottom: spacing.sm,
+    flex: 1,
+    minWidth: 0,
   },
+  viewRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: radii.pill,
+    backgroundColor: colors.primarySoft,
+    flexShrink: 0,
+  },
+  viewText: { color: colors.primary, fontFamily: 'DMSans-SemiBold' },
 });

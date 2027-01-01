@@ -1,114 +1,96 @@
-# Scheme Saathi — UI Design System
+# Scheme Saathi — Design System
 
-A premium, fintech-inspired mobile design system for **Scheme Saathi: One Profile. Many Opportunities!**
-The system is engineered for trust, simplicity, accessibility and transparency — deliberately avoiding
-the dated look of typical government portals.
+**Concept: Modern Bharat × premium technology.** Indian heritage restraint (ivory paper, jali
+lattice, India Gate silhouette, gold rule) combined with fintech clarity (emerald data surfaces,
+crisp figures, honest status chips) and AI-assistant warmth. The app is **predominantly light**;
+dark surfaces appear only inside small accent cards and hero scrims, never as a page background.
 
-## 1. Brand Identity
+All tokens live in `src/theme/` — `colors.ts`, `typography.ts`, `spacing.ts`, `radii.ts`,
+`shadows.ts`. Never hard-code a hex value in a screen.
 
-| Role | Name | Hex | Usage |
-|---|---|---|---|
-| Primary | Deep Emerald Green | `#0B6B4F` | Headlines, primary actions, active states, brand mark |
-| Secondary | Midnight Navy | `#10243E` | Headings on light surfaces, dark cards |
-| Accent | Royal Gold | `#C9942A` | Highlights, high-match emphasis, CTAs, taglines |
-| Background | Warm Ivory | `#FAF8F3` | App canvas |
-| Supporting | Saffron | `#E58033` | Warnings, warm accents, sign-out |
-| Supporting | Light Green | `#D9F0E2` | Success backgrounds, soft accents |
+## Palette
 
-Full token definitions live in [`src/theme/colors.ts`](../src/theme/colors.ts).
+| Token | Hex | Use |
+| --- | --- | --- |
+| `primary` | `#08785B` | Primary actions, progress, positive state |
+| `secondaryGreen` | `#159B72` | Gradient partner, secondary emphasis |
+| `primaryDeep` | `#04402F` | Headings on ivory/gold surfaces |
+| `primarySoft` | `#EAF5EF` | Selected tab pill, icon tiles |
+| `primaryBorder` | `#C4E3D5` | Soft outlines on mint surfaces |
+| `accent` | `#C6A24A` | Premium accents, gold rules, unread markers |
+| `accentBright` | `#E0BE6C` | Gold on dark surfaces only |
+| `accentDark` | `#8A6A16` | Gold **text** on light surfaces (contrast-safe) |
+| `background` | `#FAF9F4` | Warm ivory page background |
+| `surface` | `#FFFFFF` | Cards and sheets |
+| `text` | `#172B3A` | Deep-navy body and titles |
+| `textSecondary` | `#5E6E77` | Body copy on cards |
+| `textMuted` | `#77838A` | Captions, meta, inactive tab icons |
+| `saffron` | `#E9A64B` | Selected highlights, "current" timeline stage |
+| `border` | `#E8EAE6` | Hairlines |
 
-### Accessibility
-- Body text (`#12263F`) on Warm Ivory/white exceeds **WCAG AA** contrast.
-- Royal Gold text uses the accessible dark variant (`#8C6310`) on light surfaces.
-- All interactive elements meet minimum 44pt touch targets.
+Gradients (`gradients` in `colors.ts`): `brand` (primary CTA), `gold` (premium CTA),
+`goldenHour` (heritage sky), `emeraldDusk` (fintech summary tiles, scheme hero), `mint` (quiet cards).
 
-## 2. Typography
+Rules of thumb: green means *progress or positive*; gold means *premium or attention*; saffron
+means *selected*. Never use gold text below `accentDark` on a light surface.
 
-Two typefaces, loaded via `expo-font` (see [`App.tsx`](../App.tsx)):
+## Type scale
 
-- **Plus Jakarta Sans** — display/headings (trustworthy, modern, geometric).
-- **DM Sans** — body/UI text (highly legible at small sizes).
+Plus Jakarta Sans for titles (500/600/700/800), DM Sans for body and numerals (400–700). Fonts are
+loaded once in `App.tsx`.
 
-Scale (defined in [`src/theme/typography.ts`](../src/theme/typography.ts)):
+| Role | Size / line height |
+| --- | --- |
+| Hero / display | 30 / 38 |
+| Page title | 26 / 33 |
+| Section heading | 20 / 26 |
+| Card title | 16 / 22 |
+| Body | 15 / 22 |
+| Small body | 14 / 20 |
+| Caption / meta | 12.5 / 17 |
+| Overline label | 11 / 15, +1.2 tracking, uppercase |
+| Statistic | 28 / 34 (`number`), 19 / 24 (`numberSmall`) |
 
-| Token | Size / Weight | Use |
-|---|---|---|
-| `hero` | 34 / ExtraBold | Splash & hero titles |
-| `display` | 28 / Bold | Page hero, lockup |
-| `title` | 22 / Bold | Screen titles |
-| `subtitle` | 18 / SemiBold | Emphasis sub-text |
-| `heading` | 16 / SemiBold | Card headings |
-| `body` / `bodyMedium` / `bodyBold` | 15 / 400·500·600 | Body copy |
-| `small` / `smallMedium` / `smallBold` | 13 | Secondary text |
-| `caption` | 11.5 / Medium | Labels, meta |
-| `overline` | 10.5 / Bold, tracked | Section eyebrows |
-| `button` | 15 / SemiBold | Button labels |
+Long values (rupee amounts, department names, references) always get their own line or
+`numberOfLines` + `adjustsFontSizeToFit` — never a squeezed column that breaks words vertically.
 
-## 3. Spacing, Radius & Elevation
-
-- **Spacing** (`src/theme/spacing.ts`): 4pt scale — `xs 4`, `sm 8`, `md 12`, `lg 16`, `xl 20`, `xxl 24`, `xxxl 32`.
-- **Radius** (`src/theme/radii.ts`): `xs 6`, `sm 10`, `md 14`, `lg 18`, `xl 22`, `xxl 28`, `pill 999`.
-- **Elevation** (`src/theme/shadows.ts`): subtle tiers — `sm`, `md`, `lg`, `floating`, using native elevation (Android) and shadow props (iOS/web).
-
-## 4. Component Library
-
-Reusable primitives in [`src/components/ui`](../src/components/ui):
-
-| Component | File | Purpose |
-|---|---|---|
-| `Text` (`AppText`) | `Text.tsx` | Type-safe text with the typography scale |
-| `Card` / `CardSection` | `Card.tsx` | Rounded surface with subtle shadow |
-| `Button` / `TextButton` | `Button.tsx` | Primary, secondary, ghost, gold, danger; loading & disabled states |
-| `InputField` / `PasswordField` | `InputField.tsx` | Labelled inputs with hint/error and visibility toggle |
-| `SearchBar` | `SearchBar.tsx` | Rounded search with clear & voice affordances |
-| `FilterChip` | `FilterChip.tsx` | Selectable filter pills |
-| `Badge` | `Badge.tsx` | Tone-mapped status pills |
-| `ProgressIndicator` / `CircleProgress` | `ProgressIndicator.tsx` | Linear & circular progress |
-| `Dialog` | `Dialog.tsx` | Bottom confirmation modal |
-| `Screen` / `ScreenSection` | `Screen.tsx` | Safe-area screen shell |
-| `ScreenHeader` | `ScreenHeader.tsx` | Back-aware top header |
-| `EmptyState` / `LoadingState` | `States.tsx` | Consistent empty & loading surfaces |
-
-Domain components in [`src/components/domain`](../src/components/domain):
+## Components
 
 | Component | Purpose |
-|---|---|
-| `SchemeCard` | Scheme listing with match score, benefit, deadline |
-| `DocumentCard` | Vault document with verification status |
-| `NotificationCard` | Notification with category & unread dot |
-| `ProfileCard` | Profile summary with completion gauge |
-| `ApplicationCard` | Application tracker with stage progress |
+| --- | --- |
+| `ui/Screen` | Safe-area shell, keyboard-aware; scroll mode adds the top inset |
+| `ui/Card` | White hairline surface, soft shadow, press feedback (opacity + 0.995 scale) |
+| `ui/Button` / `TextButton` | Gradient primary/gold, outlined secondary, mint ghost, danger |
+| `ui/SectionHeader` | Title + hint + trailing "See all" action |
+| `ui/StatTile` | Gradient statistic tile (`emerald`/`gold`/`mint`/`plain`), value on its own line |
+| `ui/Timeline` | Vertical stage rail with done / current / pending / blocked dots |
+| `ui/ExpandablePanel` | Animated collapsible section with chevron rotation |
+| `ui/Skeleton`, `SkeletonCard` | Loading shimmer used instead of blank space |
+| `ui/Badge`, `ui/FilterChip`, `ui/ProgressIndicator`, `ui/CircleProgress` | Status, filters, progress |
+| `visuals/HeritageHero` | Hand-authored India Gate vector (tones `dawn`/`emerald`/`ivory`, jali pattern, scrim, rounded) |
 
-Brand asset in [`src/components/brand/Logo.tsx`](../src/components/brand/Logo.tsx):
-emerald shield glyph with a royal gold chevron, used in `Logo` and `BrandLockup`.
+Heritage artwork appears on splash, welcome/auth, the home greeting, discover and profile headers,
+always with a scrim so text keeps contrast. It is never repeated behind every card, and no stock or
+AI-generated monument photography is bundled.
 
-## 5. Navigation Architecture
+## Motion
 
-- **Auth / entry stack** (`src/navigation/RootNavigator.tsx`):
-  `Splash → Welcome → Onboarding | Login | Register → Main`
-- **Bottom tab bar** (`src/navigation/MainTabs.tsx`): **Home · Discover · AI Assistant · Applications · Profile**
-- **Push screens**: Scheme Detail, Application Detail, Document Vault, Document Detail,
-  Profile Edit, Notifications, Settings, Help & Support.
-- All routes are typed via `RootStackParamList` / `MainTabParamList` (`src/navigation/types.ts`).
+RN `Animated` only (no Reanimated in this project): splash entrance and dot breathing, tab pill
+spring, expandable panel fade/slide, typing dots, press scale on cards and buttons, skeleton pulse.
+All loops stop on unmount and every animation uses `useNativeDriver`.
 
-## 6. Screens
+## Honesty rules
 
-1. **Splash** — animated brand mark + tagline.
-2. **Welcome** — hero, value highlights, Get Started / Sign In / Create profile.
-3. **Onboarding** — 4 swipeable slides with animated indicators.
-4. **Login** — validated mobile + password, consent banner, social-style entry.
-5. **Registration** — sectioned profile form with consent checkbox.
-6. **Home dashboard** — greeting, profile, quick actions, in-focus tracker, suggestions, alerts.
-7. **Discover** — search, category filters, sorting, highest-match hero, empty states.
-8. **Profile** — verified details, completion gauge, menu, document summary.
-9. **AI Assistant** — chat UI with suggestion chips and illustrative replies.
-10. **Document Vault** — filterable document list with verification status and actions.
+Every simulated surface keeps its label: `SIMULATED`, `DEMO`, `INDICATIVE`, `UNVERIFIED DEMO`.
+Eligibility, deadlines and payment history never claim government verification. Payment statuses are
+derived from the local demo ledger — hash-verified chain events show as *Successful*, self-reported
+entries as *Pending*, and no failed credits exist in the demo.
 
-Plus detail screens: Scheme Detail, Application Detail, Document Detail, Profile Edit,
-Notifications, Settings, Help & Support — all navigable, no dead buttons.
+## Accessibility & responsiveness
 
-## 7. Sample Content
-
-Realistic sample data lives in [`src/data`](../src/data): schemes, documents, applications,
-notifications, profile and onboarding slides. All content is illustrative; eligibility and
-benefits must always be confirmed on official government portals.
+- Every icon-only control has an `accessibilityLabel`; selected tabs expose `accessibilityState`.
+- Text styles use `numberOfLines` + flexible wrappers (`flex: 1`, `minWidth: 0`) to survive 320 pt
+  widths and long Devanagari strings.
+- Screen content clears the tab bar (`paddingBottom: spacing.xxxxl`) and all scroll areas use the
+  safe-area top inset.
+- Minimum touch target 44 × 44.

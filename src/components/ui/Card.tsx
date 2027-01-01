@@ -57,8 +57,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.xl,
   },
   pressed: {
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    opacity: 0.94,
+    transform: [{ scale: 0.995 }],
   },
 });

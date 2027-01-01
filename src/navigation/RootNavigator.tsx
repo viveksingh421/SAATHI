@@ -28,6 +28,7 @@ import GrievanceAssistanceScreen from '../screens/main/GrievanceAssistanceScreen
 import TrackedApplicationFormScreen from '../screens/main/TrackedApplicationFormScreen';
 import PaymentLedgerScreen from '../screens/main/PaymentLedgerScreen';
 import { useAuth } from '../hooks/useAuth';
+import { colors } from '../theme/colors';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -47,7 +48,14 @@ export default function RootNavigator() {
   const signedIn = status === 'signedIn' && user !== null;
 
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator
+      screenOptions={{
+        headerShown: false,
+        animation: 'slide_from_right',
+        animationDuration: 220,
+        contentStyle: { backgroundColor: colors.background },
+      }}
+    >
       {showSplash ? (
         <Stack.Screen name="Splash">{() => <SplashScreen onFinish={onSplashFinish} />}</Stack.Screen>
       ) : !signedIn ? (
