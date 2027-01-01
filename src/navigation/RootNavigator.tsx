@@ -15,6 +15,7 @@ import DocumentVaultScreen from '../screens/main/DocumentVaultScreen';
 import DocumentDetailScreen from '../screens/main/DocumentDetailScreen';
 import DocumentUploadScreen from '../screens/main/DocumentUploadScreen';
 import DocumentCheckerScreen from '../screens/main/DocumentCheckerScreen';
+import ApplicationAutofillScreen from '../screens/main/ApplicationAutofillScreen';
 import PortfolioScreen from '../screens/portfolio/PortfolioScreen';
 import PortfolioWizardScreen from '../screens/portfolio/PortfolioWizardScreen';
 import PortfolioConsentScreen from '../screens/portfolio/PortfolioConsentScreen';
@@ -132,6 +133,8 @@ export default function RootNavigator() {
           <Stack.Screen name="DocumentUpload">{() => <DocumentUploadScreen />}</Stack.Screen>
 
           <Stack.Screen name="DocumentChecker">{() => <DocumentCheckerScreen />}</Stack.Screen>
+
+          <Stack.Screen name="ApplicationAutofill">{() => <ApplicationAutofillScreen />}</Stack.Screen>
 
           <Stack.Screen name="Portfolio">
             {({ navigation }) => (

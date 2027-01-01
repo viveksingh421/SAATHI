@@ -166,6 +166,13 @@ export default function DocumentVaultScreen() {
         fullWidth
         icon="clipboard-outline"
       />
+      <Button
+        title="Prepare an application with smart autofill"
+        onPress={() => navigation.navigate('ApplicationAutofill')}
+        variant="ghost"
+        fullWidth
+        icon="sparkles-outline"
+      />
 
       <Card style={styles.noteCard}>
         <Ionicons name="lock-closed-outline" size={16} color={colors.textMuted} />

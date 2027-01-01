@@ -282,3 +282,25 @@ class SchemeChangeNotification(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class ApplicationDraft(Base):
+    """A consent-based, user-reviewed sample application draft (Phase 8 / Feature 8).
+
+    Values come from the user's consented portfolio and verified vault documents.
+    `overrides_json` holds only user-entered corrections. Nothing here is submitted
+    to a government portal; approval records the citizen's own review.
+    """
+
+    __tablename__ = "application_drafts"
+    __table_args__ = (UniqueConstraint("user_id", "scheme_id", name="uq_autofill_user_scheme"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    scheme_id: Mapped[str] = mapped_column(String(80), index=True)
+    status: Mapped[str] = mapped_column(String(16), default="draft", index=True)  # draft|approved
+    overrides_json: Mapped[str] = mapped_column(String(6000), default="{}")
+    consent_autofill_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

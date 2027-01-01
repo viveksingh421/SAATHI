@@ -52,6 +52,11 @@ export const endpoints = {
     list: '/v1/notifications',
     markRead: (id: string) => `/v1/notifications/${id}/read`,
   },
+  autofill: {
+    drafts: '/v1/autofill/drafts',
+    draft: (schemeId: string) => `/v1/autofill/drafts/${schemeId}`,
+    approve: (schemeId: string) => `/v1/autofill/drafts/${schemeId}/approve`,
+  },
   schemeChanges: {
     list: '/v1/scheme-changes',
     detail: (id: string) => `/v1/scheme-changes/${id}`,
