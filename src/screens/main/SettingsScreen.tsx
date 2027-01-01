@@ -79,8 +79,8 @@ export default function SettingsScreen() {
           </AppText>
           <AppText variant="caption" style={styles.noticeBody}>
             {env.isBackendConfigured
-              ? `Connected to ${env.apiBaseUrl} (${env.environment}).`
-              : `No API base URL set. This build runs on the UI foundation. Set EXPO_PUBLIC_API_BASE_URL to connect.`}
+              ? `Using ${env.apiBaseUrl} — ${env.apiBaseUrlNote} (${env.environment}).`
+              : `No API base URL could be determined. Set EXPO_PUBLIC_API_BASE_URL to your backend, e.g. http://192.168.1.50:8000, then restart with npx expo start -c.`}
           </AppText>
         </View>
         <Badge label={env.environment} tone="neutral" />

@@ -130,7 +130,8 @@ async function send<T>(path: string, options: RequestOptions, tokenOverride?: st
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   if (!env.apiBaseUrl) {
     throw new ApiError(
-      'The Scheme Saathi server is not configured for this build. Set EXPO_PUBLIC_API_BASE_URL.',
+      'This build does not know where the Scheme Saathi server is. Set EXPO_PUBLIC_API_BASE_URL '
+        + '(for a phone use http://<your-computer-LAN-IP>:8000) and restart with `npx expo start -c`.',
       'NOT_CONFIGURED',
     );
   }

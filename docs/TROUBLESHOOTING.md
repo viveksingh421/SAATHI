@@ -66,16 +66,33 @@ implemented.
 resolution (which used to strip `scheme`, permissions and plugins from the resolved config).
 If you want the fallback, `npm install` restores it (`dotenv` is declared in `package.json`).
 
-## Android network error / cannot reach the API
+## `The Scheme Saathi server is not configured for this build`
 
-`EXPO_PUBLIC_API_BASE_URL` is inlined at bundle time and must be reachable **from the device**, not
-from your laptop:
+This appeared on the very first screen when `EXPO_PUBLIC_API_BASE_URL` was unset — a missing `.env`
+made the app unusable. The app now **derives** the backend address when the variable is absent
+(`src/config/apiBaseUrl.ts`), so `npm start` works out of the box:
 
-- Android emulator: `http://10.0.2.2:8000`
-- Physical device: `http://<your-LAN-IP>:8000` (same Wi-Fi; the API must bind `0.0.0.0`)
-- Web: `http://localhost:8000` (add the dev origin to `CORS_ORIGINS` on the backend)
+| Where it runs              | Derived backend                  |
+|----------------------------|----------------------------------|
+| Expo Go / dev client       | `http://<Metro LAN host>:8000`   |
+| Web on Expo dev ports      | `http://localhost:8000`          |
+| Web behind a proxy/host    | the page's own origin            |
+| Android emulator           | `http://10.0.2.2:8000`           |
+| iOS simulator              | `http://localhost:8000`          |
+| Production native bundle   | none — must be configured        |
 
-Restart with `npx expo start -c` after changing `.env`.
+Settings shows the resolved URL and why it was chosen ("auto: Expo dev server", "configured", …).
+Set `EXPO_PUBLIC_API_BASE_URL` to override, and restart with `npx expo start -c` — it is inlined at
+bundle time. The address must be reachable **from the device**, not from your laptop:
+
+- Physical device: `http://<your-LAN-IP>:8000` (same Wi-Fi; run uvicorn on `0.0.0.0`)
+- Web: add the dev origin to the backend's `CORS_ORIGINS`
+- Android emulator: `10.0.2.2` is the host machine's alias; `localhost` inside the emulator is the
+  emulator itself.
+
+If the backend is unreachable you now get "Unable to reach the server…" instead of the configuration
+error, which means the address was resolved but the request failed — check the server, the port and
+the Wi-Fi network.
 
 ## Reminders do not appear as device notifications
 
