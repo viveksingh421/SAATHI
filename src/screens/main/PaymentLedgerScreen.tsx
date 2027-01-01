@@ -248,7 +248,7 @@ export default function PaymentLedgerScreen() {
     );
 
   return (
-    <Screen scroll contentContainerStyle={styles.content}>
+    <Screen scroll contentContainerStyle={styles.content} maxWidth={980}>
       <ScreenHeader title="Payments" subtitle="Simulated ledger & self-reported entries" />
 
       {/* Fintech summary */}

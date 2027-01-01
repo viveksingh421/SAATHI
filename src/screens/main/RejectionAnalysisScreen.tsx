@@ -121,7 +121,7 @@ export default function RejectionAnalysisScreen() {
   const docSummary = result?.documentChecklist?.summary;
 
   return (
-    <Screen scroll contentContainerStyle={styles.content}>
+    <Screen scroll contentContainerStyle={styles.content} maxWidth={900}>
       <ScreenHeader title="Rejection analysis" subtitle="Understand the reason and plan your correction" />
 
       <StatusBanner

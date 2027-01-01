@@ -16,6 +16,8 @@ import { Card } from '../../components/ui/Card';
 import { TextButton } from '../../components/ui/Button';
 import { SectionHeader } from '../../components/ui/SectionHeader';
 import { HeritageScene } from '../../components/visuals/HeritageScene';
+import { Columns } from '../../components/ui/Columns';
+import { useResponsive } from '../../hooks/useResponsive';
 import { schemeApi } from '../../services/schemeApi';
 import {
   errorMessage,
@@ -67,6 +69,7 @@ const STATE_OPTIONS = [
 /** Scheme discovery: heritage header, full-text search, category chips, structured filters and sorting. */
 export default function DiscoverScreen() {
   const navigation = useNavigation<any>();
+  const { isMobile, cardColumns } = useResponsive();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string>('All');
   const [sort, setSort] = useState<SortMode>('Relevance');
@@ -146,7 +149,11 @@ export default function DiscoverScreen() {
 
   return (
     <Screen scroll contentContainerStyle={styles.content}>
-      <HeritageScene variant={scholarshipsOnly ? 'scholarship' : 'redFort'} height={152}>
+      <HeritageScene
+        variant={scholarshipsOnly ? 'scholarship' : 'redFort'}
+        aspect={isMobile ? 2.3 : 3.6}
+        maxHeight={isMobile ? 160 : 240}
+      >
         <View style={styles.headerContent}>
           <AppText variant="overline" style={styles.headerEyebrow}>
             SCHEME DIRECTORY
@@ -261,15 +268,19 @@ export default function DiscoverScreen() {
       {/* Categories */}
       <View style={styles.section}>
         <SectionHeader title="Browse by category" icon="grid-outline" />
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chipRow}
-        >
-          {['All', ...schemeCategories].map((item) => (
-            <FilterChip key={item} label={item} selected={category === item} onPress={() => setCategory(item)} />
-          ))}
-        </ScrollView>
+        {isMobile ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+            {['All', ...schemeCategories].map((item) => (
+              <FilterChip key={item} label={item} selected={category === item} onPress={() => setCategory(item)} />
+            ))}
+          </ScrollView>
+        ) : (
+          <View style={styles.chipWrap}>
+            {['All', ...schemeCategories].map((item) => (
+              <FilterChip key={item} label={item} selected={category === item} onPress={() => setCategory(item)} />
+            ))}
+          </View>
+        )}
       </View>
 
       {recent.items.length > 0 && !query ? (
@@ -297,11 +308,11 @@ export default function DiscoverScreen() {
         <AppText variant="caption" style={styles.sortLabel}>
           Sort by
         </AppText>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+        <View style={styles.chipWrap}>
           {(Object.keys(SORT_VALUES) as SortMode[]).map((mode) => (
             <FilterChip key={mode} label={mode} selected={sort === mode} onPress={() => setSort(mode)} />
           ))}
-        </ScrollView>
+        </View>
       </View>
 
       {loading && !data ? (
@@ -323,7 +334,7 @@ export default function DiscoverScreen() {
           onAction={clearFilters}
         />
       ) : (
-        <View style={styles.list}>
+        <Columns columns={cardColumns} gap={spacing.md}>
           {items.map((scheme) => (
             <SchemeCard
               key={scheme.id}
@@ -336,7 +347,7 @@ export default function DiscoverScreen() {
           <AppText variant="caption" style={styles.notice}>
             {schemeNotice}
           </AppText>
-        </View>
+        </Columns>
       )}
     </Screen>
   );
@@ -431,6 +442,11 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingRight: spacing.lg,
     alignItems: 'center',
+  },
+  chipWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
   },
   recentRow: {
     gap: spacing.sm,

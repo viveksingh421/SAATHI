@@ -287,7 +287,7 @@ export default function SchemeChangesScreen() {
   };
 
   return (
-    <Screen scroll contentContainerStyle={styles.content}>
+    <Screen scroll maxWidth={900} contentContainerStyle={styles.content}>
       <ScreenHeader
         title="Scheme changes"
         subtitle={`${changes.unreadCount} unread change alert${changes.unreadCount === 1 ? '' : 's'}`}

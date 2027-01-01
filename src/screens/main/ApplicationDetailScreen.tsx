@@ -76,7 +76,7 @@ export default function ApplicationDetailScreen({ route }: { route: RouteProp<Ro
   };
 
   return (
-    <Screen scroll contentContainerStyle={styles.content}>
+    <Screen scroll maxWidth={900} contentContainerStyle={styles.content}>
       <ScreenHeader title="Tracked application" subtitle={application?.applicationReference} />
       {error ? <StatusBanner tone="error" message={error} /> : null}
       {loading ? (

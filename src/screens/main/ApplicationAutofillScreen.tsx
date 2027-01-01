@@ -198,7 +198,7 @@ export default function ApplicationAutofillScreen() {
   const docSummary = draft?.documents.summary;
 
   return (
-    <Screen scroll contentContainerStyle={styles.content}>
+    <Screen scroll maxWidth={820} contentContainerStyle={styles.content}>
       <ScreenHeader
         title="Prepare application"
         subtitle="Smart autofill from your portfolio & verified vault"

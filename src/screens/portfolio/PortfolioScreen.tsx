@@ -36,7 +36,7 @@ export default function PortfolioScreen({
 
   if (loading && !view) {
     return (
-      <Screen scroll contentContainerStyle={styles.content}>
+      <Screen scroll contentContainerStyle={styles.content} maxWidth={940}>
         <ScreenHeader title="My Portfolio" subtitle="One profile. Many opportunities." onBack={onBack} />
         <LoadingState label="Loading your portfolio" />
       </Screen>

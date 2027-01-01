@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MainTabParamList } from './types';
+import { useResponsive } from '../hooks/useResponsive';
 import { AppText } from '../components/ui/Text';
 import { colors } from '../theme/colors';
 import HomeScreen from '../screens/main/HomeScreen';
@@ -131,7 +132,12 @@ function TabItem({
 /** Primary bottom navigation: Home, Discover, AI Assistant, Applications, Profile. */
 export default function MainTabs() {
   const insets = useSafeAreaInsets();
+  const { isMobile, width } = useResponsive();
   const bottomPad = Math.max(insets.bottom, 8);
+
+  // Desktop / tablet: a centred floating pill instead of an edge-to-edge phone bar.
+  const floatingWidth = Math.min(720, width - 64);
+  const desktopBar = !isMobile;
 
   return (
     <Tab.Navigator
@@ -141,10 +147,22 @@ export default function MainTabs() {
         tabBarShowLabel: false,
         tabBarStyle: [
           styles.tabBar,
-          {
-            paddingBottom: bottomPad,
-            height: 62 + bottomPad,
-          },
+          desktopBar
+            ? {
+                width: floatingWidth,
+                left: (width - floatingWidth) / 2,
+                bottom: 18,
+                height: 66,
+                paddingBottom: 0,
+                borderRadius: 33,
+                borderTopWidth: StyleSheet.hairlineWidth,
+                borderWidth: StyleSheet.hairlineWidth,
+                ...styles.tabBarFloating,
+              }
+            : {
+                paddingBottom: bottomPad,
+                height: 62 + bottomPad,
+              },
         ],
       }}
     >
@@ -175,6 +193,15 @@ export default function MainTabs() {
 }
 
 const styles = StyleSheet.create({
+  tabBarFloating: {
+    position: 'absolute',
+    borderColor: colors.border,
+    shadowColor: colors.secondary,
+    shadowOpacity: 0.12,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: Platform.OS === 'android' ? 10 : 0,
+  },
   tabBar: {
     backgroundColor: colors.surface,
     borderTopColor: colors.border,

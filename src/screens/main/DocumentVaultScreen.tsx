@@ -12,6 +12,8 @@ import { Badge } from '../../components/ui/Badge';
 import { FilterChip } from '../../components/ui/FilterChip';
 import { StatTile } from '../../components/ui/StatTile';
 import { HeritageScene } from '../../components/visuals/HeritageScene';
+import { Columns } from '../../components/ui/Columns';
+import { useResponsive } from '../../hooks/useResponsive';
 import { SearchBar } from '../../components/ui/SearchBar';
 import { DocumentCard } from '../../components/domain/DocumentCard';
 import { EmptyState, LoadingState } from '../../components/ui/States';
@@ -24,6 +26,7 @@ import { spacing } from '../../theme/spacing';
 /** Document vault: search, category filters, verification status and upload entry points. */
 export default function DocumentVaultScreen() {
   const navigation = useNavigation<any>();
+  const { cardColumns } = useResponsive();
   const [filter, setFilter] = useState<string>('All');
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
@@ -55,7 +58,7 @@ export default function DocumentVaultScreen() {
     navigation.navigate('DocumentDetail', { documentId: document.id });
 
   return (
-    <Screen scroll contentContainerStyle={styles.content}>
+    <Screen scroll contentContainerStyle={styles.content} maxWidth={980}>
       <ScreenHeader title="Document Vault" subtitle="Encrypted storage, only you can open these" />
 
       <View style={styles.summaryRow}>
@@ -121,7 +124,7 @@ export default function DocumentVaultScreen() {
         />
       ) : totalDocs === 0 && !debouncedQuery && filter === 'All' ? (
         <>
-          <HeritageScene variant="vault" height={142} />
+          <HeritageScene variant="vault" aspect={3} maxHeight={180} />
           <EmptyState
             title="Your vault is empty"
             description="Upload your Aadhaar, income certificate, marksheets and other documents once — then reuse them for every scheme. Files are encrypted on the server and only visible to you."
@@ -142,7 +145,7 @@ export default function DocumentVaultScreen() {
           }}
         />
       ) : (
-        <View style={styles.list}>
+        <Columns columns={cardColumns > 2 ? 2 : cardColumns} gap={spacing.md}>
           {viewDocs.map((document) => (
             <DocumentCard
               key={document.id}
@@ -151,7 +154,7 @@ export default function DocumentVaultScreen() {
               onAction={openDocument}
             />
           ))}
-        </View>
+        </Columns>
       )}
 
       <Button

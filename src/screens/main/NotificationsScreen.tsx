@@ -11,6 +11,8 @@ import { Badge } from '../../components/ui/Badge';
 import { FilterChip } from '../../components/ui/FilterChip';
 import { StatusBanner } from '../../components/ui/StatusBanner';
 import { NotificationCard } from '../../components/domain/NotificationCard';
+import { Columns } from '../../components/ui/Columns';
+import { useResponsive } from '../../hooks/useResponsive';
 import { EmptyState, LoadingState } from '../../components/ui/States';
 import { useSchemeChanges } from '../../hooks/useSchemeChanges';
 import { reminderApi, type ReminderItem } from '../../services/reminderApi';
@@ -35,6 +37,7 @@ function toneForSeverity(severity: ReminderItem['severity']) {
 /** Notifications hub: backend-generated reminders + scheme-change alerts. */
 export default function NotificationsScreen() {
   const navigation = useNavigation<any>();
+  const { cardColumns } = useResponsive();
   const [filter, setFilter] = useState<(typeof filters)[number]>('All');
   const [reminders, setReminders] = useState<ReminderItem[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
@@ -201,7 +204,7 @@ export default function NotificationsScreen() {
           onAction={() => navigation.navigate('Discover')}
         />
       ) : (
-        <View style={styles.list}>
+        <Columns columns={cardColumns > 2 ? 2 : cardColumns} gap={spacing.sm}>
           {filteredReminders.map((item) => (
             <Card key={item.id} style={styles.reminderCard}>
               <View style={styles.rowBetween}>
@@ -241,7 +244,7 @@ export default function NotificationsScreen() {
               }}
             />
           ))}
-        </View>
+        </Columns>
       )}
 
       <Card style={styles.settingsCard}>

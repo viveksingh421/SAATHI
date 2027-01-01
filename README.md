@@ -6,6 +6,25 @@ Scheme Saathi is an intelligent mobile application designed to help citizens dis
 
 ---
 
+## 📐 Phase 17 — Responsive Phone + Desktop Layouts (Implemented)
+
+The same codebase now renders a genuine phone UI and a genuine desktop/web UI instead of a
+stretched phone screen.
+
+- **Breakpoints** — `src/theme/responsive.ts` (`< 640` mobile, `640–1023` tablet, `≥ 1024` desktop,
+  `≥ 1440` wide) read through `useResponsive()`, so screens never measure the window themselves.
+- **Centred shell** — `Screen` centres content in a 1120 px column (forms and reading screens cap
+  tighter, 720–900 px) and clears the floating tab bar on wide screens.
+- **Real grids** — `Columns` turns card lists into 2-up (tablet) and 3-up (desktop) wrapping grids
+  with `minWidth: 0` cells, so long labels and rupee amounts never overflow.
+- **Two-panel dashboards** — Home, Profile, Discover and Notifications pair a hero/summary with the
+  list beside it once there is room.
+- **Adaptive art** — `HeritageScene` derived its height from its own measured width, so hero
+  illustrations keep their proportions at every column width.
+- **Navigation** — the bottom tab bar becomes a centred floating pill on tablet and desktop.
+
+---
+
 ## 🖼️ Phase 16 — Heritage Illustration Set (Implemented)
 
 The single India Gate vector from Phase 15 is replaced by **eight hand-authored heritage scenes**

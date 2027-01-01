@@ -20,17 +20,19 @@ export default function OnboardingScreen() {
   const auth = useAuth();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  // Cap the pager width so a desktop window does not stretch each slide to 1500 px.
+  const slideWidth = Math.min(width, 720);
   const [index, setIndex] = useState(0);
   const [finishing, setFinishing] = useState(false);
   const scrollRef = useRef<React.ElementRef<typeof ScrollView>>(null);
   const isLast = index === onboardingSteps.length - 1;
 
   const onMomentumEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    setIndex(Math.round(e.nativeEvent.contentOffset.x / width));
+    setIndex(Math.round(e.nativeEvent.contentOffset.x / slideWidth));
   };
 
   const goTo = (target: number) => {
-    scrollRef.current?.scrollTo({ x: target * width, animated: true });
+    scrollRef.current?.scrollTo({ x: target * slideWidth, animated: true });
     setIndex(target);
   };
 
@@ -67,11 +69,11 @@ export default function OnboardingScreen() {
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         onMomentumScrollEnd={onMomentumEnd}
-        style={styles.scroll}
+        style={[styles.scroll, { width: slideWidth, alignSelf: 'center' }]}
         accessibilityLabel="Onboarding steps"
       >
         {onboardingSteps.map((step) => (
-          <View key={step.id} style={[styles.slide, { width }]}>
+          <View key={step.id} style={[styles.slide, { width: slideWidth }]}>
             <LinearGradient
               colors={gradients.mint}
               start={{ x: 0, y: 0 }}
@@ -125,6 +127,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
+    alignItems: 'center',
   },
   header: {
     flexDirection: 'row',
@@ -132,6 +135,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: spacing.xl,
     height: 40,
+    width: '100%',
+    maxWidth: 720,
   },
   stepPill: {
     paddingHorizontal: 10,
@@ -184,6 +189,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     marginTop: spacing.xl,
     gap: spacing.md,
+    width: '100%',
+    maxWidth: 720,
   },
   note: { color: colors.textMuted, textAlign: 'center' },
 });

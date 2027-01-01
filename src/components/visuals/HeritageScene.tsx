@@ -1,5 +1,5 @@
-import React, { useId } from 'react';
-import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import React, { useId, useState } from 'react';
+import { LayoutChangeEvent, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, Polygon, Rect, Stop } from 'react-native-svg';
 
 import { buildScene, type Gradient, type HeritageVariant, type Shape } from './heritageArt';
@@ -10,7 +10,16 @@ export type { HeritageVariant };
 
 export type HeritageSceneProps = {
   variant?: HeritageVariant;
+  /** Fixed height. Ignored when `aspect` is provided. */
   height?: number;
+  /**
+   * Width ÷ height of the artwork band. When set, the scene derives its own height from the
+   * measured width (clamped by `maxHeight`), so a wide desktop column never stretches the
+   * illustration into a letterbox sliver.
+   */
+  aspect?: number;
+  maxHeight?: number;
+  minHeight?: number;
   /** Rounded corners; set false when the scene is flush with the screen edges. */
   rounded?: boolean;
   /** Extra ivory veil over the artwork so overlaid text keeps contrast. */
@@ -143,6 +152,9 @@ function renderShape(shape: Shape, prefix: string, key: string) {
 export function HeritageScene({
   variant = 'gateMist',
   height = 180,
+  aspect,
+  maxHeight = 420,
+  minHeight = 96,
   rounded = true,
   scrim = false,
   style,
@@ -151,9 +163,28 @@ export function HeritageScene({
   const rawId = useId();
   const prefix = rawId.replace(/[^a-zA-Z0-9_-]/g, '');
   const scene = buildScene(variant);
+  const [measured, setMeasured] = useState(0);
+
+  const onLayout = (event: LayoutChangeEvent) => {
+    const next = Math.round(event.nativeEvent.layout.width);
+    setMeasured((previous) => (Math.abs(previous - next) > 1 ? next : previous));
+  };
+
+  // With an aspect ratio the scene owns its height; otherwise the caller's height is used.
+  const resolvedHeight = aspect
+    ? measured > 0
+      ? Math.max(minHeight, Math.min(maxHeight, Math.round(measured / aspect)))
+      : height
+    : height;
 
   return (
-    <View style={[styles.wrap, rounded && styles.rounded, { height }, style]} accessible accessibilityRole="image" accessibilityLabel={scene.label}>
+    <View
+      onLayout={aspect ? onLayout : undefined}
+      style={[styles.wrap, rounded && styles.rounded, { height: resolvedHeight }, style]}
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={scene.label}
+    >
       <Svg width="100%" height="100%" viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} preserveAspectRatio="xMidYMid slice">
         <Defs>{scene.gradients.map((gradient) => renderGradient(gradient, prefix))}</Defs>
         <G>{scene.shapes.map((shape, index) => renderShape(shape, prefix, `${variant}-${index}`))}</G>

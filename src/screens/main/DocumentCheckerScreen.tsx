@@ -91,7 +91,7 @@ export default function DocumentCheckerScreen() {
     navigation.navigate('DocumentUpload', { category: item.category === 'other' ? undefined : item.category });
 
   return (
-    <Screen scroll contentContainerStyle={styles.content}>
+    <Screen scroll maxWidth={860} contentContainerStyle={styles.content}>
       <ScreenHeader
         title="Document checker"
         subtitle="Compare a scheme's list with your vault before you apply"

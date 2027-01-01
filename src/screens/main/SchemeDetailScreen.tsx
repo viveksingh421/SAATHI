@@ -124,7 +124,7 @@ export default function SchemeDetailScreen({ route }: { route: RouteProp<RootSta
 
   if (loadError && !scheme) {
     return (
-      <Screen scroll contentContainerStyle={styles.content}>
+      <Screen scroll contentContainerStyle={styles.content} maxWidth={940}>
         <ScreenHeader title="Scheme Details" />
         <EmptyState
           icon="cloud-offline-outline"

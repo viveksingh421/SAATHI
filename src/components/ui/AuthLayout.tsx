@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from './Text';
 import { Logo } from '../brand/Logo';
 import { HeritageScene } from '../visuals/HeritageScene';
+import { useResponsive } from '../../hooks/useResponsive';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/radii';
 import { spacing } from '../../theme/spacing';
@@ -26,14 +27,16 @@ export function AuthLayout({
   children: React.ReactNode;
 }) {
   const insets = useSafeAreaInsets();
+  const { isMobile } = useResponsive();
   return (
     <KeyboardAvoidingView
       style={styles.flex}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top : 0}
     >
-      <View style={[styles.flex, { paddingTop: insets.top }]}>
-        <HeritageScene variant="chakra" height={onBack ? 158 : 142} scrim>
+      <View style={[styles.flex, { paddingTop: insets.top, alignItems: 'center' }]}>
+        <View style={[styles.column, !isMobile && styles.columnWide]}>
+        <HeritageScene variant="chakra" aspect={isMobile ? 2.5 : 3.4} maxHeight={isMobile ? 160 : 210} scrim rounded={isMobile}>
           <View style={styles.headerContent}>
             <View style={styles.topRow}>
               {onBack ? (
@@ -76,13 +79,23 @@ export function AuthLayout({
         >
           {children}
         </ScrollView>
+        </View>
       </View>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: colors.background },
+  flex: { flex: 1, backgroundColor: colors.background, width: '100%' },
+  column: { flex: 1, width: '100%' },
+  columnWide: {
+    maxWidth: 520,
+    marginVertical: spacing.lg,
+    borderRadius: radii.xxl,
+    overflow: 'hidden',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+  },
   headerContent: {
     flex: 1,
     justifyContent: 'space-between',

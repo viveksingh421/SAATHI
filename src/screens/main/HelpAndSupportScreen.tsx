@@ -55,7 +55,7 @@ export default function HelpAndSupportScreen() {
   const navigation = useNavigation<any>();
 
   return (
-    <Screen scroll contentContainerStyle={styles.content}>
+    <Screen scroll contentContainerStyle={styles.content} maxWidth={900}>
       <ScreenHeader title="Help & Support" />
 
       <Card style={styles.contactCard}>

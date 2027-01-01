@@ -121,3 +121,35 @@ entries as *Pending*, and no failed credits exist in the demo.
 - Screen content clears the tab bar (`paddingBottom: spacing.xxxxl`) and all scroll areas use the
   safe-area top inset.
 - Minimum touch target 44 × 44.
+
+## Responsive layout (phone · tablet · desktop/web)
+
+Breakpoints live in `src/theme/responsive.ts` and are read at runtime through
+`useResponsive()` (`src/hooks/useResponsive.ts`). Nothing measures the window inside a screen.
+
+| Class | Width | Behaviour |
+|-------|-------|-----------|
+| mobile | `< 640` | Full-width single column, bottom tab bar |
+| tablet | `640 – 1023` | Centred column, 2-up card grids, 2-panel dashboards |
+| desktop | `1024 – 1439` | Centred 1120 px column, 3-up cards, floating pill tab bar |
+| wide | `≥ 1440` | Same as desktop; content stays capped at 1120 px |
+
+**Shell.** `Screen` centres its children in a max-width column (`maxWidth` prop overrides the
+1120 px default) and moves the vertical `gap` from `contentContainerStyle` onto that column. Forms
+and reading screens pass a narrower cap (720–900 px); dashboards keep 1120 px. On non-mobile widths
+the shell adds `paddingBottom: 132` so content clears the floating tab bar.
+
+**Grids.** `Columns` (`src/components/ui/Columns.tsx`) is a wrapping flex group — 2 columns use a
+`48.5%` basis, 3 columns `31.5%`, each child wrapped in a `minWidth: 0` cell so long labels and
+rupee amounts cannot force a horizontal overflow. Use `cardColumns` (1 / 2 / 3) for card lists and
+`panelColumns` (1 / 2) for side-by-side dashboard panels.
+
+**Art.** `HeritageScene` takes `aspect` / `maxHeight` / `minHeight`; it measures its own width and
+derives the height, so a hero stays a hero instead of collapsing into a letterbox sliver when the
+column gets wide.
+
+**Navigation.** `MainTabs` renders the phone bar under 640 px and a centred floating pill
+(`min(720, width - 64)`, 18 px from the bottom) above it.
+
+Verify by resizing the browser: the app should read as a desktop product at 1280 px, not a
+stretched phone UI, and stay perfectly usable at 360 px.
