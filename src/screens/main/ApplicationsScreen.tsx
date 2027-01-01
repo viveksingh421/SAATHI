@@ -74,6 +74,11 @@ export default function ApplicationsScreen() {
         <AppText variant="caption" style={styles.noticeText}>
           Application statuses in this build are illustrative. Live tracking requires authorised government API integration.
         </AppText>
+        <TextButton
+          title="Analyse a rejection notice"
+          icon="alert-circle-outline"
+          onPress={() => navigation.navigate('RejectionAnalysis')}
+        />
       </Card>
 
       <View style={styles.filterRow}>

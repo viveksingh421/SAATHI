@@ -6,6 +6,38 @@ Scheme Saathi is an intelligent mobile application designed to help citizens dis
 
 ---
 
+## 🔍 Phase 9 — AI-Powered Rejection Analysis (Implemented)
+
+Feature 9: explain a rejection notice or pasted reason while strictly separating **confirmed reasons**
+from **AI-generated possibilities**.
+
+- **Confirmed reasons** (`backend/app/rejection/rules.py`): 14 conservative patterns extract only
+  reasons explicitly present in the citizen's text or readable notice, each with the short quoted
+  wording, a plain-language explanation and a corrective action.
+- **Possible causes**: indicative checks against consented portfolio facts and vault document
+  status, plus optional server-side Gemini suggestions (max 3 general possibilities, labelled
+  `ai_possibility`). Every response carries `isOfficialDecision: false` and a disclaimer that only
+  the scheme authority decides.
+- **Notice upload**: PDF/JPG/PNG validated by magic bytes and read in memory via the vault OCR
+  pipeline — no file or raw OCR text is stored. Unreadable notices return `unable_to_read` with
+  honest guidance.
+- **Output**: ordered next steps, `POST /v1/documents/checklist` document readiness, official
+  portal/nodal/helpdesk channels, and owner-scoped analysis history.
+- **API** (`/v1/rejection`): `POST /analyze`, `POST /analyze-notice`, `GET/DELETE /analyses`,
+  `GET /analyses/{id}`.
+- **Mobile**: `RejectionAnalysisScreen` linked from My Applications, Application Detail and
+  Help & Support.
+
+```bash
+cd backend && python -m pytest tests/test_rejection.py -q   # 7 new tests
+cd backend && python -m pytest -q                           # 147 total
+cd .. && npm run typecheck
+```
+
+See `docs/PHASE9_REJECTION_ANALYSIS.md` for the extraction rules, API contract and demo walkthrough.
+
+---
+
 ## ✍️ Phase 8 — Smart Autofill for Sample Application Drafts (Implemented)
 
 Completes Feature 8 on top of the Phase 6 encrypted vault: consent-based reuse of verified

@@ -3,6 +3,7 @@ import {
   Pressable,
   StyleProp,
   StyleSheet,
+  TextStyle,
   TextInput,
   TextInputProps,
   View,
@@ -22,12 +23,14 @@ export interface InputFieldProps extends Omit<TextInputProps, 'style'> {
   hint?: string;
   rightAccessory?: React.ReactNode;
   containerStyle?: StyleProp<ViewStyle>;
+  /** Optional override for the inner TextInput style (e.g. multiline height). */
+  inputStyle?: StyleProp<TextStyle>;
   onSubmitField?: () => void;
 }
 
 /** Accessible text input with optional label, hint and error messaging. */
 export const InputField = forwardRef<InputRef, InputFieldProps>(function InputField(
-  { label, error, hint, rightAccessory, containerStyle, onSubmitField, onChangeText, ...rest },
+  { label, error, hint, rightAccessory, containerStyle, inputStyle, onSubmitField, onChangeText, ...rest },
   ref,
 ) {
   const hasError = Boolean(error);
@@ -43,7 +46,7 @@ export const InputField = forwardRef<InputRef, InputFieldProps>(function InputFi
           autoComplete="off"
           returnKeyType={rest.returnKeyType ?? 'next'}
           onSubmitEditing={onSubmitField}
-          style={styles.input}
+          style={[styles.input, inputStyle]}
           {...rest}
         />
         {rightAccessory ? <View style={styles.right}>{rightAccessory}</View> : null}

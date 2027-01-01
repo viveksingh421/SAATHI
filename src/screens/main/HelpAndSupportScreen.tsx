@@ -37,6 +37,7 @@ const helpTopics = [
   { key: 'vault', title: 'Documents & verification', icon: 'folder-outline', screen: 'DocumentVault' },
   { key: 'applications', title: 'Applications & payments', icon: 'document-text-outline', screen: 'Applications' },
   { key: 'assistant', title: 'AI assistance', icon: 'sparkles-outline', screen: 'AIAssistant' },
+  { key: 'rejection', title: 'Rejection analysis', icon: 'alert-circle-outline', screen: 'RejectionAnalysis' },
 ] as const;
 
 /** Help & support: FAQ, topic navigation and contact path. */

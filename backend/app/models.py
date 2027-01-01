@@ -304,3 +304,24 @@ class ApplicationDraft(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
     approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class RejectionAnalysis(Base):
+    """A saved, indicative analysis of a rejection reason or notice (Phase 9 / Feature 9).
+
+    Only the structured analysis is stored — never the full uploaded notice/file or its raw
+    OCR text. Confirmed reasons are short quotes explicitly found in what the citizen supplied;
+    all other explanations are labelled possibilities, never official decisions.
+    """
+
+    __tablename__ = "rejection_analyses"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    scheme_id: Mapped[str | None] = mapped_column(String(80), nullable=True, index=True)
+    source_type: Mapped[str] = mapped_column(String(8))  # text | notice
+    status: Mapped[str] = mapped_column(String(20), default="analysed")  # analysed | unable_to_read
+    ocr_engine: Mapped[str] = mapped_column(String(24), default="none")
+    ocr_status: Mapped[str] = mapped_column(String(16), default="none")
+    result_json: Mapped[str] = mapped_column(String(16000), default="{}")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
