@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from './Text';
 import { Logo } from '../brand/Logo';
-import { HeritageHero } from '../visuals/HeritageHero';
+import { HeritageScene } from '../visuals/HeritageScene';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/radii';
 import { spacing } from '../../theme/spacing';
@@ -33,7 +33,7 @@ export function AuthLayout({
       keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top : 0}
     >
       <View style={[styles.flex, { paddingTop: insets.top }]}>
-        <HeritageHero tone="ivory" height={onBack ? 158 : 142} pattern>
+        <HeritageScene variant="chakra" height={onBack ? 158 : 142} scrim>
           <View style={styles.headerContent}>
             <View style={styles.topRow}>
               {onBack ? (
@@ -65,7 +65,7 @@ export function AuthLayout({
               ) : null}
             </View>
           </View>
-        </HeritageHero>
+        </HeritageScene>
 
         <ScrollView
           style={styles.flex}

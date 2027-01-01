@@ -6,6 +6,34 @@ Scheme Saathi is an intelligent mobile application designed to help citizens dis
 
 ---
 
+## 🖼️ Phase 16 — Heritage Illustration Set (Implemented)
+
+The single India Gate vector from Phase 15 is replaced by **eight hand-authored heritage scenes**
+built to the supplied reference sheet: ivory paper, one monument silhouette, a watermark motif
+(Ashoka Chakra / mandala / birds) and the tricolour ribbon along the bottom edge. Still zero
+bundled photography — no licensing risk, no AI-looking stock images.
+
+| Variant | Artwork | Screen |
+| --- | --- | --- |
+| `gate` | India Gate at golden hour + chakra watermark + corner ribbon | Splash |
+| `gateMist` | Misty India Gate, mandala corner, birds | Welcome |
+| `chakra` | Ashoka Chakra over the secretariat skyline | Auth headers |
+| `parliament` | North Block with the national flag, tree canopy | Home greeting |
+| `sansad` | Circular Sansad Bhavan with flag | Profile |
+| `redFort` | Lal Qila frontage with domes and flag | Discover |
+| `scholarship` | Cap over books with mint waves | Discover in scholarship mode |
+| `vault` | Phone, ID card and verification shield | Document vault empty state |
+
+- **Geometry as data**: `src/components/visuals/heritageArt.ts` holds every shape, palette and
+  gradient as plain primitives; `HeritageScene.tsx` renders it with `react-native-svg`
+  (unique gradient ids per instance, optional ivory `scrim`, rounded corners).
+- **Offline preview**: `scripts/preview-heritage.cjs` serialises the same geometry to plain
+  `.svg` files so artwork can be reviewed without building the app.
+- Every scene was rendered and reviewed at its real hero height before wiring it in
+  (splash 336, welcome 238, auth 158, home 196, discover 152, profile 204, vault 142).
+
+---
+
 ## 🎨 Phase 15 — Premium UI/UX Redesign: Modern Bharat × Premium Technology (Implemented)
 
 A complete visual redesign of every screen — no new product claims, no removed features, no new

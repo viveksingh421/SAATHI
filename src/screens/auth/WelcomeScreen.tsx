@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '../../components/ui/Button';
 import { AppText } from '../../components/ui/Text';
-import { HeritageHero } from '../../components/visuals/HeritageHero';
+import { HeritageScene } from '../../components/visuals/HeritageScene';
 import { Logo } from '../../components/brand/Logo';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/radii';
@@ -51,7 +51,7 @@ export default function WelcomeScreen({
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <HeritageHero tone="dawn" height={238} style={styles.hero}>
+        <HeritageScene variant="gateMist" height={238} style={styles.hero}>
           <View style={styles.heroContent}>
             <View style={styles.logoShell}>
               <Logo size={54} variant="badge" />
@@ -63,7 +63,7 @@ export default function WelcomeScreen({
               ONE PROFILE · MANY OPPORTUNITIES
             </AppText>
           </View>
-        </HeritageHero>
+        </HeritageScene>
 
         <AppText variant="body" style={styles.subtitle}>
           Discover the government schemes and scholarships you qualify for, verify your documents and

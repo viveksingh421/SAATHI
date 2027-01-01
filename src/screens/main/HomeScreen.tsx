@@ -11,7 +11,7 @@ import { Badge } from '../../components/ui/Badge';
 import { CircleProgress, ProgressIndicator } from '../../components/ui/ProgressIndicator';
 import { EmptyState, LoadingState } from '../../components/ui/States';
 import { SectionHeader } from '../../components/ui/SectionHeader';
-import { HeritageHero } from '../../components/visuals/HeritageHero';
+import { HeritageScene } from '../../components/visuals/HeritageScene';
 import { ProfileCard } from '../../components/domain/ProfileCard';
 import { SchemeCard } from '../../components/domain/SchemeCard';
 import { NotificationCard } from '../../components/domain/NotificationCard';
@@ -126,7 +126,7 @@ export default function HomeScreen() {
   return (
     <Screen scroll contentContainerStyle={styles.content}>
       {/* Heritage greeting */}
-      <HeritageHero tone="ivory" height={186} pattern>
+      <HeritageScene variant="parliament" height={196} scrim>
         <View style={styles.heroContent}>
           <View style={styles.heroTop}>
             <View style={styles.heroText}>
@@ -188,7 +188,7 @@ export default function HomeScreen() {
             />
           </View>
         </View>
-      </HeritageHero>
+      </HeritageScene>
 
       {view ? (
         <ProfileCard

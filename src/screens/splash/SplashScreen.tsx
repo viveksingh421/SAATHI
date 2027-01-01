@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 
 import { Logo } from '../../components/brand/Logo';
-import { HeritageHero } from '../../components/visuals/HeritageHero';
+import { HeritageScene } from '../../components/visuals/HeritageScene';
 import { AppText } from '../../components/ui/Text';
 import { colors, gradients } from '../../theme/colors';
 import { radii } from '../../theme/radii';
@@ -48,7 +48,8 @@ export default function SplashScreen({ onFinish }: { onFinish: () => void }) {
 
   return (
     <View style={styles.container}>
-      <HeritageHero tone="dawn" height={560} rounded={false} style={styles.art} />
+      {/* India Gate at golden hour fills the top two-thirds, wordmark sits on the ivory below it */}
+      <HeritageScene variant="gate" height={336} rounded={false} />
 
       <View style={styles.overlay}>
         <Animated.View style={[styles.brand, { opacity: fade, transform: [{ translateY: rise }] }]}>
@@ -97,17 +98,11 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  art: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-  },
   overlay: {
     flex: 1,
     justifyContent: 'space-between',
     paddingHorizontal: spacing.xl,
-    paddingTop: '34%',
+    paddingTop: spacing.xl,
     paddingBottom: spacing.xxxl,
   },
   brand: {
