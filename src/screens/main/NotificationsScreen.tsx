@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { Screen } from '../../components/ui/Screen';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { Card } from '../../components/ui/Card';
@@ -9,33 +9,104 @@ import { Button, TextButton } from '../../components/ui/Button';
 import { AppText } from '../../components/ui/Text';
 import { Badge } from '../../components/ui/Badge';
 import { FilterChip } from '../../components/ui/FilterChip';
+import { StatusBanner } from '../../components/ui/StatusBanner';
 import { NotificationCard } from '../../components/domain/NotificationCard';
-import { EmptyState } from '../../components/ui/States';
-import { sampleNotifications } from '../../data/notifications';
+import { EmptyState, LoadingState } from '../../components/ui/States';
 import { useSchemeChanges } from '../../hooks/useSchemeChanges';
+import { reminderApi, type ReminderItem } from '../../services/reminderApi';
+import { errorMessage } from '../../hooks/usePortfolio';
 import type { NotificationItem } from '../../types/models';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 
-const categories: (NotificationItem['category'] | 'All')[] = [
-  'All',
-  'Deadline',
-  'Eligibility',
-  'Document',
-  'Application',
-  'Scheme Update',
-];
+const filters = ['All', 'Deadline', 'Renewal', 'Documents', 'Scheme Update'] as const;
 
-/** Notifications hub with category filters, real scheme-change alerts and read/mark actions. */
+function categoryFor(kind: ReminderItem['kind']): NotificationItem['category'] {
+  if (kind === 'deadline') return 'Deadline';
+  if (kind === 'document_expiry' || kind === 'missing_document') return 'Document';
+  return 'Scheme Update';
+}
+
+function toneForSeverity(severity: ReminderItem['severity']) {
+  return severity === 'high' ? 'danger' : severity === 'medium' ? 'warning' : 'neutral';
+}
+
+/** Notifications hub: backend-generated reminders + scheme-change alerts. */
 export default function NotificationsScreen() {
   const navigation = useNavigation<any>();
-  const [filter, setFilter] = useState<NotificationItem['category'] | 'All'>('All');
-  const [samples, setSamples] = useState<NotificationItem[]>(
-    sampleNotifications.filter((item) => item.category !== 'Scheme Update'),
-  );
+  const [filter, setFilter] = useState<(typeof filters)[number]>('All');
+  const [reminders, setReminders] = useState<ReminderItem[]>([]);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const changes = useSchemeChanges({ reloadOnFocus: true });
 
-  // Backend change alerts replace the old static "Scheme Update" sample notification.
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await reminderApi.list();
+      setReminders(res.items);
+      setNotice(res.notice);
+      setError(null);
+    } catch (e) {
+      setError(errorMessage(e, 'Could not load your reminders.'));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useFocusEffect(useCallback(() => { void load(); }, [load]));
+
+  const refresh = async () => {
+    setRefreshing(true);
+    setError(null);
+    try {
+      const res = await reminderApi.refresh();
+      setReminders(res.items);
+      setNotice(res.notice);
+    } catch (e) {
+      setError(errorMessage(e, 'Could not refresh reminders.'));
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const markAllRead = async () => {
+    try {
+      await reminderApi.markAllRead();
+      setReminders((prev) => prev.map((item) => ({ ...item, read: true })));
+    } catch (e) {
+      setError(errorMessage(e, 'Could not mark reminders as read.'));
+    }
+    if (changes.unreadCount > 0) void changes.markAllRead();
+  };
+
+  const openReminder = async (item: ReminderItem) => {
+    try {
+      await reminderApi.markRead(item.id);
+    } catch {
+      // Navigation still works even if read-state sync fails.
+    }
+    setReminders((prev) => prev.map((r) => (r.id === item.id ? { ...r, read: true } : r)));
+    if (item.actionRoute === 'SchemeDetail' && item.schemeId) {
+      navigation.navigate('SchemeDetail', { schemeId: item.schemeId });
+    } else if (item.actionRoute === 'DocumentChecker') {
+      navigation.navigate('DocumentChecker', item.schemeId ? { schemeId: item.schemeId } : undefined);
+    } else if (item.actionRoute === 'DocumentDetail' && item.documentId) {
+      navigation.navigate('DocumentDetail', { documentId: item.documentId });
+    }
+  };
+
+  const dismiss = async (id: string) => {
+    try {
+      await reminderApi.dismiss(id);
+      setReminders((prev) => prev.filter((r) => r.id !== id));
+    } catch (e) {
+      setError(errorMessage(e, 'Could not dismiss this reminder.'));
+    }
+  };
+
   const changeAlerts: NotificationItem[] = changes.items.map((item) => ({
     id: item.id,
     title: `${item.schemeTitle}: ${item.title}`,
@@ -45,25 +116,35 @@ export default function NotificationsScreen() {
     read: item.status !== 'unread',
     relatedSchemeId: item.schemeId,
   }));
-  const items: NotificationItem[] = [...changeAlerts, ...samples];
 
-  const filtered = filter === 'All' ? items : items.filter((item) => item.category === filter);
-  const unreadCount = items.filter((item) => !item.read).length;
-  const changeIds = new Set(changes.items.map((item) => item.id));
-
-  const markAllRead = () => {
-    setSamples((prev) => prev.map((item) => ({ ...item, read: true })));
-    if (changes.unreadCount > 0) void changes.markAllRead();
-  };
+  const filteredReminders = reminders.filter((item) => {
+    if (filter === 'All') return true;
+    if (filter === 'Deadline') return item.kind === 'deadline';
+    if (filter === 'Renewal') return item.kind === 'renewal';
+    if (filter === 'Documents') return item.kind === 'document_expiry' || item.kind === 'missing_document';
+    return false;
+  });
+  const shownChanges = filter === 'All' || filter === 'Scheme Update' ? changeAlerts : [];
+  const unreadCount = reminders.filter((r) => !r.read).length + changes.unreadCount;
 
   return (
     <Screen scroll contentContainerStyle={styles.content}>
       <ScreenHeader
         title="Notifications"
         subtitle={`${unreadCount} unread`}
-        rightAccessory={
-          <TextButton title="Mark all read" icon="checkmark-done" onPress={markAllRead} />
-        }
+        rightAccessory={<TextButton title="Mark all read" icon="checkmark-done" onPress={() => void markAllRead()} />}
+      />
+
+      {notice ? <StatusBanner tone="info" message={notice} /> : null}
+      {error ? <StatusBanner tone="error" message={error} /> : null}
+
+      <Button
+        title="Refresh reminders"
+        icon="refresh-outline"
+        variant="secondary"
+        onPress={() => void refresh()}
+        loading={refreshing}
+        fullWidth
       />
 
       <Card style={styles.changeHub} onPress={() => navigation.navigate('SchemeChanges')}>
@@ -86,36 +167,59 @@ export default function NotificationsScreen() {
       </Card>
 
       <View style={styles.filterRow}>
-        {categories.map((item) => (
+        {filters.map((item) => (
           <FilterChip key={item} label={item} selected={filter === item} onPress={() => setFilter(item)} />
         ))}
       </View>
 
-      {filtered.length === 0 ? (
+      {loading ? (
+        <LoadingState label="Loading reminders" />
+      ) : filteredReminders.length === 0 && shownChanges.length === 0 ? (
         <EmptyState
           title="No notifications here"
-          description={`Nothing matches the “${filter}” category right now.`}
+          description="Save schemes or add applications to get deadline and document reminders. Tap Refresh reminders to scan your profile now."
           icon="notifications-outline"
           actionLabel="Browse schemes"
           onAction={() => navigation.navigate('Discover')}
         />
       ) : (
         <View style={styles.list}>
-          {filtered.map((item) => (
+          {filteredReminders.map((item) => (
+            <Card key={item.id} style={styles.reminderCard}>
+              <View style={styles.rowBetween}>
+                <AppText variant="smallBold" style={styles.reminderTitle} numberOfLines={2}>
+                  {item.title}
+                </AppText>
+                {!item.read ? <View style={styles.unread} /> : null}
+              </View>
+              <AppText variant="small" style={styles.reminderBody}>{item.body}</AppText>
+              <View style={styles.badgeRow}>
+                <Badge label={categoryFor(item.kind)} tone={toneForSeverity(item.severity)} />
+                {item.indicative ? <Badge label="INDICATIVE" tone="gold" /> : null}
+                {item.dueDate ? <Badge label={`Due ${item.dueDate}`} tone="neutral" /> : null}
+              </View>
+              <View style={styles.reminderActions}>
+                <TextButton
+                  title={item.actionLabel}
+                  icon="arrow-forward"
+                  onPress={() => void openReminder(item)}
+                />
+                <TextButton
+                  title="Dismiss"
+                  icon="close-outline"
+                  color={colors.textMuted}
+                  onPress={() => void dismiss(item.id)}
+                />
+              </View>
+            </Card>
+          ))}
+          {shownChanges.map((item) => (
             <NotificationCard
               key={item.id}
               item={item}
               onPress={() => {
-                if (changeIds.has(item.id)) {
-                  setSamples((prev) => prev.map((p) => (p.id === item.id ? { ...p, read: true } : p)));
-                  void changes.markRead(item.id);
-                  navigation.navigate('SchemeChanges');
-                  return;
-                }
-                setSamples((prev) => prev.map((p) => (p.id === item.id ? { ...p, read: true } : p)));
-                if (item.relatedSchemeId) {
-                  navigation.navigate('SchemeDetail', { schemeId: item.relatedSchemeId });
-                }
+                void changes.markRead(item.id);
+                navigation.navigate('SchemeChanges');
               }}
             />
           ))}
@@ -127,7 +231,7 @@ export default function NotificationsScreen() {
           <AppText variant="heading" style={styles.settingsTitle}>
             Notification preferences
           </AppText>
-          <Badge label="Configure" tone="neutral" icon="notifications-outline" />
+          <Badge label="Saved" tone="neutral" icon="notifications-outline" />
         </View>
         <AppText variant="caption" style={styles.settingsText}>
           Control deadlines, document reminders, eligibility and scheme-change alerts from Settings.
@@ -163,28 +267,17 @@ const styles = StyleSheet.create({
   changeHubText: { flex: 1, gap: 2 },
   changeHubTitle: { color: colors.text },
   changeHubBody: { color: colors.textMuted },
-  filterRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  list: {
-    gap: spacing.sm,
-  },
-  settingsCard: {
-    padding: spacing.lg,
-    gap: spacing.md,
-  },
-  settingsHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  settingsTitle: {
-    color: colors.text,
-    flex: 1,
-  },
-  settingsText: {
-    color: colors.textMuted,
-  },
+  filterRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  list: { gap: spacing.sm },
+  reminderCard: { padding: spacing.md, gap: spacing.sm },
+  rowBetween: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  reminderTitle: { color: colors.text, flex: 1 },
+  reminderBody: { color: colors.textSecondary },
+  badgeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  reminderActions: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  unread: { width: 9, height: 9, borderRadius: 5, backgroundColor: colors.accent },
+  settingsCard: { padding: spacing.lg, gap: spacing.md },
+  settingsHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  settingsTitle: { color: colors.text, flex: 1 },
+  settingsText: { color: colors.textMuted },
 });

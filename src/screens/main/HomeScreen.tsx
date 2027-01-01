@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { Screen } from '../../components/ui/Screen';
 import { Card } from '../../components/ui/Card';
 import { Button, TextButton } from '../../components/ui/Button';
@@ -17,8 +17,8 @@ import { usePortfolio } from '../../hooks/usePortfolio';
 import { useSchemeRecommendations, useUpcomingDeadlines, errorMessage } from '../../hooks/useSchemes';
 import { useSchemeChanges } from '../../hooks/useSchemeChanges';
 import { schemeApi } from '../../services/schemeApi';
-import { sampleNotifications } from '../../data/notifications';
-import { sampleApplications } from '../../data/applications';
+import { reminderApi, type ReminderItem } from '../../services/reminderApi';
+import { trackingApi, type TrackedApplication } from '../../services/trackingApi';
 import { useAuth } from '../../hooks/useAuth';
 import type { Scheme, SchemeRecommendationItem } from '../../types/models';
 import { findScheme } from '../../data/schemes';
@@ -54,6 +54,8 @@ export default function HomeScreen() {
     count: 0,
     notice: null,
   });
+  const [reminders, setReminders] = React.useState<ReminderItem[]>([]);
+  const [tracked, setTracked] = React.useState<TrackedApplication[]>([]);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -71,6 +73,18 @@ export default function HomeScreen() {
     };
   }, []);
 
+  useFocusEffect(
+    React.useCallback(() => {
+      let cancelled = false;
+      Promise.allSettled([reminderApi.list(), trackingApi.listApplications()]).then(([rem, apps]) => {
+        if (cancelled) return;
+        if (rem.status === 'fulfilled') setReminders(rem.value.items);
+        if (apps.status === 'fulfilled') setTracked(apps.value.items);
+      });
+      return () => { cancelled = true; };
+    }, []),
+  );
+
   const hour = new Date().getHours();
   const name = firstName(user?.fullName);
   const completion = view?.completion.percent ?? null;
@@ -79,8 +93,16 @@ export default function HomeScreen() {
   const scholarshipPicks = withSchemes(
     (recommendations.data?.items ?? []).filter((item) => findScheme(item.schemeId)?.isScholarship).slice(0, 2),
   );
-  const previewNotifications = showAllNotifications ? sampleNotifications : sampleNotifications.slice(0, 2);
-  const activeApplication = sampleApplications[0];
+  const reminderCards = reminders.map((r) => ({
+    id: r.id,
+    title: r.title,
+    body: r.body,
+    time: r.dueDate ? `Due ${r.dueDate}` : 'Reminder',
+    category: (r.kind === 'deadline' ? 'Deadline' : r.kind === 'document_expiry' || r.kind === 'missing_document' ? 'Document' : 'Scheme Update') as 'Deadline' | 'Document' | 'Scheme Update',
+    read: r.read,
+  }));
+  const previewNotifications = showAllNotifications ? reminderCards : reminderCards.slice(0, 2);
+  const activeApplication = tracked[0] ?? null;
   const deadlineItems = deadlines.items.slice(0, 3);
   const matchingEnabled = recommendations.data?.matchingEnabled ?? false;
 
@@ -107,7 +129,7 @@ export default function HomeScreen() {
           style={({ pressed }) => [styles.bell, pressed && { opacity: 0.6 }]}
         >
           <Ionicons name="notifications-outline" size={22} color={colors.secondary} />
-          <View style={styles.bellDot} />
+          {reminders.some((r) => !r.read) ? <View style={styles.bellDot} /> : null}
         </Pressable>
       </View>
 
@@ -288,38 +310,50 @@ export default function HomeScreen() {
             onPress={() => navigation.navigate('Applications')}
           />
         </View>
-        <Card style={styles.trackerCard}>
-          <View style={styles.trackerHead}>
-            <View style={styles.trackerIcon}>
-              <Ionicons name="pulse-outline" size={20} color={colors.primary} />
+        {activeApplication ? (
+          <Card style={styles.trackerCard}>
+            <View style={styles.trackerHead}>
+              <View style={styles.trackerIcon}>
+                <Ionicons name="pulse-outline" size={20} color={colors.primary} />
+              </View>
+              <View style={styles.trackerText}>
+                <AppText variant="heading" style={styles.trackerTitle} numberOfLines={1}>
+                  {activeApplication.schemeTitle}
+                </AppText>
+                <AppText variant="caption" style={styles.trackerRef}>
+                  {activeApplication.applicationReference}
+                </AppText>
+              </View>
+              <Badge label={activeApplication.stageLabel} tone="warning" />
             </View>
-            <View style={styles.trackerText}>
-              <AppText variant="heading" style={styles.trackerTitle} numberOfLines={1}>
-                {activeApplication.schemeTitle}
-              </AppText>
-              <AppText variant="caption" style={styles.trackerRef}>
-                {activeApplication.reference}
-              </AppText>
-            </View>
-            <Badge label={activeApplication.status} tone="warning" />
-          </View>
-          <ProgressIndicator
-            value={activeApplication.progress}
-            label="Application progress"
-            display={`${activeApplication.progress}%`}
-            height={8}
-          />
-          {activeApplication.simulationNotice ? (
+            <ProgressIndicator
+              value={activeApplication.progress}
+              label="Tracked progress"
+              display={`${activeApplication.progress}%`}
+              height={8}
+            />
             <AppText variant="caption" style={styles.simulationNote}>
-              {activeApplication.simulationNotice}
+              Citizen-entered SIMULATED tracker — not a live government portal status.
             </AppText>
-          ) : null}
-          <TextButton
-            title="View application timeline"
-            icon="chevron-forward"
-            onPress={() => navigation.navigate('ApplicationDetail', { applicationId: activeApplication.id })}
-          />
-        </Card>
+            <TextButton
+              title="View application timeline"
+              icon="chevron-forward"
+              onPress={() => navigation.navigate('ApplicationDetail', { applicationId: activeApplication.id })}
+            />
+          </Card>
+        ) : (
+          <Card style={styles.trackerCard}>
+            <AppText variant="smallBold" style={styles.trackerTitle}>No applications tracked yet</AppText>
+            <AppText variant="caption" style={styles.simulationNote}>
+              Add your own application details or load illustrative demo entries from My Applications.
+            </AppText>
+            <TextButton
+              title="Open My Applications"
+              icon="chevron-forward"
+              onPress={() => navigation.navigate('Applications')}
+            />
+          </Card>
+        )}
       </View>
 
       {paymentEvents.loaded && paymentEvents.count === 0 ? (
@@ -333,6 +367,11 @@ export default function HomeScreen() {
               {paymentEvents.notice ??
                 'No verified payment events yet. DBT and payment integrations are not connected in this build.'}
             </AppText>
+            <TextButton
+              title="Open payment history demo"
+              icon="link-outline"
+              onPress={() => navigation.navigate('PaymentLedger')}
+            />
           </Card>
         </View>
       ) : null}

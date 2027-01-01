@@ -42,6 +42,8 @@ export type RootStackParamList = {
   GrievanceAssistance:
     | { schemeId?: string; applicationReference?: string; submittedOn?: string; stage?: string }
     | undefined;
+  TrackedApplicationForm: { applicationId?: string } | undefined;
+  PaymentLedger: { schemeId?: string; amountInr?: number } | undefined;
 };
 
 export type RootNavigation = NativeStackNavigationProp<RootStackParamList>;

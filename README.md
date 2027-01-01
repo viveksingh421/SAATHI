@@ -6,6 +6,63 @@ Scheme Saathi is an intelligent mobile application designed to help citizens dis
 
 ---
 
+## 🔗 Phase 13 — Payment History Demo / Local Hash Chain (Implemented)
+
+Feature 6: append-only, tamper-evident **local SHA-256 hash chain** demonstrating payment history
+without a public blockchain or hardcoded keys (`BLOCKCHAIN_MODE=local_demo` only). Only a scheme
+id, amount, date and a one-way hash of an optional reference are written on-chain — no documents,
+bank details, Aadhaar numbers or free-text notes. `GET /v1/payments/ledger/verify` recomputes all
+hashes and detects tampering; appending requires explicit simulated acknowledgement and writes an
+audit event. This is **not proof of a bank credit**.
+- **API** (`/v1/payments/ledger`): `GET`, `GET /verify`, `POST /events`.
+- **Mobile**: `PaymentLedgerScreen` with integrity badge, hash/prev-hash display and simulated event form.
+
+```bash
+cd backend && python -m pytest tests/test_ledger.py -q   # 4 new tests
+cd .. && npm run typecheck
+```
+See `docs/PHASE13_BLOCKCHAIN_DEMO.md`.
+
+---
+
+## 📊 Phase 12 — Application & Payment Tracker (Implemented)
+
+Feature 5: backend-backed **citizen-entered SIMULATED tracker** replacing the old static UI list.
+Create, update, filter and delete application records (reference, submission date, stage, notes)
+and record self-reported simulated payment entries (`isVerified: false`, explicit acknowledgement
+required). All writes are owner-scoped and audited, and refresh Feature 3 reminders.
+`/v1/payments/events` remains honestly empty until authorised DBT/payment APIs exist.
+- **API** (`/v1/tracking`): `/applications` CRUD, `/payments` GET/POST/DELETE.
+- **Mobile**: `ApplicationsScreen`, `TrackedApplicationFormScreen`, `ApplicationDetailScreen`,
+  `HomeScreen`, plus a "Load 3 demo entries" action for clearly-labelled illustrative records.
+
+```bash
+cd backend && python -m pytest tests/test_tracking.py -q   # 4 new tests
+cd .. && npm run typecheck
+```
+See `docs/PHASE12_APPLICATION_TRACKER.md`.
+
+---
+
+## 🔔 Phase 11 — Smart Reminders & Notification Preferences (Implemented)
+
+Feature 3: personal reminders for **upcoming deadlines, renewals, expiring documents and missing
+vault documents**, derived from the curated scheme directory, saved schemes/tracked applications
+and own vault metadata — not live government notices. Idempotent generation via dedupe keys,
+on-demand `POST /v1/reminders/refresh`, `python -m app.reminders.jobs --once` scheduler support,
+and four persisted preference switches that also gate Phase 7 change alerts.
+- **API** (`/v1/reminders`): `GET`, `POST /refresh`, read/dismiss, `GET/PATCH /preferences`.
+- **Mobile**: `NotificationsScreen` (real reminders + change alerts), `HomeScreen` preview,
+  `SettingsScreen` persisted toggles.
+
+```bash
+cd backend && python -m pytest tests/test_reminders.py -q   # 5 new tests
+cd .. && npm run typecheck
+```
+See `docs/PHASE11_SMART_REMINDERS.md`.
+
+---
+
 ## ⏱️ Phase 10 — Delay & Grievance Assistance (Implemented)
 
 Feature 10: indicative delay checks and **citizen-approved** follow-up/grievance drafts.
@@ -616,11 +673,22 @@ Unlike a basic chatbot, Scheme Saathi coordinates multiple agents to complete mu
 - No personal documents or bank details stored on a public blockchain.
 - Scheme information supported by official sources and verification dates.
 
+## 🐳 Deployment, Docker & Demo Seed
+
+See `docs/DEPLOYMENT.md` for local setup, `docker compose up --build` (FastAPI + PostgreSQL 16),
+scheduled reminder/change jobs, CI (`.github/workflows/ci.yml`), and the optional
+`ALLOW_DEMO_SEED=true python -m app.seed_demo --confirm` demo account.
+
 ## ⚠️ Important Limitations
 
-- Live application and payment tracking depends on authorised government API integrations.
-- Blockchain records provide tamper evidence, not independent proof of bank payments.
-- Demo tracking statuses are labelled as simulated where live integrations are unavailable.
+- Live application and payment tracking depends on authorised government API integrations;
+  the app provides a clearly-labelled citizen-entered SIMULATED tracker meanwhile.
+- The payment-history feature is a **local SHA-256 hash chain**, not Polygon/Hyperledger or
+  proof of bank payments; no documents or bank details are put on a chain.
+- Reminders and sample timelines are indicative/derived from curated directory data, not
+  official notices or service-level agreements.
+- Password-reset delivery uses optional SMTP from environment variables; development logs
+  the code locally and production refuses to leak it without a configured provider.
 - Scheme eligibility and approval are determined by the relevant government authorities.
 
 ---

@@ -66,6 +66,25 @@ export const endpoints = {
     draft: (id: string) => `/v1/grievance/drafts/${id}`,
     approve: (id: string) => `/v1/grievance/drafts/${id}/approve`,
   },
+  reminders: {
+    list: '/v1/reminders',
+    refresh: '/v1/reminders/refresh',
+    readAll: '/v1/reminders/read-all',
+    read: (id: string) => `/v1/reminders/${id}/read`,
+    dismiss: (id: string) => `/v1/reminders/${id}`,
+    preferences: '/v1/reminders/preferences',
+  },
+  tracking: {
+    applications: '/v1/tracking/applications',
+    application: (id: string) => `/v1/tracking/applications/${id}`,
+    payments: '/v1/tracking/payments',
+    payment: (id: string) => `/v1/tracking/payments/${id}`,
+  },
+  ledger: {
+    list: '/v1/payments/ledger',
+    verify: '/v1/payments/ledger/verify',
+    events: '/v1/payments/ledger/events',
+  },
   autofill: {
     drafts: '/v1/autofill/drafts',
     draft: (schemeId: string) => `/v1/autofill/drafts/${schemeId}`,

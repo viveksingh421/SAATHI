@@ -1,11 +1,10 @@
-import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Linking, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 
 import { RootStackParamList } from '../../navigation/types';
-import type { GrievanceStage } from '../../services/grievanceApi';
 import { Screen } from '../../components/ui/Screen';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { Card } from '../../components/ui/Card';
@@ -13,170 +12,195 @@ import { Button, TextButton } from '../../components/ui/Button';
 import { AppText } from '../../components/ui/Text';
 import { Badge } from '../../components/ui/Badge';
 import { ProgressIndicator } from '../../components/ui/ProgressIndicator';
-import { sampleApplications } from '../../data/applications';
-import { schemeCatalogue as schemes } from '../../data/schemes';
+import { Dialog } from '../../components/ui/Dialog';
+import { StatusBanner } from '../../components/ui/StatusBanner';
+import { EmptyState, LoadingState } from '../../components/ui/States';
+import { trackingApi, type TrackedApplication } from '../../services/trackingApi';
+import { errorMessage } from '../../hooks/usePortfolio';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/radii';
 import { spacing } from '../../theme/spacing';
 
-const stageIcons = ['checkmark-circle', 'document-text', 'shield-checkmark', 'cash-outline'] as const;
+const stageIcons = ['checkmark-circle', 'document-text', 'shield-checkmark', 'cash-outline', 'checkmark-done', 'wallet'] as const;
 
-const statusToStage: Record<string, GrievanceStage> = {
-  Submitted: 'submitted',
-  'Under Review': 'under_review',
-  'Documents Required': 'documents_required',
-  Approved: 'approved',
-  'Payment Initiated': 'payment_processing',
-};
-
-/** DD MMM YYYY (used by the illustrative applications list) -> YYYY-MM-DD. */
-function toIsoDate(value: string): string {
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return '';
-  return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
-}
-
-/** Application detail: stage timeline, reference details and follow-up actions. */
+/** Backend-backed detail for one citizen-entered SIMULATED tracked application. */
 export default function ApplicationDetailScreen({ route }: { route: RouteProp<RootStackParamList, 'ApplicationDetail'> }) {
   const navigation = useNavigation<any>();
-  const application = sampleApplications.find((item) => item.id === route.params.applicationId) ?? sampleApplications[0];
-  const scheme = schemes.find((item) => item.id === application.schemeId) ?? schemes[0];
+  const applicationId = route.params.applicationId;
+  const [application, setApplication] = useState<TrackedApplication | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      setApplication(await trackingApi.getApplication(applicationId));
+      setError(null);
+    } catch (e) {
+      setError(errorMessage(e, 'Could not load this tracked application.'));
+    } finally {
+      setLoading(false);
+    }
+  }, [applicationId]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const remove = async () => {
+    setConfirmDelete(false);
+    try {
+      await trackingApi.deleteApplication(applicationId);
+      navigation.goBack();
+    } catch (e) {
+      setError(errorMessage(e, 'Could not delete this record.'));
+    }
+  };
 
   return (
     <Screen scroll contentContainerStyle={styles.content}>
-      <ScreenHeader title="Application" subtitle={application.reference} />
+      <ScreenHeader title="Tracked application" subtitle={application?.applicationReference} />
+      {error ? <StatusBanner tone="error" message={error} /> : null}
+      {loading ? (
+        <LoadingState label="Loading application" />
+      ) : application ? (
+        <>
+          <StatusBanner tone="info" message={application.notice} />
 
-      <Card style={styles.statusCard}>
-        <View style={styles.statusHead}>
-          <View style={styles.statusIcon}>
-            <Ionicons name="pulse-outline" size={22} color={colors.primary} />
-          </View>
-          <View style={styles.statusText}>
-            <AppText variant="heading" style={styles.schemeTitle} numberOfLines={2}>
-              {application.schemeTitle}
+          <Card style={styles.card}>
+            <View style={styles.rowBetween}>
+              <View style={styles.headText}>
+                <AppText variant="heading" style={styles.title} numberOfLines={2}>
+                  {application.schemeTitle}
+                </AppText>
+                <Badge label={application.stageLabel} tone="warning" icon="time-outline" />
+              </View>
+              <AppText variant="number" style={styles.percent}>{application.progress}%</AppText>
+            </View>
+            <ProgressIndicator value={application.progress} label="Tracked progress" height={8} />
+            <AppText variant="caption" style={styles.hint}>
+              Submitted {application.submittedOn} · Ref {application.applicationReference}
             </AppText>
-            <Badge label={application.status} tone="warning" icon="time-outline" />
-          </View>
-          <AppText variant="number" style={styles.percent}>
-            {application.progress}%
-          </AppText>
-        </View>
-        <ProgressIndicator value={application.progress} label="Overall progress" height={8} />
-        <AppText variant="caption" style={styles.updated}>
-          Last updated {application.lastUpdated} · Submitted {application.submittedOn}
-        </AppText>
-      </Card>
+          </Card>
 
-      <Card style={styles.timelineCard}>
-        <AppText variant="overline" style={styles.cardLabel}>
-          APPLICATION TIMELINE
-        </AppText>
-        <View style={styles.timeline}>
-          {application.stages.map((stage, index) => {
-            const icon = stageIcons[index] ?? 'checkmark-circle';
-            return (
-              <View key={stage.label} style={styles.stage}>
-                <View style={styles.stageRail}>
-                  <View
-                    style={[
-                      styles.stageIcon,
-                      stage.completed && styles.stageIconComplete,
-                      stage.current && styles.stageIconCurrent,
-                    ]}
-                  >
-                    <Ionicons
-                      name={stage.completed ? 'checkmark' : icon}
-                      size={15}
-                      color={stage.completed ? colors.primary : colors.textMuted}
-                    />
-                  </View>
-                  {index < application.stages.length - 1 ? (
-                    <View style={[styles.stageLine, stage.completed && styles.stageLineDone]} />
-                  ) : null}
-                </View>
-                <View style={styles.stageText}>
+          <Card style={styles.card}>
+            <AppText variant="overline" style={styles.label}>STAGE TIMELINE (CITIZEN-ENTERED)</AppText>
+            {application.stageTrace.map((stage, index) => {
+              const icon = stageIcons[index] ?? 'checkmark-circle';
+              return (
+                <View key={stage.key} style={styles.stageRow}>
+                  <Ionicons
+                    name={stage.completed ? 'checkmark-circle' : icon}
+                    size={18}
+                    color={stage.completed ? colors.primary : colors.textMuted}
+                  />
                   <AppText
-                    variant="smallBold"
-                    style={[styles.stageLabel, stage.current && styles.stageLabelCurrent]}
+                    variant={stage.current ? 'smallBold' : 'small'}
+                    style={[styles.stageLabel, !stage.completed && styles.stagePending]}
                   >
                     {stage.label}
                   </AppText>
-                  <AppText variant="caption" style={styles.stageDate}>
-                    {stage.date}
-                  </AppText>
                 </View>
+              );
+            })}
+          </Card>
+
+          <Card style={styles.card}>
+            <AppText variant="overline" style={styles.label}>APPLICATION SUMMARY</AppText>
+            <View style={styles.row}>
+              <AppText variant="caption" style={styles.rowLabel}>Reference</AppText>
+              <AppText variant="smallMedium" style={styles.rowValue}>{application.applicationReference}</AppText>
+            </View>
+            {application.benefitAmount ? (
+              <View style={styles.row}>
+                <AppText variant="caption" style={styles.rowLabel}>Expected benefit</AppText>
+                <AppText variant="smallBold" style={styles.rowValue}>{application.benefitAmount}</AppText>
               </View>
-            );
-          })}
-        </View>
-      </Card>
+            ) : null}
+            {application.officialSourceLabel ? (
+              <View style={styles.row}>
+                <AppText variant="caption" style={styles.rowLabel}>Official source</AppText>
+                <AppText variant="smallMedium" style={styles.rowValue} numberOfLines={2}>
+                  {application.officialSourceLabel}
+                </AppText>
+              </View>
+            ) : null}
+            {application.notes ? (
+              <View style={styles.noteBox}>
+                <AppText variant="caption" style={styles.label}>YOUR NOTES</AppText>
+                <AppText variant="small" style={styles.rowValue}>{application.notes}</AppText>
+              </View>
+            ) : null}
+            {application.officialUrl ? (
+              <TextButton
+                title="Open official scheme portal"
+                icon="open-outline"
+                onPress={() => void Linking.openURL(application.officialUrl as string)}
+              />
+            ) : null}
+          </Card>
 
-      <Card style={styles.bodyCard}>
-        <AppText variant="overline" style={styles.cardLabel}>
-          APPLICATION SUMMARY
-        </AppText>
-        <View style={styles.rows}>
-          <View style={styles.row}>
-            <AppText variant="caption" style={styles.rowLabel}>
-              Reference
-            </AppText>
-            <AppText variant="smallMedium" style={styles.rowValue}>
-              {application.reference}
-            </AppText>
+          <View style={styles.actions}>
+            <Button
+              title="Update stage"
+              icon="create-outline"
+              variant="secondary"
+              fullWidth
+              onPress={() => navigation.navigate('TrackedApplicationForm', { applicationId })}
+            />
+            <Button
+              title="Check delay & prepare a draft"
+              icon="chatbubble-ellipses-outline"
+              fullWidth
+              onPress={() => navigation.navigate('GrievanceAssistance', {
+                schemeId: application.schemeId,
+                applicationReference: application.applicationReference,
+                submittedOn: application.submittedOn,
+                stage: application.stage,
+              })}
+            />
+            <TextButton
+              title="Analyse a rejection reason"
+              icon="alert-circle-outline"
+              onPress={() => navigation.navigate('RejectionAnalysis', { schemeId: application.schemeId })}
+            />
+            <TextButton
+              title="Open payment history demo"
+              icon="link-outline"
+              onPress={() => navigation.navigate('PaymentLedger', { schemeId: application.schemeId })}
+            />
+            <TextButton
+              title="View related scheme"
+              icon="ribbon-outline"
+              onPress={() => navigation.navigate('SchemeDetail', { schemeId: application.schemeId })}
+            />
+            <TextButton
+              title="Delete this tracker record"
+              icon="trash-outline"
+              color={colors.danger}
+              onPress={() => setConfirmDelete(true)}
+            />
           </View>
-          <View style={styles.row}>
-            <AppText variant="caption" style={styles.rowLabel}>
-              Benefit
-            </AppText>
-            <AppText variant="smallBold" style={styles.rowValue}>
-              {application.benefitAmount}
-            </AppText>
-          </View>
-          <View style={styles.row}>
-            <AppText variant="caption" style={styles.rowLabel}>
-              Scheme level
-            </AppText>
-            <AppText variant="smallMedium" style={styles.rowValue}>
-              {scheme.level}
-            </AppText>
-          </View>
-          <View style={styles.row}>
-            <AppText variant="caption" style={styles.rowLabel}>
-              Ministry
-            </AppText>
-            <AppText variant="smallMedium" style={styles.rowValue}>
-              {scheme.ministry}
-            </AppText>
-          </View>
-        </View>
-      </Card>
-
-      {application.simulationNotice ? (
-        <Card style={styles.noticeCard}>
-          <Ionicons name="information-circle-outline" size={16} color={colors.textMuted} />
-          <AppText variant="caption" style={styles.noticeText}>
-            {application.simulationNotice}
-          </AppText>
-        </Card>
-      ) : null}
-
-      <View style={styles.actionBlock}>
-        <Button
-          title="Check delay & prepare a draft"
-          onPress={() => navigation.navigate('GrievanceAssistance', {
-            schemeId: application.schemeId,
-            applicationReference: application.reference,
-            submittedOn: toIsoDate(application.submittedOn),
-            stage: statusToStage[application.status] ?? 'under_review',
-          })}
-          variant="secondary"
-          fullWidth
-          icon="chatbubble-ellipses-outline"
+        </>
+      ) : (
+        <EmptyState
+          icon="alert-circle-outline"
+          title="Application not found"
+          description="This record may have been deleted."
+          actionLabel="Back to applications"
+          onAction={() => navigation.goBack()}
         />
-        <TextButton title="Analyse a rejection reason" icon="alert-circle-outline" onPress={() => navigation.navigate('RejectionAnalysis', { schemeId: application.schemeId })} />
-        <TextButton title="View related scheme" icon="ribbon-outline" onPress={() => navigation.navigate('SchemeDetail', { schemeId: scheme.id })} />
-        <TextButton title="Ask the AI Assistant" icon="sparkles-outline" onPress={() => navigation.navigate('AIAssistant')} />
-      </View>
+      )}
+
+      <Dialog
+        visible={confirmDelete}
+        onClose={() => setConfirmDelete(false)}
+        title="Remove this tracker record?"
+        description="This deletes the record from your SIMULATED tracker only. It does not affect any application on the official portal."
+        confirmLabel="Delete"
+        tone="danger"
+        icon="trash-outline"
+        onConfirm={() => void remove()}
+      />
     </Screen>
   );
 }
@@ -187,130 +211,27 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xxxxl,
     gap: spacing.lg,
   },
-  statusCard: {
+  card: {
     padding: spacing.lg,
     gap: spacing.md,
   },
-  statusHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  statusIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: radii.md,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  statusText: {
-    flex: 1,
-  },
-  schemeTitle: {
-    color: colors.text,
-    flex: 1,
-    marginBottom: 6,
-  },
-  percent: {
-    color: colors.primary,
-  },
-  updated: {
-    color: colors.textMuted,
-  },
-  timelineCard: {
-    padding: spacing.lg,
-    gap: spacing.lg,
-  },
-  cardLabel: {
-    color: colors.textMuted,
-  },
-  timeline: {
-    gap: spacing.sm,
-  },
-  stage: {
-    flexDirection: 'row',
-    gap: spacing.md,
-  },
-  stageRail: {
-    alignItems: 'center',
-    width: 28,
-  },
-  stageIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+  label: { color: colors.textMuted, letterSpacing: 1.2 },
+  hint: { color: colors.textMuted },
+  title: { color: colors.text, flexShrink: 1 },
+  rowBetween: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  headText: { flex: 1, gap: spacing.xs },
+  percent: { color: colors.primary },
+  stageRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: 4 },
+  stageLabel: { color: colors.text, flex: 1 },
+  stagePending: { color: colors.textMuted },
+  row: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md },
+  rowLabel: { color: colors.textMuted },
+  rowValue: { color: colors.text, flex: 1, textAlign: 'right' },
+  noteBox: {
     backgroundColor: colors.surfaceAlt,
-    borderColor: colors.border,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderRadius: radii.sm,
+    padding: spacing.md,
+    gap: 4,
   },
-  stageIconComplete: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  stageIconCurrent: {
-    borderColor: colors.accent,
-    backgroundColor: colors.accentSoft,
-  },
-  stageLine: {
-    flex: 1,
-    height: 2,
-    backgroundColor: colors.border,
-    marginVertical: 4,
-  },
-  stageLineDone: {
-    backgroundColor: colors.primary,
-  },
-  stageText: {
-    flex: 1,
-    paddingBottom: spacing.xs,
-  },
-  stageLabel: {
-    color: colors.text,
-  },
-  stageLabelCurrent: {
-    color: colors.primary,
-  },
-  stageDate: {
-    color: colors.textMuted,
-    marginTop: 2,
-  },
-  bodyCard: {
-    padding: spacing.lg,
-    gap: spacing.md,
-  },
-  rows: {
-    gap: spacing.md,
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  rowLabel: {
-    color: colors.textMuted,
-  },
-  rowValue: {
-    color: colors.text,
-    textAlign: 'right',
-    flex: 1,
-    marginLeft: spacing.md,
-  },
-  noticeCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm,
-    padding: spacing.lg,
-    backgroundColor: colors.surfaceAlt,
-  },
-  noticeText: {
-    color: colors.textSecondary,
-    flex: 1,
-  },
-  actionBlock: {
-    gap: spacing.md,
-    alignItems: 'center',
-  },
+  actions: { gap: spacing.md },
 });

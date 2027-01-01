@@ -292,6 +292,18 @@ def refresh_user_notifications(db: Session, user: User) -> bool:
     if not profile.matching_enabled:
         return False
 
+    from ..reminders.preferences import get_preferences
+    prefs = get_preferences(db, user)
+    if not prefs["scheme_updates"]:
+        rows = list(db.scalars(
+            select(SchemeChangeNotification).where(SchemeChangeNotification.user_id == user.id)
+        ).all())
+        for row in rows:
+            db.delete(row)
+        if rows:
+            db.commit()
+        return False
+
     docs_by_category, _ = _vault_context(db, user.id)
     existing = {
         row.update_id: row
@@ -302,6 +314,12 @@ def refresh_user_notifications(db: Session, user: User) -> bool:
 
     created_or_changed = False
     for update in all_updates():
+        if not prefs["eligibility"] and update.get("changeTypes") == ["eligibility"]:
+            row = existing.get(update["id"])
+            if row is not None:
+                db.delete(row)
+                created_or_changed = True
+            continue
         interested, signals, _ = _interest_signals(db, user, update["schemeId"], profile)
         impact = evaluate_update(update, profile, interested, signals, docs_by_category)
         row = existing.get(update["id"])

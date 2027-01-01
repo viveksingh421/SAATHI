@@ -1,26 +1,29 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { Screen } from '../../components/ui/Screen';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { Card } from '../../components/ui/Card';
 import { AppText } from '../../components/ui/Text';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
+import { StatusBanner } from '../../components/ui/StatusBanner';
 import { env } from '../../config/env';
 import { useAuth } from '../../hooks/useAuth';
+import { reminderApi, type PreferenceKey } from '../../services/reminderApi';
+import { errorMessage } from '../../hooks/usePortfolio';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/radii';
 import { spacing } from '../../theme/spacing';
 
-type ToggleKey = 'deadlines' | 'documents' | 'eligibility' | 'schemeUpdates';
+type ToggleKey = PreferenceKey;
 
 const toggleGroups: { key: ToggleKey; title: string; description: string }[] = [
   { key: 'deadlines', title: 'Deadline alerts', description: 'Remind me before scheme and scholarship deadlines close.' },
   { key: 'documents', title: 'Document reminders', description: 'Alert me when documents expire or need re-uploading.' },
   { key: 'eligibility', title: 'Eligibility changes', description: 'Notify me when my scheme match changes.' },
-  { key: 'schemeUpdates', title: 'Scheme updates', description: 'Alert me about benefit, requirement or deadline changes.' },
+  { key: 'scheme_updates', title: 'Scheme updates', description: 'Alert me about benefit, requirement or deadline changes.' },
 ];
 
 const menuItems = [
@@ -36,9 +39,33 @@ export default function SettingsScreen() {
   const [toggles, setToggles] = useState<Record<ToggleKey, boolean>>({
     deadlines: true,
     documents: true,
-    eligibility: false,
-    schemeUpdates: true,
+    eligibility: true,
+    scheme_updates: true,
   });
+  const [error, setError] = useState<string | null>(null);
+  const [savingKey, setSavingKey] = useState<ToggleKey | null>(null);
+
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    reminderApi.preferences()
+      .then((res) => { if (active) setToggles(res.items); })
+      .catch((e) => { if (active) setError(errorMessage(e, 'Could not load notification preferences.')); });
+    return () => { active = false; };
+  }, []));
+
+  const toggle = async (key: PreferenceKey, value: boolean) => {
+    setToggles((prev) => ({ ...prev, [key]: value }));
+    setSavingKey(key);
+    setError(null);
+    try {
+      const res = await reminderApi.setPreference(key, value);
+      setToggles(res.items);
+    } catch (e) {
+      setError(errorMessage(e, 'Could not save this preference.'));
+    } finally {
+      setSavingKey(null);
+    }
+  };
 
   return (
     <Screen scroll contentContainerStyle={styles.content}>
@@ -58,6 +85,8 @@ export default function SettingsScreen() {
         </View>
         <Badge label={env.environment} tone="neutral" />
       </Card>
+
+      {error ? <StatusBanner tone="error" message={error} /> : null}
 
       <View style={styles.section}>
         <AppText variant="overline" style={styles.sectionLabel}>
@@ -82,7 +111,8 @@ export default function SettingsScreen() {
               </View>
               <Switch
                 value={toggles[group.key]}
-                onValueChange={(value) => setToggles((prev) => ({ ...prev, [group.key]: value }))}
+                disabled={savingKey === group.key}
+                onValueChange={(value) => void toggle(group.key, value)}
                 trackColor={{ false: colors.borderStrong, true: colors.primary }}
                 thumbColor={colors.surface}
                 ios_backgroundColor={colors.borderStrong}
@@ -127,7 +157,7 @@ export default function SettingsScreen() {
               Version
             </AppText>
             <AppText variant="smallMedium" style={styles.infoValue}>
-              1.0.0 (Phase 1)
+              1.0.0 (All 10 features)
             </AppText>
           </View>
           <View style={[styles.infoRow, styles.divider]}>

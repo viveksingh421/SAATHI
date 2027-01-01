@@ -51,6 +51,29 @@ class Settings(BaseSettings):
     # and `python -m app.changes.jobs --once` always work.
     change_monitor_interval_minutes: int = 0
 
+    # Phase 11 — Smart reminders. 0 disables the in-process loop; the /v1/reminders/refresh
+    # endpoint and `python -m app.reminders.jobs --once` always work.
+    reminder_scan_interval_minutes: int = 0
+    reminder_deadline_window_days: int = 45
+    reminder_document_expiry_days: int = 30
+
+    # Password-reset delivery (optional SMTP; no secrets are hardcoded). When unset,
+    # development logs the code and production refuses to leak it.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
+
+    # Phase 13 — payment-history demo mode. Only `local_demo` (local hash chain) is
+    # implemented; Polygon/Hyperledger require real infrastructure and are not simulated.
+    blockchain_mode: str = "local_demo"
+
+    # Demo seed script (`python -m app.seed_demo`). Never enabled implicitly.
+    allow_demo_seed: bool = False
+    demo_user_email: str = "demo@schemesaathi.in"
+    demo_user_password: str = ""
+
     @property
     def gemini_configured(self) -> bool:
         return bool(self.gemini_api_key.strip())
