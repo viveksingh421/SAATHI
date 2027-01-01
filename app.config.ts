@@ -24,7 +24,7 @@ const config = ({ config }: ConfigContext): ExpoConfig => ({
       backgroundColor: '#0B6B4F',
     },
     predictiveBackGestureEnabled: false,
-    permissions: ['INTERNET', 'ACCESS_NETWORK_STATE'],
+    permissions: ['INTERNET', 'ACCESS_NETWORK_STATE', 'POST_NOTIFICATIONS', 'VIBRATE'],
   },
   ios: {
     supportsTablet: true,
@@ -40,6 +40,14 @@ const config = ({ config }: ConfigContext): ExpoConfig => ({
       {
         cameraPermission: 'Allow Scheme Saathi to photograph documents for your secure vault.',
         photosPermission: 'Allow Scheme Saathi to pick document scans and photos from your library.',
+      },
+    ],
+    [
+      'expo-notifications',
+      {
+        icon: './assets/android-icon-monochrome.png',
+        color: '#0B6B4F',
+        defaultChannel: 'saathi-reminders',
       },
     ],
     [

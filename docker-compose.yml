@@ -38,6 +38,8 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_FROM: ${SMTP_FROM:-}
       BLOCKCHAIN_MODE: local_demo
+      # Schema is owned by Alembic in containers; the entrypoint runs `alembic upgrade head`.
+      DB_AUTO_CREATE: "false"
     volumes:
       - saathi_vault:/app/backend/data/vault
 

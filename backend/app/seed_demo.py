@@ -21,7 +21,7 @@ from .blockchain.schemas import LedgerEventIn
 from .changes.detector import refresh_user_notifications
 from .config import get_settings
 from .db import SessionLocal, init_db
-from .models import ConsentRecord, SavedScheme, TrackedApplication, TrackedPayment, User
+from .models import ConsentRecord, SavedScheme, User
 from .reminders.service import generate_reminders
 from .security import hash_password
 from .tracking import service as tracking_service
@@ -125,7 +125,7 @@ def main() -> None:
     args = parser.parse_args()
 
     settings = get_settings()
-    if not os.environ.get("ALLOW_DEMO_SEED", "").lower() in ("true", "1", "yes"):
+    if os.environ.get("ALLOW_DEMO_SEED", "").lower() not in ("true", "1", "yes"):
         raise SystemExit("Set ALLOW_DEMO_SEED=true to enable demo seeding.")
     if settings.is_production and not args.confirm:
         raise SystemExit("Production demo seeding requires --confirm as well as ALLOW_DEMO_SEED=true.")

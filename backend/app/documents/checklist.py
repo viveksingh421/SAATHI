@@ -9,7 +9,7 @@ could not be matched automatically (manual review). Documents marked
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from ..schemes.catalogue import get_scheme
 from . import constants as C
@@ -109,5 +109,5 @@ def build_checklist(scheme_id: str, documents: list) -> dict | None:
         "vault_total": len(documents),
         "items": items,
         "disclaimer": C.CHECKLIST_DISCLAIMER,
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
     }

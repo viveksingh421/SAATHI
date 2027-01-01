@@ -14,6 +14,7 @@ import { NotificationCard } from '../../components/domain/NotificationCard';
 import { EmptyState, LoadingState } from '../../components/ui/States';
 import { useSchemeChanges } from '../../hooks/useSchemeChanges';
 import { reminderApi, type ReminderItem } from '../../services/reminderApi';
+import { syncReminderNotifications } from '../../services/localNotifications';
 import { errorMessage } from '../../hooks/usePortfolio';
 import type { NotificationItem } from '../../types/models';
 import { colors } from '../../theme/colors';
@@ -40,7 +41,21 @@ export default function NotificationsScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [deviceNote, setDeviceNote] = useState<string | null>(null);
   const changes = useSchemeChanges({ reloadOnFocus: true });
+
+  const syncDeviceAlerts = useCallback(async (items: ReminderItem[]) => {
+    const result = await syncReminderNotifications(items);
+    if (!result.supported || result.permission !== 'granted') {
+      setDeviceNote(result.reason ?? 'Device alerts are off; your inbox still shows every reminder.');
+      return;
+    }
+    setDeviceNote(
+      result.scheduled > 0
+        ? `${result.scheduled} reminder${result.scheduled === 1 ? '' : 's'} scheduled as device alerts.`
+        : null,
+    );
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -49,12 +64,13 @@ export default function NotificationsScreen() {
       setReminders(res.items);
       setNotice(res.notice);
       setError(null);
+      void syncDeviceAlerts(res.items);
     } catch (e) {
       setError(errorMessage(e, 'Could not load your reminders.'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [syncDeviceAlerts]);
 
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
@@ -65,6 +81,7 @@ export default function NotificationsScreen() {
       const res = await reminderApi.refresh();
       setReminders(res.items);
       setNotice(res.notice);
+      void syncDeviceAlerts(res.items);
     } catch (e) {
       setError(errorMessage(e, 'Could not refresh reminders.'));
     } finally {
@@ -137,6 +154,7 @@ export default function NotificationsScreen() {
 
       {notice ? <StatusBanner tone="info" message={notice} /> : null}
       {error ? <StatusBanner tone="error" message={error} /> : null}
+      {deviceNote ? <StatusBanner tone="info" message={deviceNote} /> : null}
 
       <Button
         title="Refresh reminders"

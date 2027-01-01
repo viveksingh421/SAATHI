@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { ApiError, configureSessionHandlers, setAccessToken } from '../services/apiClient';
 import { authApi, type RegisterPayload, type TokenPairDto, type UserDto } from '../services/authApi';
 import { clearRefreshToken, loadRefreshToken, saveRefreshToken } from '../services/tokenStorage';
+import { clearReminderNotifications } from '../services/localNotifications';
 
 export type AuthUser = {
   id: string;
@@ -147,6 +148,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const token = refreshTokenRef.current;
     // Best effort: local sign-out must always succeed, even offline.
     await authApi.logout(token).catch(() => {});
+    // Never leave one citizen's reminders on a shared device.
+    await clearReminderNotifications();
     await endSession(null);
   }, [endSession]);
 

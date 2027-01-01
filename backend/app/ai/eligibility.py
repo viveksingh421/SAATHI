@@ -165,9 +165,7 @@ def _evaluate_conditions(scheme: dict, profile: EngineProfileOut, language: str)
     user_cat = (facts.category if facts else None) or ("Not shared" if profile.matching_enabled else "Not provided")
     if not cats:
         generic("category", "satisfied", cat_req, user_cat)
-    elif facts is None:
-        generic("category", "unknown", cat_req, user_cat, "consent")
-    elif not facts.category:
+    elif facts is None or not facts.category:
         generic("category", "unknown", cat_req, user_cat, "consent")
     elif any(c.lower() == facts.category.lower() for c in cats):
         generic("category", "satisfied", cat_req, user_cat)

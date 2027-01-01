@@ -11,6 +11,9 @@ class Settings(BaseSettings):
 
     app_env: str = "development"  # development | production | test
     database_url: str = "sqlite:///./saathi.db"
+    # Development convenience: create missing tables at startup. In production run
+    # `alembic upgrade head` (see migrations/) and leave this off.
+    db_auto_create: bool = True
     # Must be set in production. In development a random key is generated per process
     # (sessions do not survive a restart unless you set this).
     jwt_secret: str = ""

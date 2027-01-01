@@ -5,7 +5,7 @@ import io
 from app.db import SessionLocal
 from app.models import RejectionAnalysis, VaultDocument
 from tests.conftest import VALID_USER
-from tests.test_schemes import fill_profile, grant, hdr
+from tests.test_schemes import fill_profile, hdr
 
 
 def _pdf_with_text(text: str) -> bytes:

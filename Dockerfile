@@ -14,7 +14,10 @@ RUN pip install --no-cache-dir -r /app/backend/requirements.txt
 COPY data /app/data
 COPY backend /app/backend
 
+RUN chmod +x /app/backend/entrypoint.sh
+
 WORKDIR /app/backend
 EXPOSE 8000
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Applies `alembic upgrade head`, then starts uvicorn (see backend/entrypoint.sh).
+CMD ["./entrypoint.sh"]

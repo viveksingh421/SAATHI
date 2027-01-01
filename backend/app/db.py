@@ -25,6 +25,14 @@ def get_db() -> Iterator[Session]:
 
 
 def init_db() -> None:
+    """Create missing tables when allowed.
+
+    Production deployments should run `alembic upgrade head` from `backend/`
+    and set DB_AUTO_CREATE=false; this path stays for local development and tests.
+    """
+    settings = get_settings()
+    if settings.is_production and not settings.db_auto_create:
+        return
     # Import models so they are registered on Base.metadata before create_all.
     from . import models  # noqa: F401
 

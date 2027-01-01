@@ -1,12 +1,11 @@
 """Smart reminders endpoints (Phase 11 / Feature 3)."""
 
 from fastapi import APIRouter, Depends
+from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..deps import get_current_user
-from pydantic import BaseModel, ConfigDict
-
 from ..models import User
 from . import preferences, service
 

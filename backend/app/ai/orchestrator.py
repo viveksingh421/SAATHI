@@ -7,16 +7,16 @@ import re
 import uuid
 from typing import TypedDict
 
-URL_RE = re.compile(r"https?://[^\s)\]}>\"']+")
-
 from langgraph.graph import END, StateGraph
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
+from ..models import User
 from ..portfolio import service as portfolio_service
 from ..schemes import catalogue
-from ..models import User
 from . import agents, composer, gemini, languages, rag
+
+URL_RE = re.compile(r"https?://[^\s)\]}>\"']+")
 
 logger = logging.getLogger(__name__)
 
@@ -44,9 +44,8 @@ def _explicit_scheme_id(query: str, requested: str | None) -> str | None:
     best: tuple[int, str] | None = None
     for scheme in catalogue.all_schemes():
         for candidate in (scheme["title"], scheme["shortTitle"]):
-            if len(candidate) >= 6 and candidate.lower() in lowered:
-                if best is None or len(candidate) > best[0]:
-                    best = (len(candidate), scheme["id"])
+            if len(candidate) >= 6 and candidate.lower() in lowered and (best is None or len(candidate) > best[0]):
+                best = (len(candidate), scheme["id"])
     return best[1] if best else None
 
 
@@ -240,7 +239,6 @@ def _urls_are_grounded(text: str, context: str) -> bool:
 def _respond(state: OrchestratorState) -> OrchestratorState:
     ctx = state["ctx"]
     lang = ctx.language
-    settings = get_settings()
     mode = "verified_local"
     reply = ""
 

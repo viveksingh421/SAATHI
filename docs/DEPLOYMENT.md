@@ -13,6 +13,19 @@ cp .env.example .env   # set EXPO_PUBLIC_API_BASE_URL to your backend URL
 npm run web            # or npm run android / npm start
 ```
 
+## Database migrations (Alembic)
+The schema is versioned in `backend/migrations/`. Run these from `backend/`:
+```bash
+alembic upgrade head                 # apply all revisions
+alembic revision --autogenerate -m "describe change"   # after editing app/models.py
+alembic downgrade base               # tear everything down
+```
+`DATABASE_URL` / `backend/.env` decides the target, so the same commands work on SQLite and
+PostgreSQL. The container entrypoint runs `alembic upgrade head` before starting uvicorn.
+
+`DB_AUTO_CREATE=true` (default) keeps `create_all` for SQLite development and tests. Set it to
+`false` in production — Compose already does — so schema changes can only come from migrations.
+
 ## Docker Compose (PostgreSQL + backend)
 ```bash
 cp backend/.env.example backend/.env
@@ -46,6 +59,18 @@ ALLOW_DEMO_SEED=true python -m app.seed_demo --confirm
 set, a random one is generated and printed once. The script is a no-op if the user already
 exists. Never use demo credentials in production.
 
-## CI
-`.github/workflows/ci.yml` runs `pytest -q` in `backend/` and `npm run typecheck` at the root
-on pushes to `main` and pull requests.
+## Tests & CI
+```bash
+cd backend && ruff check . && pytest -q   # lint + backend suite
+cd .. && npm run typecheck && npm test    # mobile types + Jest suites
+scripts/auth-e2e/run.sh                   # optional: auth flow against a running API
+```
+`.github/workflows/ci.yml` runs three jobs on pushes to `main` and on pull requests: backend
+(ruff + pytest with Tesseract installed), migrations (PostgreSQL 16 service, upgrade → downgrade →
+upgrade), and mobile (`npm ci`, typecheck, Jest).
+
+## Device notifications
+Reminder alerts are **local** OS notifications scheduled by the app from backend reminders
+(09:00 on the due date, unread only, max 20). They need the notification permission granted on the
+device; on web or when permission is denied the app falls back to the in-app inbox. There is no
+push server, SMS or email channel, and nothing is sent to a third party.

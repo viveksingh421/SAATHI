@@ -38,7 +38,7 @@ def _get_fernet() -> Fernet:
             raise RuntimeError("DOCUMENT_ENCRYPTION_KEY must be set in production")
         # Development convenience: derive a stable key from the JWT secret so
         # restarts do not orphan files stored during local testing.
-        digest = hashlib.sha256(f"saathi-documents:{settings.jwt_secret}".encode("utf-8")).digest()
+        digest = hashlib.sha256(f"saathi-documents:{settings.jwt_secret}".encode()).digest()
         key = base64.urlsafe_b64encode(digest).decode("utf-8")
     return _fernet_for_key(key)
 
