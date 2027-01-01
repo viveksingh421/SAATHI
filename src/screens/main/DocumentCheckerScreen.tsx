@@ -213,6 +213,13 @@ export default function DocumentCheckerScreen() {
             </View>
           ))}
 
+          <Button
+            title="Prepare sample application with autofill"
+            icon="sparkles-outline"
+            fullWidth
+            onPress={() => navigation.navigate('ApplicationAutofill', { schemeId: result.scheme_id })}
+          />
+
           {result.official_url ? (
             <Button
               title="Open the official scheme page"

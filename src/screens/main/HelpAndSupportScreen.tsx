@@ -28,7 +28,7 @@ const faqs = [
   },
   {
     question: 'What is stored in the document vault?',
-    answer: 'Documents you upload are used for verification and smart autofill. This build does not connect to a live storage backend.',
+    answer: 'Documents you upload are encrypted on the server, readable only by you, and checked with OCR against your profile. Verified details can be reused in a sample application draft with your consent. OCR checks consistency — it does not prove a document is officially genuine, and nothing is submitted to a government portal.',
   },
 ];
 

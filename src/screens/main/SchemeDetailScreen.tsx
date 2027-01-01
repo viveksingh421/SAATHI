@@ -520,6 +520,11 @@ export default function SchemeDetailScreen({ route }: { route: RouteProp<RootSta
           onPress={() => navigation.navigate('DocumentChecker', { schemeId: scheme.id })}
         />
         <TextButton
+          title="Prepare application with smart autofill"
+          icon="sparkles-outline"
+          onPress={() => navigation.navigate('ApplicationAutofill', { schemeId: scheme.id })}
+        />
+        <TextButton
           title="Open my document vault"
           icon="folder-outline"
           onPress={() => navigation.navigate('DocumentVault')}

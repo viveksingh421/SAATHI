@@ -6,6 +6,35 @@ Scheme Saathi is an intelligent mobile application designed to help citizens dis
 
 ---
 
+## ✍️ Phase 8 — Smart Autofill for Sample Application Drafts (Implemented)
+
+Completes Feature 8 on top of the Phase 6 encrypted vault: consent-based reuse of verified
+portfolio and document details to prepare a **reviewable, SIMULATED sample application draft**.
+
+- **Explainable field provenance** (`backend/app/autofill/service.py`): every field reports its
+  source (`My Portfolio` / `Doc · <title>` / `You entered` / `Needs input`) and confidence;
+  user overrides are preserved and marked as manually entered.
+- **Consent & safety**: explicit `consent_autofill` plus `portfolio_storage`, `sensitive_data`
+  and `document_storage` checks; only **verified** OCR values can auto-populate a field (expired
+  or mismatched documents leave the field blank with a warning); only masked numbers are copied;
+  no OTPs, portal passwords or PINs; drafts are labelled `SIMULATED` and never auto-submitted.
+- **Review & approval**: editable fields, document checklist, audit-logged approval requiring
+  explicit acknowledgement; editing resets approval.
+- **API** (`/v1/autofill`): `GET/POST /drafts`, `GET/PATCH/DELETE /drafts/{scheme_id}`,
+  `POST /drafts/{scheme_id}/approve` — all authenticated and owner-scoped.
+- **Mobile**: `ApplicationAutofillScreen` linked from Scheme Detail, Document Checker and
+  Document Vault; fixed stale FAQ copy about vault storage.
+
+```bash
+cd backend && python -m pytest tests/test_autofill.py -q   # 6 new tests
+cd backend && python -m pytest -q                           # 140 total
+cd .. && npm run typecheck
+```
+
+See `docs/PHASE8_SMART_AUTOFILL.md` for the field-resolution rules, API contract and demo journey.
+
+---
+
 ## 🔄 Phase 7 — Scheme Change Impact Detector (Implemented)
 
 Feature 7: monitors scheme rule changes, compares requirements before/after, identifies affected

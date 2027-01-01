@@ -10,6 +10,7 @@ from .config import get_settings
 from .db import init_db
 from .errors import ApiException, api_exception_handler
 from .ai import router as assistant_router
+from .autofill import router as autofill_router
 from .changes import jobs as change_jobs
 from .changes import router as changes_router
 from .routers import auth, documents, portfolio, schemes
@@ -29,7 +30,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title="Scheme Saathi API",
-    version="0.7.0",
+    version="0.8.0",
     docs_url=None if settings.is_production else "/docs",
     lifespan=lifespan,
 )
@@ -64,6 +65,9 @@ FIELD_LABELS = {
     "file": "File",
     "consent_storage": "Storage consent",
     "user_declared_expiry": "Expiry date",
+    "consent_autofill": "Autofill consent",
+    "acknowledged": "Review confirmation",
+    "overrides": "Edited fields",
 }
 
 
@@ -103,3 +107,4 @@ app.include_router(portfolio.router)
 app.include_router(schemes.router)
 app.include_router(assistant_router.router)
 app.include_router(changes_router.router)
+app.include_router(autofill_router.router)
