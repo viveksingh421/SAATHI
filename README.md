@@ -675,6 +675,8 @@ Unlike a basic chatbot, Scheme Saathi coordinates multiple agents to complete mu
 
 ## 🐳 Deployment, Docker & Demo Seed
 
+A step-by-step hackathon walkthrough is in `docs/DEMO_SCRIPT.md`.
+
 See `docs/DEPLOYMENT.md` for local setup, `docker compose up --build` (FastAPI + PostgreSQL 16),
 scheduled reminder/change jobs, CI (`.github/workflows/ci.yml`), and the optional
 `ALLOW_DEMO_SEED=true python -m app.seed_demo --confirm` demo account.
