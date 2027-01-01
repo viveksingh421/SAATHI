@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 
 import { RootStackParamList } from '../../navigation/types';
+import type { GrievanceStage } from '../../services/grievanceApi';
 import { Screen } from '../../components/ui/Screen';
 import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { Card } from '../../components/ui/Card';
@@ -12,7 +13,6 @@ import { Button, TextButton } from '../../components/ui/Button';
 import { AppText } from '../../components/ui/Text';
 import { Badge } from '../../components/ui/Badge';
 import { ProgressIndicator } from '../../components/ui/ProgressIndicator';
-import { Dialog } from '../../components/ui/Dialog';
 import { sampleApplications } from '../../data/applications';
 import { schemeCatalogue as schemes } from '../../data/schemes';
 import { colors } from '../../theme/colors';
@@ -21,12 +21,26 @@ import { spacing } from '../../theme/spacing';
 
 const stageIcons = ['checkmark-circle', 'document-text', 'shield-checkmark', 'cash-outline'] as const;
 
+const statusToStage: Record<string, GrievanceStage> = {
+  Submitted: 'submitted',
+  'Under Review': 'under_review',
+  'Documents Required': 'documents_required',
+  Approved: 'approved',
+  'Payment Initiated': 'payment_processing',
+};
+
+/** DD MMM YYYY (used by the illustrative applications list) -> YYYY-MM-DD. */
+function toIsoDate(value: string): string {
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return '';
+  return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
+}
+
 /** Application detail: stage timeline, reference details and follow-up actions. */
 export default function ApplicationDetailScreen({ route }: { route: RouteProp<RootStackParamList, 'ApplicationDetail'> }) {
   const navigation = useNavigation<any>();
   const application = sampleApplications.find((item) => item.id === route.params.applicationId) ?? sampleApplications[0];
   const scheme = schemes.find((item) => item.id === application.schemeId) ?? schemes[0];
-  const [dialogOpen, setDialogOpen] = useState(false);
 
   return (
     <Screen scroll contentContainerStyle={styles.content}>
@@ -147,25 +161,22 @@ export default function ApplicationDetailScreen({ route }: { route: RouteProp<Ro
       ) : null}
 
       <View style={styles.actionBlock}>
-        <Button title="Prepare a grievance draft" onPress={() => setDialogOpen(true)} variant="secondary" fullWidth icon="chatbubble-ellipses-outline" />
+        <Button
+          title="Check delay & prepare a draft"
+          onPress={() => navigation.navigate('GrievanceAssistance', {
+            schemeId: application.schemeId,
+            applicationReference: application.reference,
+            submittedOn: toIsoDate(application.submittedOn),
+            stage: statusToStage[application.status] ?? 'under_review',
+          })}
+          variant="secondary"
+          fullWidth
+          icon="chatbubble-ellipses-outline"
+        />
         <TextButton title="Analyse a rejection reason" icon="alert-circle-outline" onPress={() => navigation.navigate('RejectionAnalysis', { schemeId: application.schemeId })} />
         <TextButton title="View related scheme" icon="ribbon-outline" onPress={() => navigation.navigate('SchemeDetail', { schemeId: scheme.id })} />
         <TextButton title="Ask the AI Assistant" icon="sparkles-outline" onPress={() => navigation.navigate('AIAssistant')} />
       </View>
-
-      <Dialog
-        visible={dialogOpen}
-        onClose={() => setDialogOpen(false)}
-        title="Prepare a follow-up draft?"
-        description="The assistant will draft a follow-up message based on the current stage and any detected delay. This is illustrative in the current build."
-        confirmLabel="Prepare draft"
-        cancelLabel="Cancel"
-        onConfirm={() => {
-          setDialogOpen(false);
-          navigation.navigate('AIAssistant');
-        }}
-        icon="chatbubble-ellipses-outline"
-      />
     </Screen>
   );
 }

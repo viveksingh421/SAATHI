@@ -6,6 +6,36 @@ Scheme Saathi is an intelligent mobile application designed to help citizens dis
 
 ---
 
+## ⏱️ Phase 10 — Delay & Grievance Assistance (Implemented)
+
+Feature 10: indicative delay checks and **citizen-approved** follow-up/grievance drafts.
+
+- **SIMULATED sample timelines** (`backend/app/grievance/timelines.py`): 21 indicative durations
+  labelled as demo values because the scheme catalogue contains no official SLAs. Citizens can
+  override them with `official_expected_days` copied from their own acknowledgement
+  (`basis: "user_supplied_official"`). Every assessment has `isOfficialFinding: false` and a
+  disclaimer; terminal stages are reported as `closed`.
+- **Official channels only**: helpdesk/nodal/grievance links come from the curated scheme
+  directory; no invented contacts or automatic submissions.
+- **Editable drafts** (`backend/app/grievance/service.py`, `GrievanceDraft` model): composed
+  strictly from citizen-confirmed case facts, rejecting OTPs/passwords/PINs. `approvalRequired:
+  true`, `submitted: false`; approval requires explicit acknowledgement and writes a
+  `grievance_approved` audit event. Editing an approved draft resets it to `draft`.
+- **API** (`/v1/grievance`): `GET /timelines`, `GET /channels`, `POST /check-delay`,
+  `POST/GET /drafts`, `GET/PATCH/DELETE /drafts/{id}`, `POST /drafts/{id}/approve`.
+- **Mobile**: `GrievanceAssistanceScreen` linked from My Applications, Application Detail
+  (pre-filled case) and Help & Support.
+
+```bash
+cd backend && python -m pytest tests/test_grievance.py -q   # 8 new tests
+cd backend && python -m pytest -q                           # 155 total
+cd .. && npm run typecheck
+```
+
+See `docs/PHASE10_DELAY_GRIEVANCE.md` for the honesty rules, API contract and demo walkthrough.
+
+---
+
 ## 🔍 Phase 9 — AI-Powered Rejection Analysis (Implemented)
 
 Feature 9: explain a rejection notice or pasted reason while strictly separating **confirmed reasons**
