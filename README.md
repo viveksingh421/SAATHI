@@ -13,8 +13,8 @@ Engineering hardening so the project is deployable and regression-tested — no 
 - **Alembic migrations** (`backend/migrations/`, `backend/alembic.ini`): the baseline revision
   creates all 22 tables/indexes; `alembic upgrade head` runs before the API starts in containers
   (`backend/entrypoint.sh`). `DB_AUTO_CREATE=false` in production/Compose; kept `true` for SQLite dev.
-- **Backend lint**: `backend/pyproject.toml` configures **ruff** (`E, F, I, B, UP, C4, SIM`) and the
-  backend is clean.
+- **Backend lint**: `backend/pyproject.toml` configures **ruff** (`E, F, I, B, UP, C4, SIM`), pinned in
+  `backend/requirements.txt` so a fresh environment can lint, and the backend is clean.
 - **Mobile unit tests**: **Jest** suites for validation rules, view/formatting helpers and the new
   device-alert planner (`npm test`).
 - **Device reminder alerts**: `src/utils/reminderSchedule.ts` (pure planner) +
@@ -26,7 +26,7 @@ Engineering hardening so the project is deployable and regression-tested — no 
   migration upgrade/downgrade/re-upgrade job, and mobile typecheck + Jest.
 
 ```bash
-cd backend && ruff check . && pytest -q   # 171 backend tests
+cd backend && python -m ruff check . && python -m pytest -q   # 171 backend tests
 cd .. && npm run typecheck && npm test    # 27 mobile tests
 ```
 See `docs/PHASE14_ENGINEERING.md`.

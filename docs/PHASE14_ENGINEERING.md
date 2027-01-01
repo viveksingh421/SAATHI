@@ -51,8 +51,11 @@ Pure logic only — no native modules are imported, so the suite runs in CI with
 
 ## 3. Lint
 
-`backend/pyproject.toml` configures **ruff** (`E, F, I, B, UP, C4, SIM`). The whole backend is
-clean (`ruff check .` → *All checks passed*), and CI fails on regressions.
+`backend/pyproject.toml` configures **ruff** (`E, F, I, B, UP, C4, SIM`) and `ruff==0.13.2` is
+pinned in `backend/requirements.txt`, so the lint step works in a fresh environment with nothing
+extra installed. The whole backend is clean (`python -m ruff check .` → *All checks passed*), and
+CI fails on regressions. CI invokes tools as `python -m ruff` / `python -m pytest` so it always
+uses the interpreter that the install step populated.
 
 ## 4. Device (local) reminder notifications
 
@@ -77,16 +80,21 @@ simply sees reminders in the app. Nothing is sent to a third party.
 ## 5. CI
 
 `.github/workflows/ci.yml`:
-1. **backend** — install deps, install Tesseract (so OCR paths are exercised for real), `ruff check .`,
+1. **backend** — install deps, install Tesseract (so OCR paths are exercised for real), `python -m ruff check .`,
    `pytest -q`;
 2. **migrations** — PostgreSQL 16 service, `alembic upgrade head`, `downgrade base`, `upgrade head`;
 3. **mobile** — `npm ci`, `npm run typecheck`, `npm test -- --ci`.
 
+Every tool a CI step calls is pinned in a manifest that the same job installs
+(`backend/requirements.txt`, `package-lock.json`); a fresh-venv run of
+`pip install -r backend/requirements.txt && python -m ruff check . && python -m pytest -q`
+is the local equivalent of the backend job.
+
 ## Verification
 
 ```bash
-cd backend && ruff check . && pytest -q        # 171 passed
-cd .. && npm run typecheck && npm test         # 27 passed
+cd backend && python -m ruff check . && python -m pytest -q   # 171 passed
+cd .. && npm run typecheck && npm test                        # 27 passed
 ```
 
 ## Still open (unchanged, honest)
