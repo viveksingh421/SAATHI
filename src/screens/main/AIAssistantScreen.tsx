@@ -214,7 +214,7 @@ export default function AIAssistantScreen() {
   );
 
   return (
-    <Screen scroll={false} style={styles.container}>
+    <Screen scroll={false} style={styles.container} maxWidth={880}>
       <LinearGradient
         colors={[colors.primarySoft, colors.background]}
         start={{ x: 0, y: 0 }}

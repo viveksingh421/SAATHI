@@ -68,7 +68,7 @@ export default function SettingsScreen() {
   };
 
   return (
-    <Screen scroll contentContainerStyle={styles.content}>
+    <Screen scroll contentContainerStyle={styles.content} maxWidth={860}>
       <ScreenHeader title="Settings" />
 
       <Card style={styles.notice}>

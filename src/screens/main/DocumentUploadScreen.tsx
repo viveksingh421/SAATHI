@@ -169,7 +169,7 @@ export default function DocumentUploadScreen() {
   const busy = picking !== null || submitting;
 
   return (
-    <Screen scroll contentContainerStyle={styles.content}>
+    <Screen scroll maxWidth={720} contentContainerStyle={styles.content}>
       <ScreenHeader title="Upload document" subtitle="PDF, JPG or PNG · encrypted in your vault" />
 
       {error ? (

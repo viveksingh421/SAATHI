@@ -12,6 +12,8 @@ import { ProgressIndicator, CircleProgress } from '../../components/ui/ProgressI
 import { SectionHeader } from '../../components/ui/SectionHeader';
 import { ExpandablePanel } from '../../components/ui/ExpandablePanel';
 import { HeritageScene } from '../../components/visuals/HeritageScene';
+import { Columns } from '../../components/ui/Columns';
+import { useResponsive } from '../../hooks/useResponsive';
 import { ProfileCard } from '../../components/domain/ProfileCard';
 import { useAuth } from '../../hooks/useAuth';
 import { INCOME_CERTIFICATE_OPTIONS } from '../../data/portfolioSchema';
@@ -89,6 +91,7 @@ function initials(name: string | null | undefined): string {
 /** Profile screen: identity, completion checklist, expandable portfolio groups and the app menu. */
 export default function ProfileScreen() {
   const navigation = useNavigation<any>();
+  const { isMobile, panelColumns } = useResponsive();
   const { signOut, user } = useAuth();
 
   const { view, loading, error, reload } = usePortfolio({ reloadOnFocus: true });
@@ -124,8 +127,10 @@ export default function ProfileScreen() {
 
   return (
     <Screen scroll contentContainerStyle={styles.content}>
+      <Columns columns={panelColumns} gap={spacing.lg}>
+      <View style={styles.column}>
       {/* Identity hero with heritage pattern */}
-      <HeritageScene variant="sansad" height={204} scrim>
+      <HeritageScene variant="sansad" aspect={isMobile ? 1.9 : 1.8} maxHeight={isMobile ? 210 : 260} scrim>
         <View style={styles.heroContent}>
           <View style={styles.identityRow}>
             <View style={styles.avatar}>
@@ -217,6 +222,9 @@ export default function ProfileScreen() {
         onPress={() => navigation.navigate('Portfolio')}
         onEdit={() => navigation.navigate('Portfolio')}
       />
+      </View>
+
+      <View style={styles.column}>
 
       {/* Expandable portfolio groups */}
       <View style={styles.section}>
@@ -346,6 +354,8 @@ export default function ProfileScreen() {
       <AppText variant="caption" style={styles.footnote}>
         One profile. Many opportunities. Your details are shared with a scheme only when you consent.
       </AppText>
+      </View>
+      </Columns>
     </Screen>
   );
 }
@@ -357,6 +367,7 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
   },
   pageTitle: { color: colors.primaryDeep },
+  column: { gap: spacing.lg, minWidth: 0 },
   pressed: { opacity: 0.65 },
   section: { gap: spacing.sm },
 

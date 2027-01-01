@@ -110,7 +110,7 @@ export default function TrackedApplicationFormScreen() {
   };
 
   return (
-    <Screen scroll contentContainerStyle={styles.content}>
+    <Screen scroll maxWidth={760} contentContainerStyle={styles.content}>
       <ScreenHeader
         title={applicationId ? 'Update application' : 'Add application'}
         subtitle="Citizen-entered demo tracker"

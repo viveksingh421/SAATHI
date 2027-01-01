@@ -10,6 +10,8 @@ import { Button, TextButton } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { FilterChip } from '../../components/ui/FilterChip';
 import { Timeline, trackerSteps } from '../../components/ui/Timeline';
+import { Columns } from '../../components/ui/Columns';
+import { useResponsive } from '../../hooks/useResponsive';
 import { SectionHeader } from '../../components/ui/SectionHeader';
 import { StatTile } from '../../components/ui/StatTile';
 import { EmptyState, LoadingState } from '../../components/ui/States';
@@ -26,6 +28,7 @@ const filters = ['All', 'Active', 'Approved'] as const;
 /** Backend-backed SIMULATED application tracker with filtering and demo seeding. */
 export default function ApplicationsScreen() {
   const navigation = useNavigation<any>();
+  const { cardColumns } = useResponsive();
   const [filter, setFilter] = useState<(typeof filters)[number]>('All');
   const [items, setItems] = useState<TrackedApplication[]>([]);
   const [chainLength, setChainLength] = useState(0);
@@ -122,7 +125,7 @@ export default function ApplicationsScreen() {
           }
         />
       ) : (
-        <View style={styles.list}>
+        <Columns columns={cardColumns} gap={spacing.md}>
           {filtered.map((item) => (
             <Pressable
               key={item.id}
@@ -183,7 +186,7 @@ export default function ApplicationsScreen() {
               </Card>
             </Pressable>
           ))}
-        </View>
+        </Columns>
       )}
 
       <View style={styles.section}>

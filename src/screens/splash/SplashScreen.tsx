@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { Logo } from '../../components/brand/Logo';
 import { HeritageScene } from '../../components/visuals/HeritageScene';
+import { useResponsive } from '../../hooks/useResponsive';
 import { AppText } from '../../components/ui/Text';
 import { colors, gradients } from '../../theme/colors';
 import { radii } from '../../theme/radii';
@@ -16,6 +17,7 @@ import { spacing } from '../../theme/spacing';
  * onboarding. Every animation is transform/opacity based (native driver) and stops on unmount.
  */
 export default function SplashScreen({ onFinish }: { onFinish: () => void }) {
+  const { isMobile } = useResponsive();
   const fade = useRef(new Animated.Value(0)).current;
   const rise = useRef(new Animated.Value(18)).current;
   const pulse = useRef(new Animated.Value(0.4)).current;
@@ -48,8 +50,9 @@ export default function SplashScreen({ onFinish }: { onFinish: () => void }) {
 
   return (
     <View style={styles.container}>
+      <View style={[styles.column, !isMobile && styles.columnWide]}>
       {/* India Gate at golden hour fills the top two-thirds, wordmark sits on the ivory below it */}
-      <HeritageScene variant="gate" height={336} rounded={false} />
+      <HeritageScene variant="gate" aspect={1.16} maxHeight={430} rounded={!isMobile} />
 
       <View style={styles.overlay}>
         <Animated.View style={[styles.brand, { opacity: fade, transform: [{ translateY: rise }] }]}>
@@ -89,6 +92,7 @@ export default function SplashScreen({ onFinish }: { onFinish: () => void }) {
           </View>
         </Animated.View>
       </View>
+      </View>
     </View>
   );
 }
@@ -97,6 +101,17 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
+    alignItems: 'center',
+  },
+  column: {
+    flex: 1,
+    width: '100%',
+  },
+  columnWide: {
+    maxWidth: 560,
+    borderRadius: radii.xxl,
+    overflow: 'hidden',
+    marginVertical: spacing.xl,
   },
   overlay: {
     flex: 1,

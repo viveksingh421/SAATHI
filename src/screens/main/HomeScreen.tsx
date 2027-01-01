@@ -4,6 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 
 import { Screen } from '../../components/ui/Screen';
+import { Columns } from '../../components/ui/Columns';
+import { useResponsive } from '../../hooks/useResponsive';
 import { Card } from '../../components/ui/Card';
 import { Button, TextButton } from '../../components/ui/Button';
 import { AppText } from '../../components/ui/Text';
@@ -53,6 +55,7 @@ function withSchemes(items: SchemeRecommendationItem[]): { rec: SchemeRecommenda
 /** Home dashboard: heritage greeting, profile completion, shortcuts, matches, deadlines, tracker and alerts. */
 export default function HomeScreen() {
   const navigation = useNavigation<any>();
+  const { isMobile, panelColumns } = useResponsive();
   const { user } = useAuth();
   const { view } = usePortfolio({ reloadOnFocus: true });
   const recommendations = useSchemeRecommendations({ reloadOnFocus: true });
@@ -125,8 +128,10 @@ export default function HomeScreen() {
 
   return (
     <Screen scroll contentContainerStyle={styles.content}>
-      {/* Heritage greeting */}
-      <HeritageScene variant="parliament" height={196} scrim>
+      <View style={[styles.topGroup, !isMobile && styles.topGroupWide]}>
+        {/* Heritage greeting */}
+        <View style={!isMobile ? styles.topHero : undefined}>
+          <HeritageScene variant="parliament" aspect={isMobile ? 1.85 : 1.7} maxHeight={isMobile ? 200 : 300} scrim>
         <View style={styles.heroContent}>
           <View style={styles.heroTop}>
             <View style={styles.heroText}>
@@ -188,38 +193,44 @@ export default function HomeScreen() {
             />
           </View>
         </View>
-      </HeritageScene>
+          </HeritageScene>
+        </View>
 
-      {view ? (
-        <ProfileCard
-          profile={toProfileCard(view)}
-          onPress={() => navigation.navigate('Profile')}
-          onEdit={() => navigation.navigate('Portfolio')}
-        />
-      ) : null}
+        <View style={[styles.topSide, !isMobile && styles.topSideWide]}>
+          {/* Quick actions */}
+          <Card style={styles.actionsCard}>
+            {quickActions.map((action) => (
+              <Pressable
+                key={action.key}
+                onPress={() => navigation.navigate(action.screen)}
+                accessibilityRole="button"
+                accessibilityLabel={action.title}
+                style={({ pressed }) => [styles.actionTile, pressed && styles.actionTilePressed]}
+              >
+                <View style={[styles.actionIcon, { backgroundColor: `${action.tint}14` }]}>
+                  <Ionicons name={action.icon} size={21} color={action.tint} />
+                </View>
+                <AppText variant="caption" style={styles.actionLabel} numberOfLines={1}>
+                  {action.title}
+                </AppText>
+              </Pressable>
+            ))}
+          </Card>
 
-      {/* Quick actions */}
-      <Card style={styles.actionsCard}>
-        {quickActions.map((action) => (
-          <Pressable
-            key={action.key}
-            onPress={() => navigation.navigate(action.screen)}
-            accessibilityRole="button"
-            accessibilityLabel={action.title}
-            style={({ pressed }) => [styles.actionTile, pressed && styles.actionTilePressed]}
-          >
-            <View style={[styles.actionIcon, { backgroundColor: `${action.tint}14` }]}>
-              <Ionicons name={action.icon} size={21} color={action.tint} />
-            </View>
-            <AppText variant="caption" style={styles.actionLabel} numberOfLines={1}>
-              {action.title}
-            </AppText>
-          </Pressable>
-        ))}
-      </Card>
+          {view ? (
+            <ProfileCard
+              profile={toProfileCard(view)}
+              onPress={() => navigation.navigate('Profile')}
+              onEdit={() => navigation.navigate('Portfolio')}
+            />
+          ) : null}
+        </View>
+      </View>
 
-      {/* Recommendations */}
-      <View style={styles.section}>
+      <Columns columns={panelColumns} gap={spacing.lg}>
+        <View style={styles.col}>
+          {/* Recommendations */}
+          <View style={styles.section}>
         <SectionHeader
           title="Recommended for you"
           hint={matchingEnabled ? 'Matched against your portfolio' : 'Based on the curated scheme directory'}
@@ -293,7 +304,10 @@ export default function HomeScreen() {
         </View>
       ) : null}
 
-      {deadlineItems.length > 0 ? (
+        </View>
+
+        <View style={styles.col}>
+          {deadlineItems.length > 0 ? (
         <View style={styles.section}>
           <SectionHeader
             title="Upcoming deadlines"
@@ -454,6 +468,9 @@ export default function HomeScreen() {
         )}
       </View>
 
+        </View>
+      </Columns>
+
       <View style={styles.section}>
         <Button
           title="Ask the AI Assistant"
@@ -563,6 +580,12 @@ const styles = StyleSheet.create({
 
   section: { gap: spacing.sm },
   stack: { gap: spacing.sm },
+  col: { gap: spacing.lg, minWidth: 0 },
+  topGroup: { gap: spacing.lg },
+  topGroupWide: { flexDirection: 'row', alignItems: 'stretch', gap: spacing.lg },
+  topHero: { flex: 1.45, minWidth: 0 },
+  topSide: { gap: spacing.lg },
+  topSideWide: { flex: 1, minWidth: 0 },
   disclaimer: { color: colors.textMuted },
 
   matchingOffCard: {

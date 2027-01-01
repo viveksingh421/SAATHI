@@ -134,7 +134,7 @@ export default function DocumentDetailScreen({ route }: { route: RouteProp<RootS
 
   if (loading && !document) {
     return (
-      <Screen scroll contentContainerStyle={styles.content}>
+      <Screen scroll contentContainerStyle={styles.content} maxWidth={900}>
         <ScreenHeader title="Document" subtitle="Loading…" />
         <LoadingState label="Loading document" />
       </Screen>

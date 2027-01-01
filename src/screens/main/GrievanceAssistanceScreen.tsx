@@ -283,7 +283,7 @@ export default function GrievanceAssistanceScreen() {
   const statusInfo = assessment ? statusMeta[assessment.status] : null;
 
   return (
-    <Screen scroll contentContainerStyle={styles.content}>
+    <Screen scroll contentContainerStyle={styles.content} maxWidth={940}>
       <ScreenHeader
         title="Delay & grievance"
         subtitle="Indicative timeline check and draft preparation"

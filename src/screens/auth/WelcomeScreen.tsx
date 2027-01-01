@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '../../components/ui/Button';
 import { AppText } from '../../components/ui/Text';
 import { HeritageScene } from '../../components/visuals/HeritageScene';
+import { useResponsive } from '../../hooks/useResponsive';
 import { Logo } from '../../components/brand/Logo';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/radii';
@@ -41,6 +42,7 @@ export default function WelcomeScreen({
   onSignUp: () => void;
 }) {
   const insets = useSafeAreaInsets();
+  const { isMobile } = useResponsive();
 
   return (
     <View style={styles.container}>
@@ -51,7 +53,8 @@ export default function WelcomeScreen({
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <HeritageScene variant="gateMist" height={238} style={styles.hero}>
+        <View style={styles.column}>
+        <HeritageScene variant="gateMist" aspect={isMobile ? 1.5 : 1.9} maxHeight={isMobile ? 250 : 300} style={styles.hero}>
           <View style={styles.heroContent}>
             <View style={styles.logoShell}>
               <Logo size={54} variant="badge" />
@@ -107,6 +110,7 @@ export default function WelcomeScreen({
           Eligibility is always decided by the concerned government authority. Scheme records show
           their official source and last-verified date.
         </AppText>
+        </View>
       </ScrollView>
     </View>
   );
@@ -119,6 +123,12 @@ const styles = StyleSheet.create({
   },
   scroll: {
     paddingHorizontal: spacing.xl,
+    gap: spacing.lg,
+    alignItems: 'center',
+  },
+  column: {
+    width: '100%',
+    maxWidth: 560,
     gap: spacing.lg,
   },
   hero: {
