@@ -21,3 +21,8 @@ backend/saathi.db
 backend/.env
 **/__pycache__/
 .pytest_cache/
+.neon
+
+# Neon agent skills installed locally by `neon init` (recreate with `neon skills`)
+.agents/
+skills-lock.json

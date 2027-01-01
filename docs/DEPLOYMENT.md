@@ -58,6 +58,23 @@ are lost on restart (expected on any free tier without a persistent disk).
 2. Copy the connection string — it looks like `postgres://user:pass@ep-….aws.neon.tech/neondb?sslmode=require`.
    Paste it verbatim later; the backend normalises `postgres://` to the psycopg form itself.
 
+Or use the Neon CLI (this repo is already linked — `neon.ts` is committed, the local `.neon`
+link file is git-ignored):
+
+```bash
+npm i -g neon@latest   # or use npx neon@latest
+neon login             # browser sign-in; in a headless/cloud sandbox use NEON_API_KEY
+                       # from https://console.neon.tech/app/settings/api-keys instead —
+                       # set it as an environment secret, never paste it into chat or git
+neon env pull          # writes DATABASE_URL (pooled) + DATABASE_URL_UNPOOLED (direct)
+                       # into .env.local (git-ignored; never commit or share it)
+neon deploy            # applies neon.ts to the linked project/branch
+```
+
+The backend keeps its existing driver (SQLAlchemy + psycopg3 — correct for a long-lived
+FastAPI server; the JS serverless driver is not used). App queries use the pooled string;
+Alembic migrations automatically prefer `DATABASE_URL_UNPOOLED` when set.
+
 ### 2. Deploy the backend (Render)
 The repo ships a `render.yaml` Blueprint, so this is mostly clicking through prompts:
 
@@ -69,7 +86,8 @@ The repo ships a `render.yaml` Blueprint, so this is mostly clicking through pro
    Save both somewhere safe — changing the encryption key later makes stored vault documents unreadable.
 2. In Render: **New → Blueprint**, connect this GitHub repo, and confirm the `saathi-backend`
    service (Docker, free plan, health check `/health`). Enter `DATABASE_URL` (Neon), `JWT_SECRET`
-   and `DOCUMENT_ENCRYPTION_KEY` when prompted. `APP_ENV=production`, `DB_AUTO_CREATE=false` and
+   and `DOCUMENT_ENCRYPTION_KEY` when prompted, plus `DATABASE_URL_UNPOOLED` if `neon env pull`
+   gave you one (used only for migrations). `APP_ENV=production`, `DB_AUTO_CREATE=false` and
    `EXPOSE_RESET_CODE=false` are already set by `render.yaml`; migrations run automatically in
    `backend/entrypoint.sh`, which now also honours Render’s injected `$PORT`.
 3. Wait for the deploy, then verify from any browser:

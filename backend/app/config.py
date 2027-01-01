@@ -12,8 +12,14 @@ class Settings(BaseSettings):
 
     app_env: str = "development"  # development | production | test
     database_url: str = "sqlite:///./saathi.db"
+    # Direct (unpooled) Neon connection string, used only by Alembic migrations
+    # (see migrations/env.py). `neon env pull` writes both DATABASE_URL (pooled,
+    # for normal app queries) and DATABASE_URL_UNPOOLED (direct, for DDL, which
+    # pooled transaction-mode connections can silently mishandle). Optional:
+    # migrations fall back to database_url when this is unset.
+    database_url_unpooled: str = ""
 
-    @field_validator("database_url", mode="after")
+    @field_validator("database_url", "database_url_unpooled", mode="after")
     @classmethod
     def _normalise_database_url(cls, value: str) -> str:
         """Accept the URLs managed Postgres providers hand out, verbatim.

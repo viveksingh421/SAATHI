@@ -6,8 +6,10 @@
 #      Copy its connection string.
 #   2. In Render: New -> Blueprint, connect this repo. Render reads this file.
 #   3. When prompted, fill in (never commit these values):
-#        DATABASE_URL             Neon connection string, verbatim
+#        DATABASE_URL             Neon pooled connection string, verbatim
 #                                 (postgres://... is normalised in app/config.py)
+#        DATABASE_URL_UNPOOLED    Optional Neon direct string from
+#                                 `neon env pull` (Alembic migrations only)
 #        JWT_SECRET               >= 32 chars, e.g.
 #                                 python -c "import secrets;print(secrets.token_urlsafe(48))"
 #        DOCUMENT_ENCRYPTION_KEY  a Fernet key, e.g.
@@ -41,6 +43,9 @@ services:
         value: "false"
       # Database: paste the Neon connection string in the Render dashboard.
       - key: DATABASE_URL
+        sync: false
+      # Optional direct string for Alembic migrations (from `neon env pull`).
+      - key: DATABASE_URL_UNPOOLED
         sync: false
       # >= 32 chars. Generate locally; never commit the real value.
       - key: JWT_SECRET
