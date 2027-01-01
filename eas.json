@@ -17,12 +17,20 @@
       "android": {
         "buildType": "apk",
         "gradleCommand": ":app:assembleRelease"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://saathi-backend-2jb1.onrender.com",
+        "EXPO_PUBLIC_ENV": "production"
       }
     },
     "production": {
       "environment": "production",
       "android": {
         "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://saathi-backend-2jb1.onrender.com",
+        "EXPO_PUBLIC_ENV": "production"
       }
     }
   },

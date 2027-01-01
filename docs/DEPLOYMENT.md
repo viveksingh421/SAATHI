@@ -98,16 +98,18 @@ The repo ships a `render.yaml` Blueprint, so this is mostly clicking through pro
 
 ### 3. Point the app at it and rebuild the APK (EAS)
 `EXPO_PUBLIC_*` values are baked in at **build time**, and cloud builds do not upload your local
-`.env` (it is git-ignored). So set the URL in EAS itself, for each environment you build:
+`.env` (it is git-ignored) — a build made in a fresh folder without the URL shows
+“This build does not know where the Scheme Saathi server is” on the register screen.
+
+So the URL now travels **with the repo**: the `preview` and `production` profiles in `eas.json`
+set `EXPO_PUBLIC_API_BASE_URL` (the public Render URL — not a secret) and
+`EXPO_PUBLIC_ENV=production` in their `env` blocks, and `app.config.ts` links the existing EAS
+project via `extra.eas.projectId` (keystore + environment live there). If the backend ever moves
+to a new URL, update both `eas.json` profile env values and rebuild — do not rely on remembering
+`eas env:set` steps per machine.
 
 ```bash
 eas login
-eas build:configure            # one-time: links the project (eas.json is already in the repo)
-eas env:set --name EXPO_PUBLIC_API_BASE_URL --value https://<your-service>.onrender.com --environment preview --visibility plaintext
-eas env:set --name EXPO_PUBLIC_API_BASE_URL --value https://<your-service>.onrender.com --environment production --visibility plaintext
-eas env:set --name EXPO_PUBLIC_ENV --value production --environment preview --visibility plaintext
-eas env:set --name EXPO_PUBLIC_ENV --value production --environment production --visibility plaintext
-
 eas build --platform android --profile preview   # internal APK for testing on your phone
 eas build --platform android --profile production # store AAB when you are ready
 ```
