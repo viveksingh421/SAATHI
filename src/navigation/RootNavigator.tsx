@@ -23,6 +23,7 @@ import NotificationsScreen from '../screens/main/NotificationsScreen';
 import SchemeChangesScreen from '../screens/main/SchemeChangesScreen';
 import SettingsScreen from '../screens/main/SettingsScreen';
 import HelpAndSupportScreen from '../screens/main/HelpAndSupportScreen';
+import RejectionAnalysisScreen from '../screens/main/RejectionAnalysisScreen';
 import { useAuth } from '../hooks/useAuth';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -165,6 +166,7 @@ export default function RootNavigator() {
           <Stack.Screen name="SchemeChanges">{() => <SchemeChangesScreen />}</Stack.Screen>
           <Stack.Screen name="Settings">{() => <SettingsScreen />}</Stack.Screen>
           <Stack.Screen name="HelpAndSupport">{() => <HelpAndSupportScreen />}</Stack.Screen>
+          <Stack.Screen name="RejectionAnalysis">{() => <RejectionAnalysisScreen />}</Stack.Screen>
         </Stack.Group>
       )}
     </Stack.Navigator>

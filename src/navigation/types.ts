@@ -38,6 +38,7 @@ export type RootStackParamList = {
   SchemeChanges: undefined;
   Settings: undefined;
   HelpAndSupport: undefined;
+  RejectionAnalysis: { schemeId?: string } | undefined;
 };
 
 export type RootNavigation = NativeStackNavigationProp<RootStackParamList>;

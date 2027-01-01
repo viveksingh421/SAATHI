@@ -148,6 +148,7 @@ export default function ApplicationDetailScreen({ route }: { route: RouteProp<Ro
 
       <View style={styles.actionBlock}>
         <Button title="Prepare a grievance draft" onPress={() => setDialogOpen(true)} variant="secondary" fullWidth icon="chatbubble-ellipses-outline" />
+        <TextButton title="Analyse a rejection reason" icon="alert-circle-outline" onPress={() => navigation.navigate('RejectionAnalysis', { schemeId: application.schemeId })} />
         <TextButton title="View related scheme" icon="ribbon-outline" onPress={() => navigation.navigate('SchemeDetail', { schemeId: scheme.id })} />
         <TextButton title="Ask the AI Assistant" icon="sparkles-outline" onPress={() => navigation.navigate('AIAssistant')} />
       </View>
