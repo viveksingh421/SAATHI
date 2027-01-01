@@ -1,9 +1,11 @@
-import React from 'react';
-import { StyleSheet } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import { MainTabParamList } from './types';
+import { AppText } from '../components/ui/Text';
 import { colors } from '../theme/colors';
 import HomeScreen from '../screens/main/HomeScreen';
 import DiscoverScreen from '../screens/main/DiscoverScreen';
@@ -13,18 +15,29 @@ import ProfileScreen from '../screens/main/ProfileScreen';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
+type TabName = keyof MainTabParamList;
+
 const tabConfig: {
-  name: keyof MainTabParamList;
+  name: TabName;
   title: string;
+  label: string;
   icon: keyof typeof Ionicons.glyphMap;
   activeIcon: keyof typeof Ionicons.glyphMap;
   component: React.ComponentType;
 }[] = [
-  { name: 'Home', title: 'Home', icon: 'home-outline', activeIcon: 'home', component: HomeScreen },
-  { name: 'Discover', title: 'Discover', icon: 'compass-outline', activeIcon: 'compass', component: DiscoverScreen },
+  { name: 'Home', title: 'Home', label: 'Home', icon: 'home-outline', activeIcon: 'home', component: HomeScreen },
+  {
+    name: 'Discover',
+    title: 'Discover',
+    label: 'Discover',
+    icon: 'compass-outline',
+    activeIcon: 'compass',
+    component: DiscoverScreen,
+  },
   {
     name: 'AIAssistant',
     title: 'AI Assistant',
+    label: 'Assistant',
     icon: 'sparkles-outline',
     activeIcon: 'sparkles',
     component: AIAssistantScreen,
@@ -32,35 +45,107 @@ const tabConfig: {
   {
     name: 'Applications',
     title: 'Applications',
+    label: 'Applications',
     icon: 'document-text-outline',
     activeIcon: 'document-text',
     component: ApplicationsScreen,
   },
-  { name: 'Profile', title: 'Profile', icon: 'person-outline', activeIcon: 'person', component: ProfileScreen },
+  {
+    name: 'Profile',
+    title: 'Profile',
+    label: 'Profile',
+    icon: 'person-outline',
+    activeIcon: 'person',
+    component: ProfileScreen,
+  },
 ];
+
+/** Animated tab item: soft mint pill + lifted icon when selected. */
+function TabItem({
+  focused,
+  color,
+  icon,
+  activeIcon,
+  label,
+  onPress,
+  accessibilityLabel,
+}: {
+  focused: boolean;
+  color: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  activeIcon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  onPress: () => void;
+  accessibilityLabel: string;
+}) {
+  const anim = useRef(new Animated.Value(focused ? 1 : 0)).current;
+
+  useEffect(() => {
+    Animated.spring(anim, {
+      toValue: focused ? 1 : 0,
+      friction: 8,
+      tension: 90,
+      useNativeDriver: true,
+    }).start();
+  }, [anim, focused]);
+
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: focused }}
+      accessibilityLabel={accessibilityLabel}
+      style={styles.item}
+      hitSlop={4}
+    >
+      <View style={styles.iconWrap}>
+        <Animated.View
+          style={[
+            styles.pill,
+            {
+              opacity: anim,
+              transform: [{ scale: anim.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }],
+            },
+          ]}
+        />
+        <Animated.View
+          style={{
+            transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [0, -1] }) }],
+          }}
+        >
+          <Ionicons name={focused ? activeIcon : icon} size={21} color={color} />
+        </Animated.View>
+      </View>
+      <AppText
+        variant="caption"
+        numberOfLines={1}
+        allowFontScaling={false}
+        style={[styles.label, { color }, focused && styles.labelActive]}
+      >
+        {label}
+      </AppText>
+    </Pressable>
+  );
+}
 
 /** Primary bottom navigation: Home, Discover, AI Assistant, Applications, Profile. */
 export default function MainTabs() {
   const insets = useSafeAreaInsets();
+  const bottomPad = Math.max(insets.bottom, 8);
 
   return (
     <Tab.Navigator
-      screenOptions={({ route }) => {
-        const active = tabConfig.find((tab) => tab.name === route.name);
-        return {
-          headerShown: false,
-          tabBarActiveColor: colors.primary,
-          tabBarInactiveColor: colors.textMuted,
-          tabBarStyle: [
-            styles.tabBar,
-            {
-              paddingBottom: Math.max(insets.bottom, 8),
-              height: 60 + Math.max(insets.bottom, 8),
-            },
-          ],
-          tabBarLabelStyle: styles.labelStyle,
-          tabBarItemStyle: styles.tabItem,
-        };
+      screenOptions={{
+        headerShown: false,
+        tabBarHideOnKeyboard: true,
+        tabBarShowLabel: false,
+        tabBarStyle: [
+          styles.tabBar,
+          {
+            paddingBottom: bottomPad,
+            height: 62 + bottomPad,
+          },
+        ],
       }}
     >
       {tabConfig.map((tab) => (
@@ -68,9 +153,17 @@ export default function MainTabs() {
           key={tab.name}
           name={tab.name}
           options={{
-            tabBarLabel: tab.title,
-            tabBarIcon: ({ color, size, focused }) => (
-              <Ionicons name={focused ? tab.activeIcon : tab.icon} size={size} color={color} />
+            tabBarAccessibilityLabel: tab.title,
+            tabBarButton: ({ onPress, accessibilityState }) => (
+              <TabItem
+                focused={Boolean(accessibilityState?.selected)}
+                color={accessibilityState?.selected ? colors.primary : colors.textMuted}
+                icon={tab.icon}
+                activeIcon={tab.activeIcon}
+                label={tab.label}
+                accessibilityLabel={tab.title}
+                onPress={() => onPress?.({} as never)}
+              />
             ),
           }}
         >
@@ -86,19 +179,43 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderTopColor: colors.border,
     borderTopWidth: StyleSheet.hairlineWidth,
-    elevation: 0,
+    paddingTop: 6,
+    elevation: Platform.OS === 'android' ? 8 : 0,
     shadowColor: colors.secondary,
-    shadowOpacity: 0,
-    shadowOffset: { width: 0, height: 0 },
-    shadowRadius: 0,
+    shadowOpacity: Platform.OS === 'ios' ? 0.06 : 0,
+    shadowOffset: { width: 0, height: -2 },
+    shadowRadius: 12,
   },
-  tabItem: {
-    borderRadius: 999,
+  item: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 3,
+    minWidth: 0,
+    paddingHorizontal: 2,
   },
-  labelStyle: {
-    fontSize: 11.5,
-    fontWeight: '600',
-    marginTop: 2,
+  iconWrap: {
+    width: 44,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pill: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    borderRadius: 14,
+    backgroundColor: colors.primarySoft,
+  },
+  label: {
+    fontSize: 10.5,
+    lineHeight: 13,
+    letterSpacing: 0.1,
+    textAlign: 'center',
+  },
+  labelActive: {
     fontFamily: 'DMSans-SemiBold',
   },
 });

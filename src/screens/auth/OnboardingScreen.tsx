@@ -5,7 +5,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '../../components/ui/Button';
 import { AppText } from '../../components/ui/Text';
-import { colors } from '../../theme/colors';
+import { LinearGradient } from 'expo-linear-gradient';
+import { colors, gradients } from '../../theme/colors';
 import { radii } from '../../theme/radii';
 import { spacing } from '../../theme/spacing';
 import { onboardingSteps } from '../../data/onboarding';
@@ -42,10 +43,18 @@ export default function OnboardingScreen() {
   return (
     <View style={[styles.container, { paddingTop: insets.top + spacing.sm, paddingBottom: insets.bottom + spacing.lg }]}>
       <View style={styles.header}>
-        <AppText variant="caption" style={styles.stepCount}>
-          {index + 1} / {onboardingSteps.length}
-        </AppText>
-        <Pressable onPress={finish} accessibilityRole="button" accessibilityLabel="Skip introduction" hitSlop={12}>
+        <View style={styles.stepPill}>
+          <AppText variant="caption" style={styles.stepCount}>
+            {index + 1} of {onboardingSteps.length}
+          </AppText>
+        </View>
+        <Pressable
+          onPress={finish}
+          accessibilityRole="button"
+          accessibilityLabel="Skip introduction"
+          hitSlop={12}
+          style={({ pressed }) => [pressed && styles.pressed]}
+        >
           <AppText variant="smallBold" style={styles.skip}>
             Skip
           </AppText>
@@ -63,9 +72,16 @@ export default function OnboardingScreen() {
       >
         {onboardingSteps.map((step) => (
           <View key={step.id} style={[styles.slide, { width }]}>
-            <View style={styles.iconWrap}>
-              <Ionicons name={step.icon} size={34} color={colors.primary} />
-            </View>
+            <LinearGradient
+              colors={gradients.mint}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.iconWrap}
+            >
+              <View style={styles.iconInner}>
+                <Ionicons name={step.icon} size={34} color={colors.primary} />
+              </View>
+            </LinearGradient>
             <AppText variant="overline" style={styles.eyebrow}>
               {step.eyebrow}
             </AppText>
@@ -117,7 +133,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     height: 40,
   },
-  stepCount: { color: colors.textMuted },
+  stepPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radii.pill,
+    backgroundColor: colors.primarySoft,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.primaryBorder,
+  },
+  stepCount: { color: colors.primary },
+  pressed: { opacity: 0.6 },
   skip: { color: colors.primary },
   scroll: { flexGrow: 0 },
   slide: {
@@ -127,16 +152,25 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xxl,
   },
   iconWrap: {
-    width: 88,
-    height: 88,
-    borderRadius: radii.xl,
-    backgroundColor: colors.primarySoft,
+    width: 96,
+    height: 96,
+    borderRadius: 32,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.xxl,
+    marginBottom: spacing.xl,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.primaryBorder,
   },
-  eyebrow: { color: colors.accent, marginBottom: spacing.sm, letterSpacing: 1.4 },
-  title: { color: colors.secondary, textAlign: 'center', marginBottom: spacing.md },
+  iconInner: {
+    width: 78,
+    height: 78,
+    borderRadius: 26,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.85)',
+  },
+  eyebrow: { color: colors.accentDark, marginBottom: spacing.sm, letterSpacing: 1.4 },
+  title: { color: colors.primaryDeep, textAlign: 'center', marginBottom: spacing.md },
   description: { color: colors.textSecondary, textAlign: 'center', lineHeight: 22 },
   indicators: {
     flexDirection: 'row',
@@ -145,7 +179,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     marginTop: spacing.xl,
   },
-  dot: { height: 6, borderRadius: 3 },
+  dot: { height: 7, borderRadius: 4 },
   footer: {
     paddingHorizontal: spacing.xl,
     marginTop: spacing.xl,

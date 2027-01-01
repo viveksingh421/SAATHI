@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -10,6 +10,7 @@ import { Button, TextButton } from '../../components/ui/Button';
 import { AppText } from '../../components/ui/Text';
 import { Badge } from '../../components/ui/Badge';
 import { FilterChip } from '../../components/ui/FilterChip';
+import { StatTile } from '../../components/ui/StatTile';
 import { SearchBar } from '../../components/ui/SearchBar';
 import { DocumentCard } from '../../components/domain/DocumentCard';
 import { EmptyState, LoadingState } from '../../components/ui/States';
@@ -57,37 +58,34 @@ export default function DocumentVaultScreen() {
       <ScreenHeader title="Document Vault" subtitle="Encrypted storage, only you can open these" />
 
       <View style={styles.summaryRow}>
-        <View style={styles.summaryCard}>
-          <AppText variant="number" style={styles.summaryValue}>
-            {summary?.total ?? '—'}
-          </AppText>
-          <AppText variant="caption" style={styles.summaryLabel}>
-            Documents
-          </AppText>
-        </View>
-        <View style={styles.summaryCard}>
-          <AppText variant="number" style={styles.summaryValue}>
-            {summary?.verified ?? '—'}
-          </AppText>
-          <AppText variant="caption" style={styles.summaryLabel}>
-            Verified
-          </AppText>
-        </View>
-        <View style={styles.summaryCard}>
-          <AppText variant="number" style={[styles.summaryValue, attention > 0 && styles.summaryWarning]}>
-            {summary ? attention : '—'}
-          </AppText>
-          <AppText variant="caption" style={styles.summaryLabel}>
-            Need attention
-          </AppText>
-        </View>
+        <StatTile label="Documents" value={summary ? String(summary.total) : '—'} tone="emerald" icon="folder-open-outline" />
+        <StatTile label="Verified" value={summary ? String(summary.verified) : '—'} tone="mint" icon="shield-checkmark-outline" />
+        <StatTile
+          label="Attention"
+          value={summary ? String(attention) : '—'}
+          tone={attention > 0 ? 'gold' : 'plain'}
+          icon="alert-circle-outline"
+        />
       </View>
 
-      <SearchBar
-        value={query}
-        onChangeText={setQuery}
-        placeholder="Search by name, certificate or issuer"
-      />
+      <View style={styles.searchRow}>
+        <View style={styles.searchFlex}>
+
+          <SearchBar
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Search by name, certificate or issuer"
+          />
+        </View>
+        <Pressable
+          onPress={() => navigation.navigate('DocumentUpload')}
+          accessibilityRole="button"
+          accessibilityLabel="Upload a document"
+          style={({ pressed }) => [styles.uploadButton, pressed && styles.pressed]}
+        >
+          <Ionicons name="cloud-upload-outline" size={20} color={colors.textOnDark} />
+        </Pressable>
+      </View>
 
       <View style={styles.filterRow}>
         {categoryOptions.map((key) => (
@@ -195,27 +193,24 @@ const styles = StyleSheet.create({
   },
   summaryRow: {
     flexDirection: 'row',
-    gap: spacing.md,
+    flexWrap: 'wrap',
+    gap: spacing.sm,
   },
-  summaryCard: {
-    flex: 1,
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 18,
-    paddingVertical: spacing.md,
+  searchRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
+    gap: spacing.sm,
   },
-  summaryValue: {
-    color: colors.primary,
+  searchFlex: { flex: 1, minWidth: 0 },
+  uploadButton: {
+    width: 46,
+    height: 46,
+    borderRadius: 16,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  summaryWarning: {
-    color: colors.warning,
-  },
-  summaryLabel: {
-    color: colors.textMuted,
-  },
+  pressed: { opacity: 0.7 },
   filterRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',

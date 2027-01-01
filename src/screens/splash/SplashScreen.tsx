@@ -1,58 +1,93 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
+
 import { Logo } from '../../components/brand/Logo';
+import { HeritageHero } from '../../components/visuals/HeritageHero';
 import { AppText } from '../../components/ui/Text';
-import { colors } from '../../theme/colors';
+import { colors, gradients } from '../../theme/colors';
+import { radii } from '../../theme/radii';
+import { shadows } from '../../theme/shadows';
 import { spacing } from '../../theme/spacing';
 
-/** Brand splash: animated shield mark with tagline, then routes to onboarding. */
+/**
+ * Brand splash: India Gate at golden hour, the wordmark and the promise line, then routs to
+ * onboarding. Every animation is transform/opacity based (native driver) and stops on unmount.
+ */
 export default function SplashScreen({ onFinish }: { onFinish: () => void }) {
-  const pulse = useRef(new Animated.Value(0.6)).current;
   const fade = useRef(new Animated.Value(0)).current;
+  const rise = useRef(new Animated.Value(18)).current;
+  const pulse = useRef(new Animated.Value(0.4)).current;
 
   useEffect(() => {
-    const timing = Animated.loop(
+    fade.setValue(0);
+    rise.setValue(18);
+
+    const entrance = Animated.parallel([
+      Animated.timing(fade, { toValue: 1, duration: 620, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+      Animated.timing(rise, { toValue: 0, duration: 720, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+    ]);
+    entrance.start();
+
+    const breathe = Animated.loop(
       Animated.sequence([
-        Animated.timing(pulse, { toValue: 1, duration: 900, useNativeDriver: true }),
-        Animated.timing(pulse, { toValue: 0.6, duration: 900, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 1, duration: 1100, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0.4, duration: 1100, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
       ]),
     );
-    timing.start();
-
-    const fadeIn = Animated.timing(fade, { toValue: 1, duration: 500, useNativeDriver: true });
-    fadeIn.start();
+    breathe.start();
 
     const timer = setTimeout(onFinish, 2400);
     return () => {
-      timing.stop();
-      fadeIn.stop();
+      entrance.stop();
+      breathe.stop();
       clearTimeout(timer);
     };
-  }, [onFinish, fade, pulse]);
+  }, [fade, onFinish, pulse, rise]);
 
   return (
     <View style={styles.container}>
-      <View style={styles.content}>
-        <Animated.View style={[styles.logoWrap, { opacity: pulse, transform: [{ scale: pulse }] }]}>
-          <Logo size={92} variant="badge" />
-        </Animated.View>
+      <HeritageHero tone="dawn" height={560} rounded={false} style={styles.art} />
 
-        <Animated.View style={{ opacity: fade }}>
-          <AppText variant="display" style={styles.title}>
+      <View style={styles.overlay}>
+        <Animated.View style={[styles.brand, { opacity: fade, transform: [{ translateY: rise }] }]}>
+          <View style={styles.logoShell}>
+            <Logo size={84} variant="badge" />
+          </View>
+          <AppText variant="hero" style={styles.title}>
             Scheme Saathi
           </AppText>
-          <AppText variant="overline" style={styles.tagline}>
-            ONE PROFILE · MANY OPPORTUNITIES
-          </AppText>
+          <View style={styles.taglinePill}>
+            <Ionicons name="sparkles" size={12} color={colors.accentDark} />
+            <AppText variant="overline" style={styles.tagline}>
+              ONE PROFILE · MANY OPPORTUNITIES
+            </AppText>
+          </View>
+        </Animated.View>
+
+        <Animated.View style={[styles.footer, { opacity: fade }]}>
+          <View style={styles.footerCard}>
+            <AppText variant="small" style={styles.footerText}>
+              Government schemes & scholarships, discovered and explained
+            </AppText>
+            <View style={styles.dotsRow}>
+              {[0, 1, 2].map((index) => (
+                <Animated.View
+                  key={index}
+                  style={[
+                    styles.dot,
+                    {
+                      opacity: pulse,
+                      transform: [{ scale: index === 1 ? pulse : 1 }],
+                    },
+                  ]}
+                />
+              ))}
+            </View>
+          </View>
         </Animated.View>
       </View>
-
-      <Animated.View style={[styles.footer, { opacity: fade }]}>
-        <View style={styles.footerDot} />
-        <AppText variant="caption" style={styles.footerText}>
-          Government schemes & scholarships, made accessible
-        </AppText>
-      </Animated.View>
     </View>
   );
 }
@@ -61,43 +96,77 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: spacing.xxxl,
   },
-  content: {
+  art: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+  },
+  overlay: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.xl,
+    paddingTop: '34%',
+    paddingBottom: spacing.xxxl,
   },
-  logoWrap: {
-    marginBottom: spacing.xxxl,
+  brand: {
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  logoShell: {
+    padding: 10,
+    borderRadius: radii.xxl,
+    backgroundColor: 'rgba(255, 255, 255, 0.78)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.accentBorder,
+    ...shadows.md,
   },
   title: {
-    color: colors.secondary,
+    color: colors.primaryDeep,
     textAlign: 'center',
-    marginTop: spacing.md,
+  },
+  taglinePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    borderRadius: radii.pill,
+    backgroundColor: 'rgba(255, 255, 255, 0.82)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.accentBorder,
   },
   tagline: {
-    color: colors.accent,
-    textAlign: 'center',
-    marginTop: spacing.sm,
-    letterSpacing: 1.6,
+    color: colors.accentDark,
   },
   footer: {
-    width: '100%',
     alignItems: 'center',
-    marginBottom: spacing.xxl,
   },
-  footerDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.primary,
-    marginBottom: spacing.md,
+  footerCard: {
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    borderRadius: radii.xl,
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    ...shadows.sm,
   },
   footerText: {
-    color: colors.textMuted,
+    color: colors.textSecondary,
     textAlign: 'center',
+  },
+  dotsRow: {
+    flexDirection: 'row',
+    gap: 6,
+    marginTop: 2,
+  },
+  dot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: colors.primary,
   },
 });

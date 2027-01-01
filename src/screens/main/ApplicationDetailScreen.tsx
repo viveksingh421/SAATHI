@@ -12,6 +12,8 @@ import { Button, TextButton } from '../../components/ui/Button';
 import { AppText } from '../../components/ui/Text';
 import { Badge } from '../../components/ui/Badge';
 import { ProgressIndicator } from '../../components/ui/ProgressIndicator';
+import { Timeline, type TimelineStep } from '../../components/ui/Timeline';
+import { SectionHeader } from '../../components/ui/SectionHeader';
 import { Dialog } from '../../components/ui/Dialog';
 import { StatusBanner } from '../../components/ui/StatusBanner';
 import { EmptyState, LoadingState } from '../../components/ui/States';
@@ -21,7 +23,24 @@ import { colors } from '../../theme/colors';
 import { radii } from '../../theme/radii';
 import { spacing } from '../../theme/spacing';
 
-const stageIcons = ['checkmark-circle', 'document-text', 'shield-checkmark', 'cash-outline', 'checkmark-done', 'wallet'] as const;
+const STAGE_CAPTIONS: Record<string, string> = {
+  submitted: 'Reference number recorded',
+  under_review: 'Department scrutiny in progress',
+  documents_required: 'Documents pending from you',
+  approved: 'Sanction order issued',
+  payment_processing: 'Sent to the paying authority',
+  payment_completed: 'Confirm the credit with your bank',
+};
+
+/** Maps the backend stage trace onto the shared six-stage vertical timeline. */
+function stageTraceToSteps(trace: { key: string; label: string; completed: boolean; current?: boolean }[]): TimelineStep[] {
+  return trace.map((stage) => ({
+    key: stage.key,
+    label: stage.label,
+    caption: STAGE_CAPTIONS[stage.key],
+    state: stage.current ? 'current' : stage.completed ? 'done' : 'pending',
+  }));
+}
 
 /** Backend-backed detail for one citizen-entered SIMULATED tracked application. */
 export default function ApplicationDetailScreen({ route }: { route: RouteProp<RootStackParamList, 'ApplicationDetail'> }) {
@@ -82,30 +101,23 @@ export default function ApplicationDetailScreen({ route }: { route: RouteProp<Ro
             </AppText>
           </Card>
 
-          <Card style={styles.card}>
-            <AppText variant="overline" style={styles.label}>STAGE TIMELINE (CITIZEN-ENTERED)</AppText>
-            {application.stageTrace.map((stage, index) => {
-              const icon = stageIcons[index] ?? 'checkmark-circle';
-              return (
-                <View key={stage.key} style={styles.stageRow}>
-                  <Ionicons
-                    name={stage.completed ? 'checkmark-circle' : icon}
-                    size={18}
-                    color={stage.completed ? colors.primary : colors.textMuted}
-                  />
-                  <AppText
-                    variant={stage.current ? 'smallBold' : 'small'}
-                    style={[styles.stageLabel, !stage.completed && styles.stagePending]}
-                  >
-                    {stage.label}
-                  </AppText>
-                </View>
-              );
-            })}
-          </Card>
+          <View style={styles.section}>
+            <SectionHeader
+              title="Stage timeline"
+              hint="Citizen-entered · SIMULATED, not a government status"
+              icon="git-branch-outline"
+            />
+            <Card style={styles.card}>
+              <Timeline steps={stageTraceToSteps(application.stageTrace)} />
+              <AppText variant="caption" style={styles.hint}>
+                Six stages from submission to credit. Update the stage as the department moves your
+                file so reminders stay accurate.
+              </AppText>
+            </Card>
+          </View>
 
           <Card style={styles.card}>
-            <AppText variant="overline" style={styles.label}>APPLICATION SUMMARY</AppText>
+            <AppText variant="smallBold" style={styles.cardTitle}>Application summary</AppText>
             <View style={styles.row}>
               <AppText variant="caption" style={styles.rowLabel}>Reference</AppText>
               <AppText variant="smallMedium" style={styles.rowValue}>{application.applicationReference}</AppText>
@@ -218,6 +230,8 @@ const styles = StyleSheet.create({
   label: { color: colors.textMuted, letterSpacing: 1.2 },
   hint: { color: colors.textMuted },
   title: { color: colors.text, flexShrink: 1 },
+  section: { gap: spacing.sm },
+  cardTitle: { color: colors.text },
   rowBetween: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   headText: { flex: 1, gap: spacing.xs },
   percent: { color: colors.primary },

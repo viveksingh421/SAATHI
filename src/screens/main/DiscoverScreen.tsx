@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+
 import { Screen } from '../../components/ui/Screen';
-import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { SearchBar } from '../../components/ui/SearchBar';
 import { FilterChip } from '../../components/ui/FilterChip';
 import { SelectField } from '../../components/ui/SelectField';
@@ -13,13 +14,22 @@ import { AppText } from '../../components/ui/Text';
 import { Badge } from '../../components/ui/Badge';
 import { Card } from '../../components/ui/Card';
 import { TextButton } from '../../components/ui/Button';
+import { SectionHeader } from '../../components/ui/SectionHeader';
+import { HeritageHero } from '../../components/visuals/HeritageHero';
 import { schemeApi } from '../../services/schemeApi';
-import { errorMessage, useRecentlyViewed, useSavedSchemes, useSchemeCatalogue, useSchemeRecommendations } from '../../hooks/useSchemes';
+import {
+  errorMessage,
+  useRecentlyViewed,
+  useSavedSchemes,
+  useSchemeCatalogue,
+  useSchemeRecommendations,
+} from '../../hooks/useSchemes';
 import { schemeCategories, schemeFilterOptions, schemeNotice } from '../../data/schemes';
 import { INDIAN_STATES_AND_UTS } from '../../data/locations';
 import type { Scheme, SchemeQueryParams } from '../../types/models';
-import { colors } from '../../theme/colors';
+import { colors, gradients } from '../../theme/colors';
 import { radii } from '../../theme/radii';
+import { shadows } from '../../theme/shadows';
 import { spacing } from '../../theme/spacing';
 
 type SortMode = 'Relevance' | 'Deadline' | 'A–Z';
@@ -49,9 +59,12 @@ const BENEFICIARY_OPTIONS = [
   ...schemeFilterOptions.beneficiaryTags.map((t) => ({ value: t, label: t })),
 ];
 
-const STATE_OPTIONS = [{ value: '', label: 'All states (incl. central)' }, ...INDIAN_STATES_AND_UTS.map((s) => ({ value: s, label: s }))];
+const STATE_OPTIONS = [
+  { value: '', label: 'All states (incl. central)' },
+  ...INDIAN_STATES_AND_UTS.map((s) => ({ value: s, label: s })),
+];
 
-/** Scheme discovery: full-text search, category chips, structured filters, sorting and empty/loading states. */
+/** Scheme discovery: heritage header, full-text search, category chips, structured filters and sorting. */
 export default function DiscoverScreen() {
   const navigation = useNavigation<any>();
   const [query, setQuery] = useState('');
@@ -91,7 +104,13 @@ export default function DiscoverScreen() {
   const savedIds = new Set(saved.schemeIds);
 
   const filtersActive =
-    level !== '' || scholarshipsOnly || incomeCap !== 'any' || education !== '' || availability !== '' || beneficiary !== '' || stateFilter !== '';
+    level !== '' ||
+    scholarshipsOnly ||
+    incomeCap !== 'any' ||
+    education !== '' ||
+    availability !== '' ||
+    beneficiary !== '' ||
+    stateFilter !== '';
 
   const clearFilters = () => {
     setLevel('');
@@ -127,11 +146,22 @@ export default function DiscoverScreen() {
 
   return (
     <Screen scroll contentContainerStyle={styles.content}>
-      <ScreenHeader
-        title="Discover Schemes"
-        subtitle={loading && !data ? 'Searching…' : `${total} scheme${total === 1 ? '' : 's'} available`}
-        back={false}
-      />
+      <HeritageHero tone="ivory" height={142} pattern>
+        <View style={styles.headerContent}>
+          <AppText variant="overline" style={styles.headerEyebrow}>
+            SCHEME DIRECTORY
+          </AppText>
+          <AppText variant="title" style={styles.headerTitle}>
+            Discover Schemes
+          </AppText>
+          <View style={styles.headerMeta}>
+            <Ionicons name="layers-outline" size={13} color={colors.textSecondary} />
+            <AppText variant="caption" style={styles.headerSub} numberOfLines={1}>
+              {loading && !data ? 'Searching…' : `${total} scheme${total === 1 ? '' : 's'} available`}
+            </AppText>
+          </View>
+        </View>
+      </HeritageHero>
 
       <SearchBar
         value={query}
@@ -141,13 +171,21 @@ export default function DiscoverScreen() {
       />
 
       <View style={styles.controlsRow}>
-        <FilterChip label="Scholarships only" icon="🎓" selected={scholarshipsOnly} onPress={() => setScholarshipsOnly((v) => !v)} />
+        <FilterChip
+          label="Scholarships only"
+          icon="school-outline"
+          selected={scholarshipsOnly}
+          onPress={() => setScholarshipsOnly((v) => !v)}
+        />
         <FilterChip
           label={showFilters ? 'Hide filters' : filtersActive ? 'Filters active' : 'Filters'}
           icon="options-outline"
           selected={showFilters}
           onPress={() => setShowFilters((v) => !v)}
         />
+        {savedIds.size > 0 ? (
+          <Badge label={`${savedIds.size} saved`} tone="gold" icon="bookmark-outline" />
+        ) : null}
       </View>
 
       {showFilters ? (
@@ -165,13 +203,48 @@ export default function DiscoverScreen() {
               />
             ))}
           </View>
-          <SelectField label="State" value={stateFilter} options={STATE_OPTIONS} onChange={setStateFilter} placeholder="All states" />
-          <SelectField label="Beneficiary type" value={beneficiary} options={BENEFICIARY_OPTIONS} onChange={setBeneficiary} placeholder="Any beneficiary" />
-          <SelectField label="Education requirement" value={education} options={EDUCATION_OPTIONS} onChange={setEducation} placeholder="Any education" />
-          <SelectField label="Income requirement" value={incomeCap === 'any' ? '' : incomeCap} options={[...INCOME_OPTIONS]} onChange={(v) => setIncomeCap(v || 'any')} placeholder="Any income" />
-          <SelectField label="Application availability" value={availability} options={AVAILABILITY_OPTIONS} onChange={setAvailability} placeholder="Any availability" />
+          <SelectField
+            label="State"
+            value={stateFilter}
+            options={STATE_OPTIONS}
+            onChange={setStateFilter}
+            placeholder="All states"
+          />
+          <SelectField
+            label="Beneficiary type"
+            value={beneficiary}
+            options={BENEFICIARY_OPTIONS}
+            onChange={setBeneficiary}
+            placeholder="Any beneficiary"
+          />
+          <SelectField
+            label="Education requirement"
+            value={education}
+            options={EDUCATION_OPTIONS}
+            onChange={setEducation}
+            placeholder="Any education"
+          />
+          <SelectField
+            label="Income requirement"
+            value={incomeCap === 'any' ? '' : incomeCap}
+            options={[...INCOME_OPTIONS]}
+            onChange={(v) => setIncomeCap(v || 'any')}
+            placeholder="Any income"
+          />
+          <SelectField
+            label="Application availability"
+            value={availability}
+            options={AVAILABILITY_OPTIONS}
+            onChange={setAvailability}
+            placeholder="Any availability"
+          />
           {filtersActive ? (
-            <TextButton title="Clear all filters" icon="close-circle-outline" onPress={clearFilters} color={colors.danger} />
+            <TextButton
+              title="Clear all filters"
+              icon="close-circle-outline"
+              onPress={clearFilters}
+              color={colors.danger}
+            />
           ) : null}
         </Card>
       ) : null}
@@ -185,17 +258,30 @@ export default function DiscoverScreen() {
         />
       ) : null}
 
+      {/* Categories */}
+      <View style={styles.section}>
+        <SectionHeader title="Browse by category" icon="grid-outline" />
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.chipRow}
+        >
+          {['All', ...schemeCategories].map((item) => (
+            <FilterChip key={item} label={item} selected={category === item} onPress={() => setCategory(item)} />
+          ))}
+        </ScrollView>
+      </View>
+
       {recent.items.length > 0 && !query ? (
         <View style={styles.section}>
-          <AppText variant="overline" style={styles.sectionLabel}>
-            RECENTLY VIEWED
-          </AppText>
+          <SectionHeader title="Recently viewed" icon="time-outline" />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.recentRow}>
             {recent.items.map((scheme) => (
               <Pressable
                 key={scheme.id}
                 onPress={() => navigation.navigate('SchemeDetail', { schemeId: scheme.id })}
-                style={({ pressed }) => [styles.recentCard, pressed && { opacity: 0.85 }]}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.recentCard, pressed && styles.recentPressed]}
               >
                 <AppText variant="smallBold" style={styles.recentTitle} numberOfLines={2}>
                   {scheme.shortTitle}
@@ -207,21 +293,15 @@ export default function DiscoverScreen() {
         </View>
       ) : null}
 
-      <View style={styles.filterRow}>
-        {['All', ...schemeCategories].map((item) => (
-          <FilterChip key={item} label={item} selected={category === item} onPress={() => setCategory(item)} />
-        ))}
-      </View>
-
       <View style={styles.sortRow}>
         <AppText variant="caption" style={styles.sortLabel}>
           Sort by
         </AppText>
-        <View style={styles.sortChips}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
           {(Object.keys(SORT_VALUES) as SortMode[]).map((mode) => (
             <FilterChip key={mode} label={mode} selected={sort === mode} onPress={() => setSort(mode)} />
           ))}
-        </View>
+        </ScrollView>
       </View>
 
       {loading && !data ? (
@@ -249,7 +329,7 @@ export default function DiscoverScreen() {
               key={scheme.id}
               scheme={scheme}
               saved={savedIds.has(scheme.id)}
-              onToggleSave={() => void toggleSave(scheme)}
+              onToggleSave={pendingSave === scheme.id ? undefined : () => void toggleSave(scheme)}
               onPress={() => navigation.navigate('SchemeDetail', { schemeId: scheme.id })}
             />
           ))}
@@ -262,31 +342,48 @@ export default function DiscoverScreen() {
   );
 }
 
-function BestMatchCard({ schemeId, score, label, onPress }: { schemeId: string; score: number; label: string; onPress: () => void }) {
+function BestMatchCard({
+  score,
+  label,
+  onPress,
+}: {
+  schemeId: string;
+  score: number;
+  label: string;
+  onPress: () => void;
+}) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.heroCard, pressed && { opacity: 0.96 }]}>
-      <View style={styles.heroBody}>
-        <AppText variant="overline" style={styles.heroEyebrow}>
-          TOP PROFILE MATCH
-        </AppText>
-        <AppText variant="subtitle" style={styles.heroTitle}>
-          Indicative match score {score}%
-        </AppText>
-        <AppText variant="caption" style={styles.heroSub}>
-          {label} — open the scheme to see why it matches and what is still missing. Not an eligibility decision.
-        </AppText>
-      </View>
-      <View style={styles.heroScore}>
-        <AppText variant="number" style={styles.heroScoreValue}>
-          {score}
-        </AppText>
-        <AppText variant="caption" style={styles.heroScoreLabel}>
-          / 100
-        </AppText>
-      </View>
-      <View style={styles.heroChevron}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.heroWrap, pressed && styles.heroPressed]}>
+      <LinearGradient
+        colors={gradients.emeraldDusk}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.heroCard}
+      >
+        <View style={styles.heroBody}>
+          <View style={styles.heroEyebrowRow}>
+            <Ionicons name="sparkles" size={12} color={colors.accentBright} />
+            <AppText variant="overline" style={styles.heroEyebrow}>
+              TOP PROFILE MATCH
+            </AppText>
+          </View>
+          <AppText variant="subtitle" style={styles.heroTitle} numberOfLines={2}>
+            Indicative match score {score}%
+          </AppText>
+          <AppText variant="caption" style={styles.heroSub} numberOfLines={4}>
+            {label} — open the scheme to see why it matches and what is still missing. Not an eligibility decision.
+          </AppText>
+        </View>
+        <View style={styles.heroScore}>
+          <AppText variant="number" style={styles.heroScoreValue}>
+            {score}
+          </AppText>
+          <AppText variant="caption" style={styles.heroScoreLabel}>
+            / 100
+          </AppText>
+        </View>
         <Ionicons name="chevron-forward" size={20} color={colors.textOnDark} />
-      </View>
+      </LinearGradient>
     </Pressable>
   );
 }
@@ -297,9 +394,22 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xxxxl,
     gap: spacing.lg,
   },
+  headerContent: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    gap: 2,
+  },
+  headerEyebrow: { color: colors.accentDark },
+  headerTitle: { color: colors.primaryDeep },
+  headerMeta: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 },
+  headerSub: { color: colors.textSecondary, flexShrink: 1 },
+
   controlsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    alignItems: 'center',
     gap: spacing.sm,
   },
   filterPanel: {
@@ -315,62 +425,65 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   section: {
-    gap: spacing.md,
+    gap: spacing.sm,
   },
-  sectionLabel: {
-    color: colors.textMuted,
-    letterSpacing: 1.2,
+  chipRow: {
+    gap: spacing.sm,
+    paddingRight: spacing.lg,
+    alignItems: 'center',
   },
   recentRow: {
-    gap: spacing.md,
+    gap: spacing.sm,
     paddingRight: spacing.lg,
   },
   recentCard: {
-    width: 180,
+    width: 172,
     borderRadius: radii.lg,
     backgroundColor: colors.surface,
     borderColor: colors.border,
     borderWidth: StyleSheet.hairlineWidth,
     padding: spacing.md,
     gap: spacing.sm,
+    ...shadows.sm,
   },
+  recentPressed: { opacity: 0.85 },
   recentTitle: {
     color: colors.text,
   },
+
+  heroWrap: { borderRadius: radii.xxl, ...shadows.md },
+  heroPressed: { opacity: 0.95 },
   heroCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.primary,
-    borderRadius: 22,
-    padding: spacing.xl,
-    gap: spacing.lg,
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.22,
-    shadowRadius: 20,
-    elevation: 6,
+    borderRadius: radii.xxl,
+    padding: spacing.lg,
+    gap: spacing.md,
+    overflow: 'hidden',
   },
   heroBody: {
     flex: 1,
+    minWidth: 0,
+    gap: 4,
   },
+  heroEyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   heroEyebrow: {
     color: colors.accentBright,
   },
   heroTitle: {
     color: colors.textOnDark,
-    marginTop: spacing.xs,
   },
   heroSub: {
     color: colors.textOnDarkMuted,
-    marginTop: spacing.sm,
   },
   heroScore: {
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.14)',
-    borderRadius: 18,
+    borderRadius: radii.lg,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.sm,
+    flexShrink: 0,
   },
   heroScoreValue: {
     color: colors.textOnDark,
@@ -378,14 +491,7 @@ const styles = StyleSheet.create({
   heroScoreLabel: {
     color: colors.textOnDarkMuted,
   },
-  heroChevron: {
-    alignItems: 'center',
-  },
-  filterRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
+
   sortRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -393,12 +499,7 @@ const styles = StyleSheet.create({
   },
   sortLabel: {
     color: colors.textMuted,
-  },
-  sortChips: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    flex: 1,
-    flexWrap: 'wrap',
+    flexShrink: 0,
   },
   list: {
     gap: spacing.md,
