@@ -26,16 +26,28 @@ describe('resolveApiBaseUrl', () => {
     );
   });
 
-  it('falls back to the Android emulator alias in a non-dev bundle', () => {
-    const res = resolveApiBaseUrl({ ...base, platform: 'android', isDev: false, hostUri: '192.168.1.5:8081' });
+  it('falls back to the Android emulator alias only in a dev bundle', () => {
+    const res = resolveApiBaseUrl({ ...base, platform: 'android', isDev: true, hostUri: '' });
     expect(res.apiBaseUrl).toBe(`http://10.0.2.2:${API_PORT}`);
     expect(res.source).toBe('android-emulator');
   });
 
-  it('uses localhost for an iOS simulator without a dev-server address', () => {
-    expect(resolveApiBaseUrl({ ...base, platform: 'ios', isDev: false }).apiBaseUrl).toBe(
+  it('uses localhost for an iOS simulator without a dev-server address (dev bundle only)', () => {
+    expect(resolveApiBaseUrl({ ...base, platform: 'ios', isDev: true }).apiBaseUrl).toBe(
       `http://localhost:${API_PORT}`,
     );
+  });
+
+  it('never uses emulator/simulator aliases in a release bundle', () => {
+    // A release APK on a physical phone cannot reach 10.0.2.2 (that alias only
+    // exists inside an Android emulator), so guessing it only produced a
+    // misleading "Unable to reach the server" network error. Release builds
+    // without EXPO_PUBLIC_API_BASE_URL must report `unset` instead.
+    for (const platform of ['android', 'ios'] as const) {
+      const res = resolveApiBaseUrl({ ...base, platform, isDev: false, hostUri: '192.168.1.5:8081' });
+      expect(res).toMatchObject({ apiBaseUrl: '', source: 'unset' });
+      expect(res.explanation).toContain('EXPO_PUBLIC_API_BASE_URL');
+    }
   });
 
   it('points the Expo web dev server at localhost:8000', () => {
@@ -62,10 +74,6 @@ describe('resolveApiBaseUrl', () => {
   });
 
   it('never guesses in a production native build', () => {
-    const res = resolveApiBaseUrl({ ...base, platform: 'android', isDev: false });
-    // Android still gets the emulator alias (harmless), but an unknown platform must not.
-    expect(res.apiBaseUrl).toBe(`http://10.0.2.2:${API_PORT}`);
-
     const unknown = resolveApiBaseUrl({ ...base, platform: 'other', isDev: false });
     expect(unknown).toMatchObject({ apiBaseUrl: '', source: 'unset' });
     expect(unknown.explanation).toContain('EXPO_PUBLIC_API_BASE_URL');
@@ -76,7 +84,9 @@ describe('resolveApiBaseUrl', () => {
   });
 
   it('treats a blank configured value as missing', () => {
-    const res = resolveApiBaseUrl({ ...base, platform: 'ios', isDev: false, configured: '   ' });
-    expect(res.source).toBe('ios-simulator');
+    const dev = resolveApiBaseUrl({ ...base, platform: 'ios', isDev: true, configured: '   ' });
+    expect(dev.source).toBe('ios-simulator');
+    const release = resolveApiBaseUrl({ ...base, platform: 'ios', isDev: false, configured: '   ' });
+    expect(release.source).toBe('unset');
   });
 });
