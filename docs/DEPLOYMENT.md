@@ -9,7 +9,7 @@ cd backend && cp .env.example .env
 
 # Mobile (Expo) — separate terminal, repository root
 npm install
-cp .env.example .env   # set EXPO_PUBLIC_API_BASE_URL to your backend URL
+cp .env.example .env   # optional in dev: the app derives the backend URL when it is empty
 npm run web            # or npm run android / npm start
 ```
 

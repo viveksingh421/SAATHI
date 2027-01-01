@@ -723,6 +723,12 @@ The repo ships no `android/`/`ios/` folders and no `expo-dev-client`, so it runs
 `npx expo start --dev-client` will warn that no development build is available (see
 `docs/TROUBLESHOOTING.md`, including the SVG host-component crash fixed in `CircleProgress`).
 
+**No `.env` is required for development.** `EXPO_PUBLIC_API_BASE_URL` always wins when set; otherwise
+the app derives the backend from the Expo dev-server host (`http://<LAN-IP>:8000`), the browser origin
+or the platform default (`10.0.2.2` on an Android emulator, `localhost` on the iOS simulator) — see
+`src/config/apiBaseUrl.ts`. Settings shows which URL was chosen and why. Production builds must set the
+variable explicitly.
+
 ## ⚠️ Important Limitations
 
 - Live application and payment tracking depends on authorised government API integrations;
