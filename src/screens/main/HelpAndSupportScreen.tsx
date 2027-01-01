@@ -30,6 +30,10 @@ const faqs = [
     question: 'What is stored in the document vault?',
     answer: 'Documents you upload are encrypted on the server, readable only by you, and checked with OCR against your profile. Verified details can be reused in a sample application draft with your consent. OCR checks consistency — it does not prove a document is officially genuine, and nothing is submitted to a government portal.',
   },
+  {
+    question: 'Are the delay timelines and grievance drafts official?',
+    answer: 'No. Sample timelines are SIMULATED indicators, not official service levels; you can enter the processing period printed on your own acknowledgement instead. A "may be delayed" result is not an official finding, and drafts are never submitted automatically — you review, approve and submit them yourself through the official channel.',
+  },
 ];
 
 const helpTopics = [
@@ -38,6 +42,7 @@ const helpTopics = [
   { key: 'applications', title: 'Applications & payments', icon: 'document-text-outline', screen: 'Applications' },
   { key: 'assistant', title: 'AI assistance', icon: 'sparkles-outline', screen: 'AIAssistant' },
   { key: 'rejection', title: 'Rejection analysis', icon: 'alert-circle-outline', screen: 'RejectionAnalysis' },
+  { key: 'grievance', title: 'Delay & grievance', icon: 'time-outline', screen: 'GrievanceAssistance' },
 ] as const;
 
 /** Help & support: FAQ, topic navigation and contact path. */

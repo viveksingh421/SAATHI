@@ -325,3 +325,29 @@ class RejectionAnalysis(Base):
     ocr_status: Mapped[str] = mapped_column(String(16), default="none")
     result_json: Mapped[str] = mapped_column(String(16000), default="{}")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class GrievanceDraft(Base):
+    """A user-reviewed follow-up message or grievance draft (Phase 10 / Feature 10).
+
+    Drafts are prepared from citizen-confirmed case facts and curated scheme directory
+    metadata. They are never submitted automatically; approval only records the user's
+    acknowledgement that they reviewed the text before submitting it themselves.
+    """
+
+    __tablename__ = "grievance_drafts"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    scheme_id: Mapped[str] = mapped_column(String(80), index=True)
+    application_reference: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    draft_type: Mapped[str] = mapped_column(String(16))  # follow_up | grievance
+    status: Mapped[str] = mapped_column(String(16), default="draft", index=True)  # draft|approved
+    subject: Mapped[str] = mapped_column(String(300))
+    body: Mapped[str] = mapped_column(String(8000))
+    case_json: Mapped[str] = mapped_column(String(2000), default="{}")
+    assessment_json: Mapped[str] = mapped_column(String(3000), default="{}")
+    channels_json: Mapped[str] = mapped_column(String(4000), default="[]")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

@@ -58,6 +58,14 @@ export const endpoints = {
     list: '/v1/rejection/analyses',
     detail: (id: string) => `/v1/rejection/analyses/${id}`,
   },
+  grievance: {
+    timelines: '/v1/grievance/timelines',
+    channels: '/v1/grievance/channels',
+    checkDelay: '/v1/grievance/check-delay',
+    drafts: '/v1/grievance/drafts',
+    draft: (id: string) => `/v1/grievance/drafts/${id}`,
+    approve: (id: string) => `/v1/grievance/drafts/${id}/approve`,
+  },
   autofill: {
     drafts: '/v1/autofill/drafts',
     draft: (schemeId: string) => `/v1/autofill/drafts/${schemeId}`,

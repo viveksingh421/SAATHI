@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from .config import get_settings
 from .db import init_db
 from .errors import ApiException, api_exception_handler
+from .grievance import router as grievance_router
 from .ai import router as assistant_router
 from .autofill import router as autofill_router
 from .changes import jobs as change_jobs
@@ -31,7 +32,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title="Scheme Saathi API",
-    version="0.9.0",
+    version="0.10.0",
     docs_url=None if settings.is_production else "/docs",
     lifespan=lifespan,
 )
@@ -70,6 +71,8 @@ FIELD_LABELS = {
     "acknowledged": "Review confirmation",
     "overrides": "Edited fields",
     "text": "Rejection reason",
+    "submitted_on": "Submission date",
+    "stage": "Current stage",
 }
 
 
@@ -111,3 +114,4 @@ app.include_router(assistant_router.router)
 app.include_router(changes_router.router)
 app.include_router(autofill_router.router)
 app.include_router(rejection_router.router)
+app.include_router(grievance_router.router)

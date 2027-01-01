@@ -75,6 +75,11 @@ export default function ApplicationsScreen() {
           Application statuses in this build are illustrative. Live tracking requires authorised government API integration.
         </AppText>
         <TextButton
+          title="Check delay & prepare a draft"
+          icon="time-outline"
+          onPress={() => navigation.navigate('GrievanceAssistance')}
+        />
+        <TextButton
           title="Analyse a rejection notice"
           icon="alert-circle-outline"
           onPress={() => navigation.navigate('RejectionAnalysis')}
