@@ -9,7 +9,7 @@ eligibility decision or a live government notification.
 from __future__ import annotations
 
 import json
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -31,7 +31,7 @@ INTEREST_SCORE_THRESHOLD = 55  # "Good match" or above on the indicative 15–98
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _inr(amount: int) -> str:
@@ -219,9 +219,7 @@ def evaluate_update(
                 reasons.append(reason)
 
     # Without matching consent (or with an empty portfolio), never claim a high personal impact.
-    if profile.facts is None or not profile.matching_enabled:
-        weight = min(weight, 2)
-    elif not profile.information_complete:
+    if profile.facts is None or not profile.matching_enabled or not profile.information_complete:
         weight = min(weight, 2)
 
     scheme = get_scheme(update["schemeId"]) or {}

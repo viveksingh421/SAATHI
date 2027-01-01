@@ -5,7 +5,6 @@ from ..db import get_db
 from ..deps import get_current_user
 from ..models import User
 from ..portfolio import service
-from ..portfolio.constants import PURPOSE_STORAGE
 from ..portfolio.schemas import (
     AdditionalIn,
     ConsentIn,

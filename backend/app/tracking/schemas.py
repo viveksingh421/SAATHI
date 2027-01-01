@@ -1,7 +1,6 @@
 """Strict contracts for the citizen-entered SIMULATED application tracker."""
 
 from datetime import date, timedelta
-from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 

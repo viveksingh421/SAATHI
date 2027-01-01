@@ -6,20 +6,20 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from .ai import router as assistant_router
+from .autofill import router as autofill_router
+from .blockchain import router as ledger_router
+from .changes import jobs as change_jobs
+from .changes import router as changes_router
 from .config import get_settings
 from .db import init_db
 from .errors import ApiException, api_exception_handler
-from .blockchain import router as ledger_router
 from .grievance import router as grievance_router
+from .rejection import router as rejection_router
 from .reminders import jobs as reminder_jobs
 from .reminders import router as reminders_router
-from .tracking import router as tracking_router
-from .ai import router as assistant_router
-from .autofill import router as autofill_router
-from .changes import jobs as change_jobs
-from .changes import router as changes_router
-from .rejection import router as rejection_router
 from .routers import auth, documents, portfolio, schemes
+from .tracking import router as tracking_router
 
 logging.basicConfig(level=logging.INFO)
 settings = get_settings()

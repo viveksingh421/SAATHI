@@ -12,7 +12,7 @@ Safety rules:
 from __future__ import annotations
 
 import json
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -38,7 +38,7 @@ FORBIDDEN_SECRET_WORDS = ("otp", "banking pin", "portal password", "cvv", "card 
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _require_scheme(scheme_id: str) -> dict:

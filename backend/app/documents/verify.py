@@ -94,7 +94,6 @@ def verify_document(
 ) -> VerificationOutcome:
     today = today or date.today()
     warnings: list[dict] = []
-    spec = C.CATEGORIES.get(category, C.CATEGORIES["other"])
     readable = ocr_status == "done" and ocr_word_count > 0
 
     # --- Expiry (from the document, or the date the user noted) -------------

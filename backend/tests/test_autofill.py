@@ -40,8 +40,8 @@ def _uid(client, token) -> str:
 
 def _grant_docs(uid: str):
     with SessionLocal() as db:
-        from app.models import ConsentRecord
         from app.documents import constants as C
+        from app.models import ConsentRecord
         db.add(ConsentRecord(
             user_id=uid, purpose=C.PURPOSE_DOCUMENT_STORAGE,
             granted=True, policy_version=C.POLICY_VERSION,
@@ -167,7 +167,7 @@ def test_overrides_are_user_sourced_and_approval_requires_acknowledgement(client
     assert by_key["district"]["confidence"] == "manual"
     assert by_key["account_number_masked"]["value"] == "XXXX-XXXX-9876"
 
-    rejected = client.post(f"/v1/autofill/drafts/nsp-post-matric/approve",
+    rejected = client.post("/v1/autofill/drafts/nsp-post-matric/approve",
                            json={"acknowledged": False}, headers=hdr(t))
     assert rejected.status_code == 400
     assert rejected.json()["error"]["code"] == "APPROVAL_REQUIRED"

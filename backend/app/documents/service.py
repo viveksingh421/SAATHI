@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from fastapi import UploadFile
@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from ..config import get_settings
 from ..errors import ApiException
-from ..models import ConsentRecord, Portfolio, User, VaultDocument, DocumentEvent
+from ..models import ConsentRecord, DocumentEvent, Portfolio, User, VaultDocument
 from . import checklist as checklist_module
 from . import constants as C
 from . import ocr as ocr_module
@@ -121,7 +121,7 @@ def _apply_verification(db: Session, user: User, doc: VaultDocument) -> None:
     doc.verification_status = result.status
     doc.verification_summary = result.summary
     doc.verification_json = json.dumps(result.warnings, ensure_ascii=False)[:11900]
-    doc.verified_at = datetime.now(timezone.utc)
+    doc.verified_at = datetime.now(UTC)
 
 
 def _load_json(raw: str | None, default=None):
@@ -262,7 +262,7 @@ async def create_document(
         storage_path="",
         user_declared_expiry=user_declared_expiry,
         consent_ai_ocr=bool(consent_ai_ocr),
-        consent_storage_at=datetime.now(timezone.utc),
+        consent_storage_at=datetime.now(UTC),
     )
     db.add(doc)
     db.flush()
@@ -366,7 +366,7 @@ async def replace_document(
     doc.file_extension = extension
     doc.size_bytes = len(data)
     doc.sha256 = hashlib.sha256(data).hexdigest()
-    doc.consent_storage_at = datetime.now(timezone.utc)
+    doc.consent_storage_at = datetime.now(UTC)
     ai_allowed = bool(doc.consent_ai_ocr and settings.document_ai_ocr_enabled and settings.gemini_configured)
     _run_pipeline(db, user, doc, data, allow_ai=ai_allowed)
     _record_storage_consent(db, user.id)

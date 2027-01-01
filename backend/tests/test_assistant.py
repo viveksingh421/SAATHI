@@ -2,8 +2,7 @@
 
 import pytest
 
-from app.ai import agents, eligibility, gemini, languages, orchestrator, rag
-from app.main import app
+from app.ai import agents, gemini, languages, orchestrator, rag
 
 
 def _auth(client):

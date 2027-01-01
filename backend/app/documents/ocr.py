@@ -90,7 +90,7 @@ def _tesseract_text(data: bytes) -> OcrOutcome | None:
             data_out = pytesseract.image_to_data(img, output_type=pytesseract.Output.DICT)
             words: list[str] = []
             confs: list[float] = []
-            for word, conf in zip(data_out.get("text", []), data_out.get("conf", [])):
+            for word, conf in zip(data_out.get("text", []), data_out.get("conf", []), strict=False):
                 word = (word or "").strip()
                 if not word:
                     continue

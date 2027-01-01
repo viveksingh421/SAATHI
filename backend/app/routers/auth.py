@@ -1,5 +1,5 @@
 import hmac
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, status
 from sqlalchemy import select, update
@@ -9,7 +9,8 @@ from ..config import get_settings
 from ..db import get_db
 from ..deps import get_current_user
 from ..errors import ApiException
-from ..models import PasswordResetCode, Session as AuthSession, User
+from ..models import PasswordResetCode, User
+from ..models import Session as AuthSession
 from ..notifications import deliver_reset_code
 from ..schemas import (
     AccessTokenOut,
@@ -44,12 +45,12 @@ INVALID_CREDENTIALS = "Incorrect email/mobile or password."
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _aware(dt: datetime) -> datetime:
     # SQLite returns naive datetimes even for timezone=True columns; treat them as UTC.
-    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
 
 
 def _user_out(user: User) -> UserOut:

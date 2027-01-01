@@ -6,6 +6,33 @@ Scheme Saathi is an intelligent mobile application designed to help citizens dis
 
 ---
 
+## 🧱 Phase 14 — Migrations, Tests, Lint & Device Alerts (Implemented)
+
+Engineering hardening so the project is deployable and regression-tested — no new product claims.
+
+- **Alembic migrations** (`backend/migrations/`, `backend/alembic.ini`): the baseline revision
+  creates all 22 tables/indexes; `alembic upgrade head` runs before the API starts in containers
+  (`backend/entrypoint.sh`). `DB_AUTO_CREATE=false` in production/Compose; kept `true` for SQLite dev.
+- **Backend lint**: `backend/pyproject.toml` configures **ruff** (`E, F, I, B, UP, C4, SIM`) and the
+  backend is clean.
+- **Mobile unit tests**: **Jest** suites for validation rules, view/formatting helpers and the new
+  device-alert planner (`npm test`).
+- **Device reminder alerts**: `src/utils/reminderSchedule.ts` (pure planner) +
+  `src/services/localNotifications.ts` (expo-notifications). Unread, dated reminders fire at 09:00
+  local on their due date, nearest first, de-duplicated, capped at 20; read/undated/past reminders
+  are never fired. Denied permission or web falls back to the in-app inbox, and sign-out cancels
+  our scheduled alerts. Local notifications only — no push server, SMS or email.
+- **CI** (`.github/workflows/ci.yml`): backend lint + pytest (with real Tesseract), a PostgreSQL 16
+  migration upgrade/downgrade/re-upgrade job, and mobile typecheck + Jest.
+
+```bash
+cd backend && ruff check . && pytest -q   # 171 backend tests
+cd .. && npm run typecheck && npm test    # 27 mobile tests
+```
+See `docs/PHASE14_ENGINEERING.md`.
+
+---
+
 ## 🔗 Phase 13 — Payment History Demo / Local Hash Chain (Implemented)
 
 Feature 6: append-only, tamper-evident **local SHA-256 hash chain** demonstrating payment history
@@ -417,15 +444,16 @@ eligibility and approval are decided by the government authority — never by Sc
 
 ### Running the tests
 ```bash
-cd backend && pytest -q   # 96 auth, portfolio, scheme and Phase 5 assistant tests
-cd .. && npx tsc --noEmit
+cd backend && pytest -q                 # full backend suite
+cd .. && npm run typecheck && npm test  # mobile types + Jest suites
 ```
 
 ### Known limitations
 - Recommendations are indicative only; no eligibility or approval is ever asserted.
 - Payments: no DBT integration is connected, so the dashboard shows an explicit empty notice.
 - Portfolio and discovery screens have not been run on a device yet.
-- Database schema changes are applied with `create_all`. Migrations are needed before production.
+- Database schema changes now ship as Alembic revisions (`backend/migrations/versions/`);
+  `create_all` remains only for SQLite development and tests.
 
 ---
 
@@ -676,6 +704,8 @@ Unlike a basic chatbot, Scheme Saathi coordinates multiple agents to complete mu
 ## 🐳 Deployment, Docker & Demo Seed
 
 A step-by-step hackathon walkthrough is in `docs/DEMO_SCRIPT.md`.
+
+Run `cd backend && alembic upgrade head` once (or let the container entrypoint do it), then:
 
 See `docs/DEPLOYMENT.md` for local setup, `docker compose up --build` (FastAPI + PostgreSQL 16),
 scheduled reminder/change jobs, CI (`.github/workflows/ci.yml`), and the optional

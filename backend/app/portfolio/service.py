@@ -9,7 +9,7 @@ Privacy rules enforced here (not in the routes):
 """
 
 import json
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
@@ -48,7 +48,7 @@ ENGINE_NOTE = (
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _age(dob: date | None) -> int | None:
@@ -70,7 +70,7 @@ def get_or_create_portfolio(db: Session, user: User) -> Portfolio:
 
 
 def current_consents(db: Session, user_id: str) -> dict[str, ConsentRecord | None]:
-    latest: dict[str, ConsentRecord | None] = {p: None for p in CONSENT_TEXT}
+    latest: dict[str, ConsentRecord | None] = dict.fromkeys(CONSENT_TEXT)
     rows = db.scalars(
         select(ConsentRecord).where(ConsentRecord.user_id == user_id).order_by(ConsentRecord.id)
     ).all()

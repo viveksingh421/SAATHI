@@ -121,6 +121,11 @@ export default function SettingsScreen() {
             </View>
           ))}
         </Card>
+        <AppText variant="caption" style={styles.toggleDescription}>
+          These choices are saved on your account and control what the app shows everywhere.
+          Device alerts are scheduled on this phone when you open Notifications; if you deny the
+          notification permission, every reminder still appears in your inbox.
+        </AppText>
       </View>
 
       <View style={styles.section}>

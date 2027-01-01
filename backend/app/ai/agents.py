@@ -7,9 +7,10 @@ Agent never sees document or eligibility tools.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
-from typing import Any, Callable
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -238,9 +239,10 @@ def t_rejection_guidance(ctx: AgentContext, scheme_id: str | None = None) -> dic
     checkpoints: list[str] = []
     for line in scheme["eligibility"] + scheme["applicationProcess"]:
         low = line.lower()
-        if any(word in low for word in ("verif", "approv", "passing", "income", "deadline", "aadhaar", "renewal")):
-            if line not in checkpoints:
-                checkpoints.append(line)
+        if any(word in low for word in ("verif", "approv", "passing", "income", "deadline", "aadhaar", "renewal")) and (
+            line not in checkpoints
+        ):
+            checkpoints.append(line)
     return {
         "schemeTitle": scheme["shortTitle"],
         "verificationCheckpoints": checkpoints[:6],

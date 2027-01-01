@@ -1,4 +1,5 @@
-import time
+
+from datetime import UTC
 
 import bcrypt
 import jwt
@@ -7,7 +8,7 @@ from sqlalchemy import select
 
 from app.db import SessionLocal
 from app.models import User
-from app.security import ACCESS, REFRESH, create_access_token
+from app.security import ACCESS
 from tests.conftest import VALID_USER
 
 
@@ -129,11 +130,11 @@ def test_refresh_token_cannot_be_used_as_access_token(client, registered):
 
 
 def test_expired_access_token_is_reported_as_expired(client, registered):
-    from app.config import get_settings
-    from app.security import decode_token
     import datetime as dt
 
-    now = dt.datetime.now(dt.timezone.utc)
+    from app.config import get_settings
+
+    now = dt.datetime.now(dt.UTC)
     expired = jwt.encode(
         {"sub": registered["user"]["id"], "type": ACCESS, "jti": "x",
          "iat": now - dt.timedelta(hours=2), "exp": now - dt.timedelta(hours=1)},
@@ -262,13 +263,14 @@ def test_reset_rejects_weak_new_password(client, registered):
 
 
 def test_reset_code_expires(client, registered):
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
+
     from app.models import PasswordResetCode
 
     code = _request_code(client, VALID_USER["email"])["dev_reset_code"]
     with SessionLocal() as db:
         row = db.scalar(select(PasswordResetCode).order_by(PasswordResetCode.created_at.desc()))
-        row.expires_at = datetime.now(timezone.utc) - timedelta(minutes=1)
+        row.expires_at = datetime.now(UTC) - timedelta(minutes=1)
         db.commit()
     res = client.post("/v1/auth/reset-password",
                       json={"identifier": VALID_USER["email"], "code": code, "new_password": "NewPass456"})

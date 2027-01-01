@@ -4,7 +4,7 @@ import hashlib
 import hmac
 import secrets
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import bcrypt
@@ -37,7 +37,7 @@ DUMMY_HASH = hash_password("dummy-password-for-timing-only")
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def create_access_token(user_id: str) -> tuple[str, int]:
@@ -97,4 +97,4 @@ def generate_reset_code() -> str:
 def hash_reset_code(user_id: str, code: str) -> str:
     """HMAC-SHA256 keyed with the server secret, bound to the user id."""
     key = get_settings().jwt_secret.encode("utf-8")
-    return hmac.new(key, f"{user_id}:{code}".encode("utf-8"), hashlib.sha256).hexdigest()
+    return hmac.new(key, f"{user_id}:{code}".encode(), hashlib.sha256).hexdigest()

@@ -5,11 +5,11 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..models import NotificationPreference, User
 from ..errors import ApiException
+from ..models import NotificationPreference, User
 
 PREFERENCE_KEYS = ("deadlines", "documents", "eligibility", "scheme_updates")
-DEFAULTS = {key: True for key in PREFERENCE_KEYS}
+DEFAULTS = dict.fromkeys(PREFERENCE_KEYS, True)
 
 
 def get_preferences(db: Session, user: User) -> dict[str, bool]:

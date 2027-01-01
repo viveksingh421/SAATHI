@@ -1,6 +1,6 @@
 """Scheme catalogue, discovery, recommendations, bookmarks and recently viewed."""
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import delete, select
@@ -110,7 +110,7 @@ def list_schemes(
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 @router.post("/schemes/{scheme_id}/save", status_code=200)

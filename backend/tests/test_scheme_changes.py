@@ -200,7 +200,7 @@ def test_irrelevant_user_receives_no_alerts(client, registered):
 # ---------- scheduled job ----------
 
 def test_scheduled_job_only_scans_consented_users(client, registered):
-    other = _register_second(client)
+    _register_second(client)
     fill_profile(client, registered["access_token"])
     # `other` has not consented to matching, so no alerts may be generated for them.
 

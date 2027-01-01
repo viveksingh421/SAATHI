@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -50,7 +50,7 @@ def _canonical(payload: dict) -> str:
 
 
 def compute_hash(prev_hash: str, payload: dict) -> str:
-    return hashlib.sha256(f"{prev_hash}|{_canonical(payload)}".encode("utf-8")).hexdigest()
+    return hashlib.sha256(f"{prev_hash}|{_canonical(payload)}".encode()).hexdigest()
 
 
 def _require_mode() -> None:
@@ -162,7 +162,7 @@ def append_event(db: Session, user: User, body: LedgerEventIn) -> dict:
         reference_hash=reference_hash,
         prev_hash=prev_hash,
         hash=compute_hash(prev_hash, payload),
-        created_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
     )
     db.add(row)
     document_service.record_event(

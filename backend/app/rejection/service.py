@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import UploadFile
 from sqlalchemy import select
@@ -44,7 +44,7 @@ AI_SYSTEM = (
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _ai_possibilities(text: str) -> list[str]:
@@ -70,7 +70,7 @@ def _ai_possibilities(text: str) -> list[str]:
             ),
         )
         lines = [line.strip(" -*•\t\r\n")[:220] for line in (response.text or "").splitlines()]
-        return [line for line in lines if 15 <= len(line)][:3]
+        return [line for line in lines if len(line) >= 15][:3]
     except Exception as exc:  # pragma: no cover - network/key dependent
         logger.info("Gemini rejection suggestions unavailable, using local rules: %s", exc)
         return []
