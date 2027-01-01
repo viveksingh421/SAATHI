@@ -10,6 +10,8 @@ PyJWT==2.15.1
 bcrypt==4.3.0
 pytest==9.2.0
 httpx==0.29.0
+# Lint (used by CI and local checks): `ruff check .`
+ruff==0.13.2
 python-multipart==0.0.20
 langgraph==0.6.11
 google-genai==1.75.0

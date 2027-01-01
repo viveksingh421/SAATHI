@@ -25,10 +25,12 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng
       - name: Lint (ruff)
         working-directory: backend
-        run: ruff check .
+        # `python -m` pins the interpreter that the previous step installed into, so a
+        # missing PATH entry cannot masquerade as a lint failure.
+        run: python -m ruff check .
       - name: Run backend tests
         working-directory: backend
-        run: pytest -q
+        run: python -m pytest -q
 
   migrations:
     # Proves the Alembic baseline upgrades a real PostgreSQL database.

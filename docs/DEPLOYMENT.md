@@ -61,7 +61,7 @@ exists. Never use demo credentials in production.
 
 ## Tests & CI
 ```bash
-cd backend && ruff check . && pytest -q   # lint + backend suite
+cd backend && python -m ruff check . && python -m pytest -q   # lint + backend suite
 cd .. && npm run typecheck && npm test    # mobile types + Jest suites
 scripts/auth-e2e/run.sh                   # optional: auth flow against a running API
 ```
