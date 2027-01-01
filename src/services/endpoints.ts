@@ -52,6 +52,15 @@ export const endpoints = {
     list: '/v1/notifications',
     markRead: (id: string) => `/v1/notifications/${id}/read`,
   },
+  schemeChanges: {
+    list: '/v1/scheme-changes',
+    detail: (id: string) => `/v1/scheme-changes/${id}`,
+    impact: '/v1/scheme-changes/impact',
+    refresh: '/v1/scheme-changes/refresh',
+    readAll: '/v1/scheme-changes/notifications/read-all',
+    markRead: (id: string) => `/v1/scheme-changes/notifications/${id}/read`,
+    dismiss: (id: string) => `/v1/scheme-changes/notifications/${id}`,
+  },
   assistant: {
     message: '/v1/assistant/message',
     history: '/v1/assistant/history',

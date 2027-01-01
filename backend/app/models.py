@@ -1,7 +1,7 @@
 import uuid
 from datetime import date, datetime, timezone
 
-from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, String
+from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -258,3 +258,27 @@ class AssistantMessageRecord(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
     conversation: Mapped[AssistantConversation] = relationship(back_populates="messages")
+
+
+class SchemeChangeNotification(Base):
+    """A personalised impact alert produced by the Scheme Change Impact Detector (Phase 7).
+
+    Rows are derived from the clearly-labelled sample monitoring feed and the user's
+    consented portfolio/vault. No personal data is written to the feed itself; this table
+    stores only the generated explanation and read/dismiss state for that one user.
+    """
+
+    __tablename__ = "scheme_change_notifications"
+    __table_args__ = (UniqueConstraint("user_id", "update_id", name="uq_change_user_update"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    update_id: Mapped[str] = mapped_column(String(80), index=True)
+    scheme_id: Mapped[str] = mapped_column(String(80), index=True)
+    severity: Mapped[str] = mapped_column(String(12), default="low")  # high|medium|low
+    status: Mapped[str] = mapped_column(String(12), default="unread", index=True)  # unread|read|dismissed
+    reasons_json: Mapped[str] = mapped_column(String(4000), default="[]")
+    next_action: Mapped[str] = mapped_column(String(600), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

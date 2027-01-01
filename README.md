@@ -6,6 +6,40 @@ Scheme Saathi is an intelligent mobile application designed to help citizens dis
 
 ---
 
+## 🔄 Phase 7 — Scheme Change Impact Detector (Implemented)
+
+Feature 7: monitors scheme rule changes, compares requirements before/after, identifies affected
+citizens, explains why, persists personalised alerts and suggests a next action.
+
+- **SIMULATED sample feed** (`backend/app/changes/sample_updates.py`): four curated "what-if" updates
+  derived from `data/schemes.json` (income cap + certificate rule, fixed deadline, benefit + document
+  rule, e-KYC record), each with `before`/`after` diffs, official source link, effective date and
+  `simulated: true`. Nothing is presented as an official government announcement.
+- **Explainable detector** (`backend/app/changes/detector.py`): consent-gated (`scheme_matching`);
+  combines saved/viewed scheme signals, indicative portfolio match, rule-specific income/marks/deadline/
+  benefit checks and the user's vault document categories & verification status into a `high` /
+  `medium` / `low` alert with plain-language reasons and a suggested next action. Incomplete profiles
+  are capped at `medium`. Public endpoints contain no citizen data; alerts are owner-scoped.
+- **Scheduled job** (`backend/app/changes/jobs.py`): `python -m app.changes.jobs --once` or
+  `CHANGE_MONITOR_INTERVAL_MINUTES` (>0) for the in-process loop. Production should use an external
+  scheduler against PostgreSQL.
+- **API** (`/v1/scheme-changes`): `GET ""` (public feed), `GET /{update_id}`, `GET /impact`,
+  `POST /refresh`, `PATCH /notifications/{id}/read`, `POST /notifications/read-all`,
+  `DELETE /notifications/{id}`.
+- **Mobile**: new `SchemeChangesScreen` (before/after diffs, "Why this matters for you", next step,
+  official source, severity filters, mark-read/dismiss, "Check now") linked from Home, Notifications
+  and Profile.
+
+```bash
+cd backend && python -m pytest tests/test_scheme_changes.py -q   # 9 new tests
+cd backend && python -m pytest -q                                 # 134 total
+cd .. && npm run typecheck
+```
+
+See `docs/PHASE7_SCHEME_CHANGES.md` for the full contract, privacy rules and demo walkthrough.
+
+---
+
 ## 🗄️ Phase 6 — Secure Document Vault, OCR & Smart Verification (Implemented)
 
 A private, encrypted document vault with OCR extraction, explainable verification against the

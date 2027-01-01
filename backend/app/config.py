@@ -46,6 +46,11 @@ class Settings(BaseSettings):
     ai_max_history_messages: int = 40
     ai_replan_limit: int = 2
 
+    # Phase 7 — Scheme Change Impact Detector.
+    # 0 disables the in-process periodic scan; the /v1/scheme-changes/refresh endpoint
+    # and `python -m app.changes.jobs --once` always work.
+    change_monitor_interval_minutes: int = 0
+
     @property
     def gemini_configured(self) -> bool:
         return bool(self.gemini_api_key.strip())

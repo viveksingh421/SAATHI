@@ -58,6 +58,7 @@ function fieldGroupsFor(view: PortfolioView) {
 const menuItems = [
   { key: 'portfolio', title: 'Manage portfolio & consent', icon: 'person-circle-outline', screen: 'Portfolio' },
   { key: 'notifications', title: 'Notifications', icon: 'notifications-outline', screen: 'Notifications' },
+  { key: 'changes', title: 'Scheme change alerts', icon: 'refresh-circle-outline', screen: 'SchemeChanges' },
   { key: 'vault', title: 'Document vault', icon: 'folder-outline', screen: 'DocumentVault' },
   { key: 'help', title: 'Help & support', icon: 'help-circle-outline', screen: 'HelpAndSupport' },
   { key: 'settings', title: 'Settings', icon: 'settings-outline', screen: 'Settings' },
