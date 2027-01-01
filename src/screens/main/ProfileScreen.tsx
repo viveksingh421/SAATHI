@@ -11,7 +11,7 @@ import { EmptyState, LoadingState } from '../../components/ui/States';
 import { ProgressIndicator, CircleProgress } from '../../components/ui/ProgressIndicator';
 import { SectionHeader } from '../../components/ui/SectionHeader';
 import { ExpandablePanel } from '../../components/ui/ExpandablePanel';
-import { HeritageHero } from '../../components/visuals/HeritageHero';
+import { HeritageScene } from '../../components/visuals/HeritageScene';
 import { ProfileCard } from '../../components/domain/ProfileCard';
 import { useAuth } from '../../hooks/useAuth';
 import { INCOME_CERTIFICATE_OPTIONS } from '../../data/portfolioSchema';
@@ -125,7 +125,7 @@ export default function ProfileScreen() {
   return (
     <Screen scroll contentContainerStyle={styles.content}>
       {/* Identity hero with heritage pattern */}
-      <HeritageHero tone="ivory" height={196} pattern>
+      <HeritageScene variant="sansad" height={204} scrim>
         <View style={styles.heroContent}>
           <View style={styles.identityRow}>
             <View style={styles.avatar}>
@@ -159,7 +159,7 @@ export default function ProfileScreen() {
             </AppText>
           </Pressable>
         </View>
-      </HeritageHero>
+      </HeritageScene>
 
       {/* Completion checklist */}
       <Card style={styles.completionCard}>

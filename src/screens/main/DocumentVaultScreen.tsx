@@ -11,6 +11,7 @@ import { AppText } from '../../components/ui/Text';
 import { Badge } from '../../components/ui/Badge';
 import { FilterChip } from '../../components/ui/FilterChip';
 import { StatTile } from '../../components/ui/StatTile';
+import { HeritageScene } from '../../components/visuals/HeritageScene';
 import { SearchBar } from '../../components/ui/SearchBar';
 import { DocumentCard } from '../../components/domain/DocumentCard';
 import { EmptyState, LoadingState } from '../../components/ui/States';
@@ -119,13 +120,16 @@ export default function DocumentVaultScreen() {
           onAction={reload}
         />
       ) : totalDocs === 0 && !debouncedQuery && filter === 'All' ? (
-        <EmptyState
-          title="Your vault is empty"
-          description="Upload your Aadhaar, income certificate, marksheets and other documents once — then reuse them for every scheme. Files are encrypted on the server and only visible to you."
-          icon="folder-outline"
-          actionLabel="Upload your first document"
-          onAction={() => navigation.navigate('DocumentUpload')}
-        />
+        <>
+          <HeritageScene variant="vault" height={142} />
+          <EmptyState
+            title="Your vault is empty"
+            description="Upload your Aadhaar, income certificate, marksheets and other documents once — then reuse them for every scheme. Files are encrypted on the server and only visible to you."
+            icon="folder-open-outline"
+            actionLabel="Upload your first document"
+            onAction={() => navigation.navigate('DocumentUpload')}
+          />
+        </>
       ) : viewDocs.length === 0 ? (
         <EmptyState
           title="No documents match"

@@ -67,11 +67,38 @@ Long values (rupee amounts, department names, references) always get their own l
 | `ui/ExpandablePanel` | Animated collapsible section with chevron rotation |
 | `ui/Skeleton`, `SkeletonCard` | Loading shimmer used instead of blank space |
 | `ui/Badge`, `ui/FilterChip`, `ui/ProgressIndicator`, `ui/CircleProgress` | Status, filters, progress |
-| `visuals/HeritageHero` | Hand-authored India Gate vector (tones `dawn`/`emerald`/`ivory`, jali pattern, scrim, rounded) |
+| `visuals/HeritageScene` | One of eight hand-authored heritage scenes (see below) |
 
-Heritage artwork appears on splash, welcome/auth, the home greeting, discover and profile headers,
-always with a scrim so text keeps contrast. It is never repeated behind every card, and no stock or
-AI-generated monument photography is bundled.
+### Heritage scenes (`visuals/HeritageScene.tsx` + `visuals/heritageArt.ts`)
+
+Eight vector scenes authored from the reference sheet — warm ivory paper, a single monument
+silhouette, one watermark motif and the tricolour ribbon along the bottom edge. No stock or
+AI-generated photography is bundled; the geometry is plain data (`heritageArt.ts`) so the same
+numbers drive both the app and the offline preview script.
+
+| Variant | Artwork | Used on |
+| --- | --- | --- |
+| `gate` | India Gate at golden hour, Ashoka Chakra watermark, corner + bottom ribbon | Splash |
+| `gateMist` | Ghosted India Gate, mandala corner, birds | Welcome |
+| `chakra` | Large Ashoka Chakra over the secretariat skyline | Login / register / reset headers |
+| `parliament` | North Block with the national flag, canopy top-right | Home greeting |
+| `sansad` | Circular Sansad Bhavan with flag and mandala | Profile identity |
+| `redFort` | Lal Qila frontage with domes and flag | Discover header |
+| `scholarship` | Graduation cap over books with mint waves | Discover header while “Scholarships only” is on |
+| `vault` | Phone with ID card and verification shield | Document vault empty state |
+
+Rules: one scene per screen at the top (or in an empty state), always followed by plain ivory
+content; `scrim` adds a light ivory veil where UI sits on the art; scenes are decorative only
+(`accessibilityRole="image"` with a description) and are never placed behind cards or lists.
+
+To review the artwork without building the app:
+
+```bash
+npx tsc src/components/visuals/heritageArt.ts --ignoreConfig \
+  --outDir /tmp/heritage --target es2020 --module commonjs --skipLibCheck
+node scripts/preview-heritage.cjs /tmp/heritage/heritageArt.js
+# → /tmp/heritage-preview/heritage-<variant>.svg + heritage-sheet.svg
+```
 
 ## Motion
 

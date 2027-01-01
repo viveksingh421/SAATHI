@@ -15,7 +15,7 @@ import { Badge } from '../../components/ui/Badge';
 import { Card } from '../../components/ui/Card';
 import { TextButton } from '../../components/ui/Button';
 import { SectionHeader } from '../../components/ui/SectionHeader';
-import { HeritageHero } from '../../components/visuals/HeritageHero';
+import { HeritageScene } from '../../components/visuals/HeritageScene';
 import { schemeApi } from '../../services/schemeApi';
 import {
   errorMessage,
@@ -146,7 +146,7 @@ export default function DiscoverScreen() {
 
   return (
     <Screen scroll contentContainerStyle={styles.content}>
-      <HeritageHero tone="ivory" height={142} pattern>
+      <HeritageScene variant={scholarshipsOnly ? 'scholarship' : 'redFort'} height={152}>
         <View style={styles.headerContent}>
           <AppText variant="overline" style={styles.headerEyebrow}>
             SCHEME DIRECTORY
@@ -161,7 +161,7 @@ export default function DiscoverScreen() {
             </AppText>
           </View>
         </View>
-      </HeritageHero>
+      </HeritageScene>
 
       <SearchBar
         value={query}
