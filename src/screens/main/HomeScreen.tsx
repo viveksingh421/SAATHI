@@ -15,6 +15,7 @@ import { NotificationCard } from '../../components/domain/NotificationCard';
 import { toProfileCard } from '../../utils/portfolioView';
 import { usePortfolio } from '../../hooks/usePortfolio';
 import { useSchemeRecommendations, useUpcomingDeadlines, errorMessage } from '../../hooks/useSchemes';
+import { useSchemeChanges } from '../../hooks/useSchemeChanges';
 import { schemeApi } from '../../services/schemeApi';
 import { sampleNotifications } from '../../data/notifications';
 import { sampleApplications } from '../../data/applications';
@@ -46,6 +47,7 @@ export default function HomeScreen() {
   const { view } = usePortfolio({ reloadOnFocus: true });
   const recommendations = useSchemeRecommendations({ reloadOnFocus: true });
   const deadlines = useUpcomingDeadlines();
+  const schemeChanges = useSchemeChanges({ reloadOnFocus: true });
   const [showAllNotifications, setShowAllNotifications] = useState(false);
   const [paymentEvents, setPaymentEvents] = React.useState<{ loaded: boolean; count: number; notice: string | null }>({
     loaded: false,
@@ -335,6 +337,26 @@ export default function HomeScreen() {
         </View>
       ) : null}
 
+      <Card style={styles.changeCard} onPress={() => navigation.navigate('SchemeChanges')}>
+        <View style={styles.changeCardIcon}>
+          <Ionicons name="refresh-circle-outline" size={20} color={colors.accentDark} />
+        </View>
+        <View style={styles.changeCardText}>
+          <View style={styles.changeCardHead}>
+            <AppText variant="smallBold" style={styles.changeCardTitle}>
+              Scheme change alerts
+            </AppText>
+            <Badge label="SIMULATED" tone="gold" />
+          </View>
+          <AppText variant="caption" style={styles.changeCardBody}>
+            {schemeChanges.unreadCount > 0
+              ? `${schemeChanges.unreadCount} update${schemeChanges.unreadCount === 1 ? '' : 's'} may affect you — see what changed and what to do next.`
+              : 'See sample rule changes, before/after comparisons and next steps.'}
+          </AppText>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+      </Card>
+
       <View style={styles.section}>
         <View style={styles.sectionHead}>
           <AppText variant="overline" style={styles.sectionLabel}>
@@ -376,6 +398,26 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xxxxl,
     gap: spacing.xxl,
   },
+  changeCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: spacing.md,
+    gap: spacing.sm,
+    borderLeftWidth: 3,
+    borderLeftColor: colors.accent,
+  },
+  changeCardIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: colors.accentSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  changeCardText: { flex: 1, gap: 4 },
+  changeCardHead: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
+  changeCardTitle: { color: colors.text },
+  changeCardBody: { color: colors.textMuted },
   header: {
     flexDirection: 'row',
     alignItems: 'flex-start',

@@ -34,6 +34,7 @@ export type RootStackParamList = {
   PortfolioSection: { section?: 'personal' | 'education' | 'financial' | 'family' | 'additional' } | undefined;
   PortfolioConsent: { purpose?: string } | undefined;
   Notifications: undefined;
+  SchemeChanges: undefined;
   Settings: undefined;
   HelpAndSupport: undefined;
 };

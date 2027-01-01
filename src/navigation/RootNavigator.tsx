@@ -19,6 +19,7 @@ import PortfolioScreen from '../screens/portfolio/PortfolioScreen';
 import PortfolioWizardScreen from '../screens/portfolio/PortfolioWizardScreen';
 import PortfolioConsentScreen from '../screens/portfolio/PortfolioConsentScreen';
 import NotificationsScreen from '../screens/main/NotificationsScreen';
+import SchemeChangesScreen from '../screens/main/SchemeChangesScreen';
 import SettingsScreen from '../screens/main/SettingsScreen';
 import HelpAndSupportScreen from '../screens/main/HelpAndSupportScreen';
 import { useAuth } from '../hooks/useAuth';
@@ -158,6 +159,7 @@ export default function RootNavigator() {
           </Stack.Screen>
 
           <Stack.Screen name="Notifications">{() => <NotificationsScreen />}</Stack.Screen>
+          <Stack.Screen name="SchemeChanges">{() => <SchemeChangesScreen />}</Stack.Screen>
           <Stack.Screen name="Settings">{() => <SettingsScreen />}</Stack.Screen>
           <Stack.Screen name="HelpAndSupport">{() => <HelpAndSupportScreen />}</Stack.Screen>
         </Stack.Group>
