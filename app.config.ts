@@ -1,5 +1,15 @@
-import 'dotenv/config';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
+
+// Expo CLI already loads .env files for the app config, so `dotenv` is optional here.
+// It is only used as a fallback (e.g. `npx expo config` in a bare checkout) and must never
+// crash config resolution — a missing package here used to strip `scheme`, permissions and
+// plugins from the resolved config.
+try {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  require('dotenv').config();
+} catch {
+  // No .env support available; process.env values (if any) are still honoured below.
+}
 
 /**
  * Expo configuration for Scheme Saathi.

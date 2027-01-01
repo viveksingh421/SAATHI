@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 import { AppText } from './Text';
 import { colors } from '../../theme/colors';
 import { radii } from '../../theme/radii';
@@ -52,7 +53,13 @@ export function ProgressIndicator({
   );
 }
 
-/** Circular gauge used on the profile completion card. */
+/**
+ * Circular gauge used on the profile completion card.
+ *
+ * Uses react-native-svg's `Svg`/`Circle` — never lowercase `<svg>`/`<circle>` JSX tags, which
+ * React treats as host components and crash with
+ * "View config getter callback for component `circle` must be a function".
+ */
 export function CircleProgress({
   value,
   size = 96,
@@ -71,8 +78,15 @@ export function CircleProgress({
 
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ position: 'absolute' }}>
-        <circle
+      <Svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        style={styles.circleSvg}
+        accessibilityRole="image"
+        accessibilityLabel={`${clamped}% complete`}
+      >
+        <Circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
@@ -80,7 +94,7 @@ export function CircleProgress({
           stroke={colors.surfaceAlt}
           strokeWidth={stroke}
         />
-        <circle
+        <Circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
@@ -88,11 +102,13 @@ export function CircleProgress({
           stroke={colors.primary}
           strokeWidth={stroke}
           strokeLinecap="round"
-          strokeDasharray={circumference}
+          strokeDasharray={[circumference]}
           strokeDashoffset={circumference - dash}
-          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+          rotation={-90}
+          originX={size / 2}
+          originY={size / 2}
         />
-      </svg>
+      </Svg>
       <AppText variant="number" style={styles.percent}>
         {clamped}%
       </AppText>
@@ -121,6 +137,9 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     marginTop: 6,
     alignSelf: 'flex-end',
+  },
+  circleSvg: {
+    position: 'absolute',
   },
   percent: {
     color: colors.primary,

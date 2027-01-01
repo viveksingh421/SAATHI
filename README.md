@@ -711,6 +711,18 @@ See `docs/DEPLOYMENT.md` for local setup, `docker compose up --build` (FastAPI +
 scheduled reminder/change jobs, CI (`.github/workflows/ci.yml`), and the optional
 `ALLOW_DEMO_SEED=true python -m app.seed_demo --confirm` demo account.
 
+## 🧭 Running, Troubleshooting & Dev Builds
+
+```bash
+npm start          # Expo Go (scan the QR code)
+npm run start:go   # explicit Expo Go
+npm run web        # browser preview
+npm run android    # Expo Go on an attached device/emulator
+```
+The repo ships no `android/`/`ios/` folders and no `expo-dev-client`, so it runs in **Expo Go**;
+`npx expo start --dev-client` will warn that no development build is available (see
+`docs/TROUBLESHOOTING.md`, including the SVG host-component crash fixed in `CircleProgress`).
+
 ## ⚠️ Important Limitations
 
 - Live application and payment tracking depends on authorised government API integrations;
