@@ -152,5 +152,9 @@ def payment_events(user: User = Depends(get_current_user)):
     """Verified payment events appear only when authorised DBT/payment integrations are connected."""
     return {
         "events": [],
-        "notice": "No verified payment events are available yet. Live DBT/payment integrations are not connected.",
+        "notice": (
+            "No verified payment events are available yet. Live DBT/payment integrations are not "
+            "connected. For the hackathon demo, use /v1/tracking/payments (self-reported) and "
+            "/v1/payments/ledger (local simulated hash chain); both are clearly labelled."
+        ),
     }

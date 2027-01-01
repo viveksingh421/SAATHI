@@ -1,0 +1,15 @@
+.git
+.github
+node_modules
+.expo
+__pycache__
+*.pyc
+.pytest_cache
+backend/.env
+.env
+backend/data/vault
+backend/saathi.db
+docs
+assets
+src
+scripts

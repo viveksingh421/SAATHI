@@ -34,6 +34,10 @@ const faqs = [
     question: 'Are the delay timelines and grievance drafts official?',
     answer: 'No. Sample timelines are SIMULATED indicators, not official service levels; you can enter the processing period printed on your own acknowledgement instead. A "may be delayed" result is not an official finding, and drafts are never submitted automatically — you review, approve and submit them yourself through the official channel.',
   },
+  {
+    question: 'How do reminders, the application tracker and payment history work?',
+    answer: 'Reminders are derived from your saved schemes, tracked applications and vault document metadata — they are personal planning alerts, not official government notices. The application tracker and self-reported payment entries are entered by you and labelled simulated. The payment history demo uses a local SHA-256 hash chain, not a public blockchain, and stores no documents or bank details.',
+  },
 ];
 
 const helpTopics = [
@@ -43,6 +47,7 @@ const helpTopics = [
   { key: 'assistant', title: 'AI assistance', icon: 'sparkles-outline', screen: 'AIAssistant' },
   { key: 'rejection', title: 'Rejection analysis', icon: 'alert-circle-outline', screen: 'RejectionAnalysis' },
   { key: 'grievance', title: 'Delay & grievance', icon: 'time-outline', screen: 'GrievanceAssistance' },
+  { key: 'ledger', title: 'Payment history demo', icon: 'link-outline', screen: 'PaymentLedger' },
 ] as const;
 
 /** Help & support: FAQ, topic navigation and contact path. */

@@ -9,7 +9,11 @@ from fastapi.responses import JSONResponse
 from .config import get_settings
 from .db import init_db
 from .errors import ApiException, api_exception_handler
+from .blockchain import router as ledger_router
 from .grievance import router as grievance_router
+from .reminders import jobs as reminder_jobs
+from .reminders import router as reminders_router
+from .tracking import router as tracking_router
 from .ai import router as assistant_router
 from .autofill import router as autofill_router
 from .changes import jobs as change_jobs
@@ -24,15 +28,17 @@ settings = get_settings()
 async def lifespan(_: FastAPI):
     init_db()
     change_jobs.start_monitor()
+    reminder_jobs.start_monitor()
     try:
         yield
     finally:
         await change_jobs.stop_monitor()
+        await reminder_jobs.stop_monitor()
 
 
 app = FastAPI(
     title="Scheme Saathi API",
-    version="0.10.0",
+    version="0.13.0",
     docs_url=None if settings.is_production else "/docs",
     lifespan=lifespan,
 )
@@ -73,6 +79,11 @@ FIELD_LABELS = {
     "text": "Rejection reason",
     "submitted_on": "Submission date",
     "stage": "Current stage",
+    "application_reference": "Application reference",
+    "paid_on": "Payment date",
+    "event_date": "Event date",
+    "amount_inr": "Amount (INR)",
+    "acknowledged_simulated": "Simulated entry confirmation",
 }
 
 
@@ -115,3 +126,6 @@ app.include_router(changes_router.router)
 app.include_router(autofill_router.router)
 app.include_router(rejection_router.router)
 app.include_router(grievance_router.router)
+app.include_router(reminders_router.router)
+app.include_router(tracking_router.router)
+app.include_router(ledger_router.router)

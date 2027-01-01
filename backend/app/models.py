@@ -351,3 +351,107 @@ class GrievanceDraft(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
     approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Reminder(Base):
+    """A personal, derived reminder (Phase 11 / Feature 3).
+
+    Generated from the curated scheme directory, the user's own saved schemes/tracked
+    applications, and their encrypted vault document metadata. Indicative deadlines and
+    renewal notes are clearly labelled; these are not official government notices.
+    """
+
+    __tablename__ = "reminders"
+    __table_args__ = (UniqueConstraint("user_id", "dedupe_key", name="uq_reminder_user_key"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    dedupe_key: Mapped[str] = mapped_column(String(160))
+    kind: Mapped[str] = mapped_column(String(24), index=True)  # deadline|renewal|document_expiry|missing_document
+    scheme_id: Mapped[str | None] = mapped_column(String(80), nullable=True, index=True)
+    document_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    severity: Mapped[str] = mapped_column(String(12), default="medium")  # high|medium|low
+    title: Mapped[str] = mapped_column(String(200))
+    body: Mapped[str] = mapped_column(String(600))
+    due_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    action_route: Mapped[str] = mapped_column(String(40), default="Notifications")
+    action_label: Mapped[str] = mapped_column(String(80), default="View details")
+    indicative: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    dismissed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class NotificationPreference(Base):
+    """Per-user switches for the derived notification categories shown in Settings."""
+
+    __tablename__ = "notification_preferences"
+    __table_args__ = (UniqueConstraint("user_id", "kind", name="uq_notification_pref_user_kind"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(24))  # deadlines|documents|eligibility|scheme_updates
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+
+
+class TrackedApplication(Base):
+    """A citizen-entered application record in the SIMULATED tracker (Phase 12 / Feature 5).
+
+    This is not a live government portal feed. No official status is claimed; the citizen
+    records the reference, submission date and stage they see on their acknowledgement/portal.
+    """
+
+    __tablename__ = "tracked_applications"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    scheme_id: Mapped[str] = mapped_column(String(80), index=True)
+    application_reference: Mapped[str] = mapped_column(String(80))
+    submitted_on: Mapped[date] = mapped_column(Date)
+    stage: Mapped[str] = mapped_column(String(24), default="submitted")
+    benefit_amount: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    notes: Mapped[str | None] = mapped_column(String(600), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+
+
+class TrackedPayment(Base):
+    """A self-reported, SIMULATED payment entry (not a verified bank credit)."""
+
+    __tablename__ = "tracked_payments"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    application_id: Mapped[str | None] = mapped_column(
+        ForeignKey("tracked_applications.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    scheme_id: Mapped[str] = mapped_column(String(80), index=True)
+    amount_inr: Mapped[int] = mapped_column(Integer)
+    paid_on: Mapped[date] = mapped_column(Date)
+    reference: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class LedgerEvent(Base):
+    """Append-only entry in the local SIMULATED hash-chained payment ledger (Phase 13 / Feature 6).
+
+    Only non-sensitive, hashed fields are written to the chain: no documents, bank account
+    numbers, Aadhaar numbers, OTPs or free-text personal notes. This is a local demo ledger,
+    not a public blockchain or proof of a bank transaction.
+    """
+
+    __tablename__ = "ledger_events"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    sequence: Mapped[int] = mapped_column(Integer, unique=True, index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    scheme_id: Mapped[str] = mapped_column(String(80))
+    amount_inr: Mapped[int] = mapped_column(Integer)
+    event_date: Mapped[date] = mapped_column(Date)
+    reference_hash: Mapped[str] = mapped_column(String(64))
+    prev_hash: Mapped[str] = mapped_column(String(64))
+    hash: Mapped[str] = mapped_column(String(64), unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
