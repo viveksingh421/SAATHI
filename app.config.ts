@@ -69,6 +69,11 @@ const config = ({ config }: ConfigContext): ExpoConfig => ({
     ],
   ],
   extra: {
+    // Links this repo to the existing EAS project (keystore + preview env live there).
+    // Without it, a fresh download asks to create a brand-new project on every machine.
+    eas: {
+      projectId: 'edede02c-5c8d-4f62-8749-4346bff90851',
+    },
     apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL ?? '',
     apiTimeoutMs: Number(process.env.EXPO_PUBLIC_API_TIMEOUT_MS ?? 15000),
     environment: process.env.EXPO_PUBLIC_ENV ?? 'development',
