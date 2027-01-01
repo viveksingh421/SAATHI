@@ -1,0 +1,55 @@
+# Render Blueprint — free FastAPI backend for Scheme Saathi.
+#
+# Deploy (free, no credit card):
+#   1. Create a free Postgres database on Neon (https://console.neon.tech) —
+#      NOT Render Postgres (the free Render Postgres expires after 30 days).
+#      Copy its connection string.
+#   2. In Render: New -> Blueprint, connect this repo. Render reads this file.
+#   3. When prompted, fill in (never commit these values):
+#        DATABASE_URL             Neon pooled connection string, verbatim
+#                                 (postgres://... is normalised in app/config.py)
+#        DATABASE_URL_UNPOOLED    Optional Neon direct string from
+#                                 `neon env pull` (Alembic migrations only)
+#        JWT_SECRET               >= 32 chars, e.g.
+#                                 python -c "import secrets;print(secrets.token_urlsafe(48))"
+#        DOCUMENT_ENCRYPTION_KEY  a Fernet key, e.g.
+#                                 python -c "from cryptography.fernet import Fernet;print(Fernet.generate_key().decode())"
+#      Save-without-value entries below (sync: false) are prompted for in the
+#      dashboard and are never stored in git.
+#   4. Verify: https://<your-service>.onrender.com/health -> {"status":"ok"}
+#
+# Free-plan limits to know: the web service sleeps after ~15 min idle (first
+# request then takes ~30-60s while it wakes) and its filesystem is ephemeral —
+# users/accounts live in Neon Postgres and survive, but document-vault files
+# stored on disk do not survive a restart/redeploy. See docs/DEPLOYMENT.md.
+#
+# The Dockerfile at the repo root expects the repo root as build context
+# (it copies backend/ and data/), and backend/entrypoint.sh honours $PORT,
+# which Render injects (default 10000).
+services:
+  - type: web
+    name: saathi-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DB_AUTO_CREATE
+        value: "false"
+      - key: EXPOSE_RESET_CODE
+        value: "false"
+      # Database: paste the Neon connection string in the Render dashboard.
+      - key: DATABASE_URL
+        sync: false
+      # Optional direct string for Alembic migrations (from `neon env pull`).
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
+      # >= 32 chars. Generate locally; never commit the real value.
+      - key: JWT_SECRET
+        sync: false
+      # Fernet key (44-char base64). Generate locally; never commit it.
+      - key: DOCUMENT_ENCRYPTION_KEY
+        sync: false

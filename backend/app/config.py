@@ -3,6 +3,7 @@
 import secrets
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,6 +12,30 @@ class Settings(BaseSettings):
 
     app_env: str = "development"  # development | production | test
     database_url: str = "sqlite:///./saathi.db"
+    # Direct (unpooled) Neon connection string, used only by Alembic migrations
+    # (see migrations/env.py). `neon env pull` writes both DATABASE_URL (pooled,
+    # for normal app queries) and DATABASE_URL_UNPOOLED (direct, for DDL, which
+    # pooled transaction-mode connections can silently mishandle). Optional:
+    # migrations fall back to database_url when this is unset.
+    database_url_unpooled: str = ""
+
+    @field_validator("database_url", "database_url_unpooled", mode="after")
+    @classmethod
+    def _normalise_database_url(cls, value: str) -> str:
+        """Accept the URLs managed Postgres providers hand out, verbatim.
+
+        Neon/Supabase/Render print ``postgres://…`` (or driver-less
+        ``postgresql://…``); SQLAlchemy 2 rejects the legacy scheme and the
+        driver-less form without psycopg installed as the default driver, so
+        rewrite them to the explicit psycopg3 form. Explicit drivers such as
+        ``postgresql+psycopg://`` and SQLite URLs pass through untouched.
+        """
+        url = value.strip()
+        if url.startswith("postgres://"):
+            return "postgresql+psycopg://" + url[len("postgres://") :]
+        if url.startswith("postgresql://"):
+            return "postgresql+psycopg://" + url[len("postgresql://") :]
+        return url
     # Development convenience: create missing tables at startup. In production run
     # `alembic upgrade head` (see migrations/) and leave this off.
     db_auto_create: bool = True

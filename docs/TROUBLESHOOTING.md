@@ -132,6 +132,17 @@ If the backend is unreachable you now get "Unable to reach the server…" instea
 error, which means the address was resolved but the request failed — check the server, the port and
 the Wi-Fi network.
 
+## Installed APK shows “Backend not reachable”
+
+The APK installed fine; the app simply has no backend to talk to. Release bundles deliberately do
+**not** fall back to `10.0.2.2`/`localhost` (those only exist inside an emulator/simulator), so an
+APK built with an empty `EXPO_PUBLIC_API_BASE_URL` reports “not configured”. Fix: deploy the
+backend (free walkthrough in `docs/DEPLOYMENT.md` — Render + Neon), set
+`EXPO_PUBLIC_API_BASE_URL=https://<your-backend>` via `eas env:set` for the `preview`/`production`
+environments, rebuild with `eas build --profile preview`, and reinstall. A local `.env` alone does
+nothing for cloud builds — EAS does not upload git-ignored files. On the free Render plan the very
+first request after idle can take ~30–60 s while the service wakes; retry before debugging.
+
 ## Reminders do not appear as device notifications
 
 Device alerts need the OS notification permission and a dated, unread reminder. Check the status

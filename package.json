@@ -6,6 +6,8 @@
     "@expo-google-fonts/dm-sans": "^0.4.2",
     "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
     "@expo/vector-icons": "^15.1.1",
+    "@neon/config": "^1.20.2",
+    "@neon/env": "^2.2.3",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "@react-navigation/bottom-tabs": "^7.24.0",
     "@react-navigation/native": "^7.5.5",

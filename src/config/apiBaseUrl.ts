@@ -6,14 +6,19 @@
  * from the environment the app is running in, so `npm start` on a phone or in a browser works
  * without any `.env` file:
  *
- * | Where                     | Derived backend                        |
- * |---------------------------|----------------------------------------|
- * | Expo Go / dev client      | `http://<Metro LAN host>:8000`         |
- * | Web on the Expo dev ports | `http://localhost:8000`                |
- * | Web behind a proxy/host   | same origin as the page                |
- * | Android emulator          | `http://10.0.2.2:8000`                 |
- * | iOS simulator             | `http://localhost:8000`                |
- * | Production native bundle  | none — the URL must be configured      |
+ * | Where                       | Derived backend                        |
+ * |-----------------------------|----------------------------------------|
+ * | Expo Go / dev client        | `http://<Metro LAN host>:8000`         |
+ * | Web on the Expo dev ports   | `http://localhost:8000`                |
+ * | Web behind a proxy/host     | same origin as the page                |
+ * | Android emulator (dev only) | `http://10.0.2.2:8000`                 |
+ * | iOS simulator (dev only)    | `http://localhost:8000`                |
+ * | Production native bundle    | none — the URL must be configured      |
+ *
+ * Emulator/simulator aliases are only used in development bundles. A release APK installed on a
+ * physical phone cannot reach `10.0.2.2:8000` (that address only exists inside an Android emulator),
+ * so release builds with no configured URL report `unset` instead of silently failing with a
+ * misleading "Unable to reach the server" error.
  *
  * Pure function (no React Native imports) so the rules can be unit-tested.
  */
@@ -109,7 +114,7 @@ export function resolveApiBaseUrl(inputs: ApiBaseUrlInputs): ApiBaseUrlResolutio
     }
   }
 
-  if (inputs.platform === 'android') {
+  if (inputs.isDev && inputs.platform === 'android') {
     return {
       apiBaseUrl: `http://10.0.2.2:${API_PORT}`,
       source: 'android-emulator',
@@ -117,7 +122,7 @@ export function resolveApiBaseUrl(inputs: ApiBaseUrlInputs): ApiBaseUrlResolutio
     };
   }
 
-  if (inputs.platform === 'ios') {
+  if (inputs.isDev && inputs.platform === 'ios') {
     return {
       apiBaseUrl: `http://localhost:${API_PORT}`,
       source: 'ios-simulator',
@@ -128,7 +133,8 @@ export function resolveApiBaseUrl(inputs: ApiBaseUrlInputs): ApiBaseUrlResolutio
   return {
     apiBaseUrl: '',
     source: 'unset',
-    explanation: 'Set EXPO_PUBLIC_API_BASE_URL to your backend URL (production builds must not guess).',
+    explanation:
+      'Set EXPO_PUBLIC_API_BASE_URL to your public HTTPS backend URL (EAS env or eas.json) and rebuild the app.',
   };
 }
 

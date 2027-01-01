@@ -26,11 +26,15 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 # URL precedence: alembic.ini / programmatic override > `-x db_url=` > app settings.
-# `alembic.ini` ships the URL empty, so CLI runs pick up DATABASE_URL / backend/.env.
+# `alembic.ini` ships the URL empty, so CLI runs pick up the environment.
+# Migrations prefer the direct (unpooled) connection string when one is set:
+# Neon pooled connections run PgBouncer in transaction mode, which is fine for
+# app queries but can break DDL/session state during migrations.
 _x_args = context.get_x_argument(as_dictionary=True)
 _database_url = _x_args.get("db_url") or config.get_main_option("sqlalchemy.url") or ""
 if not _database_url:
-    _database_url = get_settings().database_url
+    _settings = get_settings()
+    _database_url = _settings.database_url_unpooled or _settings.database_url
 config.set_main_option("sqlalchemy.url", _database_url)
 target_metadata = Base.metadata
 
